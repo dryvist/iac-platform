@@ -15,5 +15,14 @@ locals {
       mutating    = true
       description = "Converge only the tags named at launch (--tags <tag>[,<tag>...]). Refuses to run when none are named."
     }
+
+    apps-tags = {
+      repository  = "ansible-proxmox-apps"
+      playbook    = "playbooks/site.yml"
+      limit       = "all"
+      tags        = "tags_required"
+      mutating    = true
+      description = "Converge only the tags named at launch (--tags <tag>[,<tag>...]). Refuses to run when none are named."
+    }
   }
 }
