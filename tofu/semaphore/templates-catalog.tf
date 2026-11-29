@@ -70,5 +70,6 @@ locals {
     local.ansible_templates_ai_trial,
     local.ansible_templates_ai_benchmark,
     local.ansible_templates_saturday_deploys,
+    local.ansible_templates_tags,
   )
 }
