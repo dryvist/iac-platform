@@ -86,3 +86,21 @@ the wrapper honours. Forty-one entries do. Examples:
 `tofu/semaphore/tests/promotion_rail_contract.tftest.hcl` pins that exact list.
 A task override is appended after the template's arguments, so it cannot raise
 the rail: a `--rail-sec` anywhere else fails the run before it starts.
+
+## Run one chunk by tags
+
+A task override can add to a template's `--tags`, but it can't narrow them.
+The template's own `--tags` come first, and Ansible merges every `--tags` it
+gets into one set. So adding `--tags x` to a scoped template like
+`apps-openhands` or `ai-hermes-agent` still runs everything that template pins.
+
+To converge one chunk, use the repository's tags-only template
+(`templates-catalog-tags.tf`, today `ai-tags`). It pins `--tags tags_required`,
+a tag no role task carries, so only the tags you name at launch run:
+
+```sh
+semaphore-run start --project <project> ai-tags -- --tags hermes_cron_doctor
+```
+
+A launch that names no tags fails in the playbook's first play, before anything
+converges. Every chunk must finish inside the default 900-second rail.
