@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.74.0](https://github.com/dryvist/iac-platform/compare/v1.73.0...v1.74.0) (2026-11-29)
+
+
+### Features
+
+* **semaphore:** add the ai-tags template that runs only the tags named at launch ([#861](https://github.com/dryvist/iac-platform/issues/861)) ([0b5f817](https://github.com/dryvist/iac-platform/commit/0b5f817503e78ed4344aa8413e56ae34cf5a7a30))
+* **semaphore:** add the apps-tags tags-only template ([#867](https://github.com/dryvist/iac-platform/issues/867)) ([99aa0e0](https://github.com/dryvist/iac-platform/commit/99aa0e04a07a2f1c30502fecca2bfdf66c3461ab))
+
 ## [1.73.0](https://github.com/dryvist/iac-platform/compare/v1.72.0...v1.73.0) (2026-11-27)
 
 
