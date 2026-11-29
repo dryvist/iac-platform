@@ -95,11 +95,13 @@ gets into one set. So adding `--tags x` to a scoped template like
 `apps-openhands` or `ai-hermes-agent` still runs everything that template pins.
 
 To converge one chunk, use the repository's tags-only template
-(`templates-catalog-tags.tf`, today `ai-tags`). It pins `--tags tags_required`,
-a tag no role task carries, so only the tags you name at launch run:
+(`templates-catalog-tags.tf`): `ai-tags` for `ansible-proxmox-ai` or `apps-tags`
+for `ansible-proxmox-apps`. Each pins `--tags tags_required`, a tag no role
+task carries, so only the tags you name at launch run:
 
 ```sh
 semaphore-run start --project <project> ai-tags -- --tags hermes_cron_doctor
+semaphore-run start --project <project> apps-tags -- --tags vikunja_webhook_status --limit vikunja_group,localhost
 ```
 
 A launch that names no tags fails in the playbook's first play, before anything
