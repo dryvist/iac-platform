@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.75.0](https://github.com/dryvist/iac-platform/compare/v1.74.0...v1.75.0) (2026-12-03)
+
+
+### Features
+
+* **semaphore:** add media group rotation templates ([#891](https://github.com/dryvist/iac-platform/issues/891)) ([7349542](https://github.com/dryvist/iac-platform/commit/734954246b1b0303d8be32c4b6abfc2795b38594))
+
 ## [1.74.0](https://github.com/dryvist/iac-platform/compare/v1.73.0...v1.74.0) (2026-11-29)
 
 
