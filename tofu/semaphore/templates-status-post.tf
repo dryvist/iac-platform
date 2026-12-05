@@ -6,16 +6,18 @@
 # apps environment, never this declaration.
 
 locals {
-  # Every status post is a routine digest, nothing in it needs action within
-  # the hour, so each runs once a day: a red line repeats at most every 24 h.
+  # The tracker post is a routine digest, nothing in it needs action within
+  # the hour, so it runs once a day: a red line repeats at most every 24 h.
   # 12 UTC lands before the Eastern workday. The PR status post in
-  # schedules.tf shares this hour.
+  # schedules.tf shares this hour. The gpu post instead runs hourly through
+  # the Eastern daytime to track slot use.
   status_post_daily_hour = 12
 
   # Odd minutes, off the quarter-hour marks; the PR status post owns :53.
   status_posts = {
     tracker = format("37 %d * * *", local.status_post_daily_hour)
-    gpu     = format("7 %d * * *", local.status_post_daily_hour)
+    # shortcut: fixed UTC hours follow EST; under EDT these run 10:07 to 22:07 Eastern, move to 13-23,0-1 if that matters.
+    gpu = "7 0-2,14-23 * * *"
   }
 }
 
