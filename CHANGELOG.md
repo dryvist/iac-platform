@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.76.1](https://github.com/dryvist/iac-platform/compare/v1.76.0...v1.76.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **semaphore:** raise the Hermes Agent converge rail to 3600 seconds ([#918](https://github.com/dryvist/iac-platform/issues/918)) ([ffb2572](https://github.com/dryvist/iac-platform/commit/ffb25724bbd910f269a8e820f2c680dbaa340671))
+
 ## [1.76.0](https://github.com/dryvist/iac-platform/compare/v1.75.1...v1.76.0) (2026-12-05)
 
 
