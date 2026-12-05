@@ -125,7 +125,7 @@ for arg in "$@"; do
       [ -z "$active_profile" ] || { echo "semaphore-run-ansible.sh: duplicate llm_active_profile survey variable" >&2; exit 2; }
       active_profile="${arg#*=}"
       case "$active_profile" in
-        small|medium-a|medium-b|max) ;;
+        small|qwen4-35b-a3b-ud-q6-k-xl|max) ;;
         *) echo "semaphore-run-ansible.sh: invalid llm_active_profile survey value" >&2; exit 2 ;;
       esac
       ;;
