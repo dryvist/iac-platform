@@ -18,6 +18,7 @@ locals {
     "proxmox-oci-app-upgrade",
     "proxmox-ssh-ca-trust",
     "apps-github-runner",
+    "ai-hermes-agent",
   ]
 
   scheduled_templates = {
@@ -42,6 +43,9 @@ locals {
     proxmox-ssh-ca-trust           = "23 5 * * *"
     # 30 min after openbao-rotate-approles-scheduled (13 3,15), which rotates the runner AppRole secret_id.
     apps-github-runner = "43 3,15 * * *"
+    # Sunday, so the Hermes converge runs alone: the Saturday upgrade jobs can
+    # queue for hours behind three parallel task slots.
+    ai-hermes-agent = "13 9 * * 0"
   }
 }
 

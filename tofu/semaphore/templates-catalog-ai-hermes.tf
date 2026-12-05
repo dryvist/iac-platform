@@ -8,15 +8,21 @@ locals {
     # diff = false: the role syncs a full source tree, and its --diff output
     # is too large to store as task output. The 2400-second rail: a full converge
     # of the Hermes identities runs past the 900-second default.
+    # The weekly schedule applies merged Hermes and prompt-pack pins to every
+    # host without a manual run; a manual run picks hosts by appending
+    # --limit <host>,localhost. Starting at :13 places the restart handler at
+    # :28-:43 and lets the 600-second drain finish by :53, inside the rail.
     ai-hermes-agent = {
-      repository  = "ansible-proxmox-ai"
-      playbook    = "playbooks/site.yml"
-      limit       = "hermes_agent_group"
-      tags        = "hermes_agent"
-      mutating    = true
-      diff        = false
-      rail_sec    = 2400
-      description = "Hermes Agent (and companion identities) converge only, scoped by tag and limit."
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/site.yml"
+      limit            = "hermes_agent_group"
+      tags             = "hermes_agent"
+      mutating         = true
+      diff             = false
+      rail_sec         = 2400
+      schedule_enabled = true
+      extra_args       = ["-e", "hermes_agent_cron_drain_timeout_seconds=600"]
+      description      = "Hermes Agent (and companion identities) converge only, scoped by tag and limit."
     }
 
     # Ansible unions repeated --tags, so the hermes_crons component cannot be
