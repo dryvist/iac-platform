@@ -9,10 +9,9 @@ locals {
       required    = true
       type        = "enum"
       enum_values = {
-        small      = "small"
-        "medium-a" = "medium-a"
-        "medium-b" = "medium-b"
-        max        = "max"
+        small                      = "small"
+        "qwen4-35b-a3b-ud-q6-k-xl" = "qwen4-35b-a3b-ud-q6-k-xl"
+        max                        = "max"
       }
     },
   ]

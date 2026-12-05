@@ -95,13 +95,13 @@ check "localhost-only recap fails when hosts were asked for" 1 "$only_local" pla
 check "localhost-only recap fails when no limit was given" 1 "$only_local" playbooks/site.yml
 check "localhost-only recap passes when the limit is exactly localhost" 0 "$only_local" playbooks/report.yml --limit localhost
 check "  ...also in --limit=localhost form" 0 "$only_local" playbooks/report.yml --limit=localhost
-check "profile survey value is passed as an Ansible extra var" 0 "$real" playbooks/site.yml --limit web_group,localhost llm_active_profile=medium-b
+check "profile survey value is passed as an Ansible extra var" 0 "$real" playbooks/site.yml --limit web_group,localhost llm_active_profile=qwen4-35b-a3b-ud-q6-k-xl
 cat >"$STUB_DIR/expected-args" <<'EXPECTED'
 playbooks/site.yml
 --limit
 web_group,localhost
 --extra-vars
-llm_active_profile=medium-b
+llm_active_profile=qwen4-35b-a3b-ud-q6-k-xl
 EXPECTED
 if diff -u "$STUB_DIR/expected-args" "$STUB_ARGS" >/dev/null; then
   echo "ok   profile survey value uses the expected extra var"
@@ -166,9 +166,9 @@ while IFS= read -r profile; do
     diff -u "$STUB_DIR/expected-args" "$STUB_ARGS"
     FAIL=1
   fi
-done < <(sed -n 's/^ *"\{0,1\}\([a-z-]*\)"\{0,1\} *= *"\([a-z-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
-if [ "$profile_count" -ne 4 ]; then
-  echo "FAIL the profile dropdown offers $profile_count profiles, wanted 4"
+done < <(sed -n 's/^ *"\{0,1\}\([a-z0-9-]*\)"\{0,1\} *= *"\([a-z0-9-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
+if [ "$profile_count" -ne 3 ]; then
+  echo "FAIL the profile dropdown offers $profile_count profiles, wanted 3"
   FAIL=1
 fi
 
@@ -207,9 +207,9 @@ while IFS= read -r profile; do
     diff -u "$STUB_DIR/expected-args" "$STUB_ARGS"
     FAIL=1
   fi
-done < <(sed -n 's/^ *"\{0,1\}\([a-z-]*\)"\{0,1\} *= *"\([a-z-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
-if [ "$gpu_profile_count" -ne 4 ]; then
-  echo "FAIL the GPU profile dropdown offers $gpu_profile_count profiles, wanted 4"
+done < <(sed -n 's/^ *"\{0,1\}\([a-z0-9-]*\)"\{0,1\} *= *"\([a-z0-9-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
+if [ "$gpu_profile_count" -ne 3 ]; then
+  echo "FAIL the GPU profile dropdown offers $gpu_profile_count profiles, wanted 3"
   FAIL=1
 fi
 
