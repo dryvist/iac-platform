@@ -1,6 +1,7 @@
 # Status posts: one template and one schedule per entry of local.status_posts,
 # each selecting its post with -e status_post=<key>, on the deployed ref, with
-# the schedule gated by recurring_jobs_enabled, once a day on an odd minute.
+# the schedule gated by recurring_jobs_enabled. The tracker post runs once a
+# day on an odd minute; the gpu post runs hourly through the Eastern daytime.
 
 run "status_post_contract" {
   command = plan
@@ -49,10 +50,18 @@ run "status_post_contract" {
 
   assert {
     condition = alltrue([
-      for cron in regexall("format\\(\"([0-9]+) %d \\* \\* \\*\", local[.]status_post_daily_hour\\)", file("${path.module}/../../../templates-status-post.tf")) :
+      for cron in regexall("tracker\\s*=\\s*format\\(\"([0-9]+) %d \\* \\* \\*\", local[.]status_post_daily_hour\\)", file("${path.module}/../../../templates-status-post.tf")) :
       tonumber(cron[0]) % 2 == 1 && tonumber(cron[0]) % 15 != 0
-    ]) && length(regexall("format\\(\"([0-9]+) %d \\* \\* \\*\", local[.]status_post_daily_hour\\)", file("${path.module}/../../../templates-status-post.tf"))) > 0 && !can(regex("\"[0-9,*/-]+ [*] [*] [*] [*]\"", file("${path.module}/../../../templates-status-post.tf")))
-    error_message = "Every status post cron must run once a day at local.status_post_daily_hour, on an odd minute, never on a quarter-hour mark."
+    ]) && length(regexall("tracker\\s*=\\s*format\\(\"([0-9]+) %d \\* \\* \\*\", local[.]status_post_daily_hour\\)", file("${path.module}/../../../templates-status-post.tf"))) == 1
+    error_message = "The tracker status post must run once a day at local.status_post_daily_hour, on an odd minute, never on a quarter-hour mark."
+  }
+
+  assert {
+    condition = can(regex(
+      "gpu\\s*=\\s*\"7 0-2,14-23 \\* \\* \\*\"",
+      file("${path.module}/../../../templates-status-post.tf")
+    ))
+    error_message = "The gpu status post must run hourly at minute 7 of hours 0-2,14-23 UTC — 09:07 to 21:07 EST — pinned to the literal cron."
   }
 
   assert {
