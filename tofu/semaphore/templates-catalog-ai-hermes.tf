@@ -9,14 +9,16 @@ locals {
     # is too large to store as task output. The 3600-second rail, the server
     # ceiling: a converge of one Hermes host with its cron drain runs past 2400.
     ai-hermes-agent = {
-      repository  = "ansible-proxmox-ai"
-      playbook    = "playbooks/site.yml"
-      limit       = "hermes_agent_group"
-      tags        = "hermes_agent"
-      mutating    = true
-      diff        = false
-      rail_sec    = 3600
-      description = "Hermes Agent (and companion identities) converge only, scoped by tag and limit."
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/site.yml"
+      limit            = "hermes_agent_group"
+      tags             = "hermes_agent"
+      mutating         = true
+      diff             = false
+      rail_sec         = 3600
+      schedule_enabled = true
+      extra_args       = ["-e", "hermes_agent_cron_drain_timeout_seconds=600"]
+      description      = "Hermes Agent (and companion identities) converge only, scoped by tag and limit."
     }
 
     # Ansible unions repeated --tags, so the hermes_crons component cannot be
