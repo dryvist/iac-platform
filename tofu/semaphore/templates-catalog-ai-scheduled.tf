@@ -17,7 +17,7 @@ locals {
       description = "Collect detached Laya fine-tune jobs and restore services."
     }
 
-    # Fixed inputs keep the unattended run to one recipe on the medium vLLM
+    # Fixed inputs keep the unattended run to one recipe on the medium llama.cpp
     # lane. The wrapper appends localhost to the selected target limit.
     ai-llm-model-campaign-nightly = {
       repository       = "ansible-proxmox-ai"
@@ -29,9 +29,9 @@ locals {
       rail_sec         = 3300
       extra_args = [
         "--extra-vars",
-        "config_name=gbench/nightly artifact_id=qwen38-27b-nvfp4 machine=llm-blackwell-7-96GB-medium benchmark_endpoint_root=https://{{machine|lower}}.{{lookup('ansible.builtin.env','PROXMOX_SUBDOMAIN')}} benchmark_cache_path={{hostvars[machine].container_models_cache_mount_path}} engine=vllm model_size=size-medium concurrency_list=4 context_list=32768 power_cap_w=325 llm_model_campaign_output_dir=/var/lib/semaphore/benchmark-envelopes",
+        "config_name=gbench/nightly artifact_id=qwen4-35b-a3b-ud-q6-k-xl machine=llm-blackwell-7-96GB-medium benchmark_endpoint_root=https://{{machine|lower}}.{{lookup('ansible.builtin.env','PROXMOX_SUBDOMAIN')}} benchmark_cache_path={{hostvars[machine].container_models_cache_mount_path}} engine=llama_cpp model_size=size-medium concurrency_list=4 context_list=32768 power_cap_w=325 llm_model_campaign_output_dir=/var/lib/semaphore/benchmark-envelopes",
       ]
-      description = "Run the gbench Golden Set and quick MMLU-Pro recipe every 6 hours on the medium vLLM lane."
+      description = "Run the gbench Golden Set and quick MMLU-Pro recipe every 6 hours on the medium llama.cpp lane."
     }
   }
 }

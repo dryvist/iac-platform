@@ -16,10 +16,10 @@ run "ai_llm_model_campaign_nightly_schedule_contract" {
   assert {
     condition = alltrue([
       strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "config_name=gbench/nightly"),
-      strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "artifact_id=qwen38-27b-nvfp4"),
+      strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "artifact_id=qwen4-35b-a3b-ud-q6-k-xl"),
       strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "benchmark_endpoint_root=https://{{machine|lower}}.{{lookup('ansible.builtin.env','PROXMOX_SUBDOMAIN')}}"),
       strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "benchmark_cache_path={{hostvars[machine].container_models_cache_mount_path}}"),
-      strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "engine=vllm model_size=size-medium concurrency_list=4 context_list=32768 power_cap_w=325"),
+      strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "engine=llama_cpp model_size=size-medium concurrency_list=4 context_list=32768 power_cap_w=325"),
       strcontains(file("${path.module}/../../../templates-catalog-ai-scheduled.tf"), "llm_model_campaign_output_dir=/var/lib/semaphore/benchmark-envelopes"),
     ])
     error_message = "The model campaign must pin one supported recipe and resolve its endpoint and cache from inventory."
