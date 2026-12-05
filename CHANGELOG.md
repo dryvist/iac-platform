@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.75.1](https://github.com/dryvist/iac-platform/compare/v1.75.0...v1.75.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **semaphore:** offer the Qwen4 GPU profile in the profile survey ([#905](https://github.com/dryvist/iac-platform/issues/905)) ([f0cc9a2](https://github.com/dryvist/iac-platform/commit/f0cc9a271b86d3ecda06234c4fe036b7b9739753))
+
 ## [1.75.0](https://github.com/dryvist/iac-platform/compare/v1.74.0...v1.75.0) (2026-12-03)
 
 
