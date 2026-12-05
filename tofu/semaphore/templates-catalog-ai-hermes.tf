@@ -11,7 +11,7 @@ locals {
     ai-hermes-agent = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
-      limit            = "hermes_agent_group"
+      limit            = "hermes_agent_group:!converge_manual_only_group"
       tags             = "hermes_agent"
       mutating         = true
       diff             = false
