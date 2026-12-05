@@ -54,6 +54,7 @@ locals {
     local.ansible_templates_apps,
     local.ansible_templates_apps_upgrade,
     local.ansible_templates_apps_site_split,
+    local.ansible_templates_apps_media,
     local.ansible_templates_apps_rotate,
     local.ansible_templates_apps_nautobot,
     local.ansible_templates_apps_openbao_kv_seed,
