@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.76.0](https://github.com/dryvist/iac-platform/compare/v1.75.1...v1.76.0) (2026-12-05)
+
+
+### Features
+
+* **semaphore:** post GPU utilization hourly through the Eastern daytime ([#913](https://github.com/dryvist/iac-platform/issues/913)) ([3d132a5](https://github.com/dryvist/iac-platform/commit/3d132a501b7c3f6626a3325625d94bbf89740e09))
+
+
+### Bug Fixes
+
+* **semaphore:** run the nightly model campaign on Qwen4-35B-A3B ([#911](https://github.com/dryvist/iac-platform/issues/911)) ([c86edaf](https://github.com/dryvist/iac-platform/commit/c86edaf769f47c27f8cbc5ab063ac3e9feb792be))
+
 ## [1.75.1](https://github.com/dryvist/iac-platform/compare/v1.75.0...v1.75.1) (2026-12-05)
 
 
