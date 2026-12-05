@@ -7,7 +7,7 @@ locals {
   ansible_templates_ai_hermes = {
     # diff = false: the role syncs a full source tree, and its --diff output
     # is too large to store as task output. The 3600-second rail, the server
-    # ceiling: one Hermes host takes about 50 minutes with the cron drain.
+    # ceiling: a converge of one Hermes host with its cron drain runs past 2400.
     ai-hermes-agent = {
       repository  = "ansible-proxmox-ai"
       playbook    = "playbooks/site.yml"
