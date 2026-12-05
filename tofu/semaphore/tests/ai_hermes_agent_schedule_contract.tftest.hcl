@@ -7,7 +7,7 @@ run "ai_hermes_agent_schedule" {
 
   assert {
     condition = can(regex(
-      "ai-hermes-agent = \\{[^}]*?limit\\s*=\\s*\"hermes_agent_group\"[^}]*?tags\\s*=\\s*\"hermes_agent\"[^}]*?mutating\\s*=\\s*true[^}]*?schedule_enabled\\s*=\\s*true[^}]*?extra_args\\s*=\\s*\\[\"-e\", \"hermes_agent_cron_drain_timeout_seconds=600\"\\]",
+      "ai-hermes-agent = \\{[^}]*?limit\\s*=\\s*\"hermes_agent_group:!converge_manual_only_group\"[^}]*?tags\\s*=\\s*\"hermes_agent\"[^}]*?mutating\\s*=\\s*true[^}]*?schedule_enabled\\s*=\\s*true[^}]*?extra_args\\s*=\\s*\\[\"-e\", \"hermes_agent_cron_drain_timeout_seconds=600\"\\]",
       file("${path.module}/../../../templates-catalog-ai-hermes.tf")
     ))
     error_message = "The Hermes converge template must be scheduled, scoped to hermes_agent_group with the hermes_agent tag, and pass the 600-second drain."

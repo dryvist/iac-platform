@@ -12,10 +12,12 @@ locals {
     # host without a manual run; a manual run picks hosts by appending
     # --limit <host>,localhost. Starting at :13 places the restart handler at
     # :28-:43 and lets the 600-second drain finish by :53, inside the rail.
+    # Guests tagged converge-manual-only are left out; a manual run that names
+    # the host with --limit still reaches them.
     ai-hermes-agent = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
-      limit            = "hermes_agent_group"
+      limit            = "hermes_agent_group:!converge_manual_only_group"
       tags             = "hermes_agent"
       mutating         = true
       diff             = false
