@@ -6,8 +6,8 @@
 locals {
   ansible_templates_ai_hermes = {
     # diff = false: the role syncs a full source tree, and its --diff output
-    # is too large to store as task output. The 2400-second rail: a full converge
-    # of the Hermes identities runs past the 900-second default.
+    # is too large to store as task output. The 3600-second rail, the server
+    # ceiling: a converge of one Hermes host with its cron drain runs past 2400.
     ai-hermes-agent = {
       repository  = "ansible-proxmox-ai"
       playbook    = "playbooks/site.yml"
@@ -15,7 +15,7 @@ locals {
       tags        = "hermes_agent"
       mutating    = true
       diff        = false
-      rail_sec    = 2400
+      rail_sec    = 3600
       description = "Hermes Agent (and companion identities) converge only, scoped by tag and limit."
     }
 

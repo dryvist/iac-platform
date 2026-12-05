@@ -41,7 +41,7 @@ run "promotion_rail_contract" {
       "ai-laya-heldout"               = 540
       "ai-site"                       = 1800
       "ai-site-promotion"             = 3600
-      "ai-hermes-agent"               = 2400
+      "ai-hermes-agent"               = 3600
       "ai-hermes-crons"               = 1200
       "ai-llm-serving"                = 2400
       "ai-llm-router"                 = 2400
