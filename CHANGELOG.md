@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.1](https://github.com/dryvist/iac-platform/compare/v1.78.0...v1.78.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **semaphore:** leave converge-manual-only guests out of the unscheduled Hermes templates ([#938](https://github.com/dryvist/iac-platform/issues/938)) ([38b1fb1](https://github.com/dryvist/iac-platform/commit/38b1fb1b33fad00af63ca8c63f0287656be2ed31))
+
 ## [1.78.0](https://github.com/dryvist/iac-platform/compare/v1.77.0...v1.78.0) (2026-12-06)
 
 
