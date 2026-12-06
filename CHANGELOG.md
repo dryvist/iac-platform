@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.3](https://github.com/dryvist/iac-platform/compare/v1.78.2...v1.78.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* **scripts:** run bao-approle from homelab-contracts floating v5 ([#946](https://github.com/dryvist/iac-platform/issues/946)) ([6befeab](https://github.com/dryvist/iac-platform/commit/6befeab5368814f8ede968660961ecf95e0664ad))
+
 ## [1.78.2](https://github.com/dryvist/iac-platform/compare/v1.78.1...v1.78.2) (2026-12-06)
 
 
