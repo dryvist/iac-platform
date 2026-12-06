@@ -20,6 +20,7 @@ locals {
     "apps-github-runner",
     "ai-hermes-agent-wave-1",
     "ai-hermes-agent-wave-2",
+    "ai-hermes-agent-wave-3",
     "ai-hermes-agent-wave-rest",
   ]
 
@@ -50,7 +51,8 @@ locals {
     # wave that uses its whole rail ends before the next one starts.
     ai-hermes-agent-wave-1    = "13 9 * * 0"
     ai-hermes-agent-wave-2    = "28 10 * * 0"
-    ai-hermes-agent-wave-rest = "43 11 * * 0"
+    ai-hermes-agent-wave-3    = "43 11 * * 0"
+    ai-hermes-agent-wave-rest = "58 12 * * 0"
   }
 }
 
