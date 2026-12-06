@@ -46,11 +46,17 @@ resource "semaphoreui_project" "each" {
 
   name = "${var.project_name}-${each.value}"
 
-  # Alerting stays off here. Run outcomes reach Splunk through the Ansible
-  # converge-telemetry callback and the container log pipeline, not through
-  # Semaphore's own notifier — which is global, config-file-only, and cannot be
-  # declared per project. alert_chat is Telegram-specific and unused.
-  alert      = false
+  # Semaphore's notifier is one server-wide Slack-format webhook (the
+  # SEMAPHORE_SLACK_ALERT / SEMAPHORE_SLACK_URL pair on the semaphore service
+  # in compose/docker-compose.yml, posting to the ntfy observability topic). A
+  # project's posts are gated by this flag, and only the ai project sets it:
+  # its GPU converges run long and unattended, and a failed run must page
+  # immediately rather than wait for the next log review. Success posts are
+  # dropped separately, per template (templates.tf). Every project's outcomes
+  # still reach Splunk through the Ansible converge-telemetry callback and the
+  # container log pipeline; the notifier adds the push channel, it does not
+  # replace the log channel. alert_chat is Telegram-specific and unused.
+  alert      = each.value == "ai"
   alert_chat = ""
 
   max_parallel_tasks = local.project_max_parallel_tasks[each.value]

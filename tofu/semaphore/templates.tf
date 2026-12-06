@@ -155,9 +155,8 @@ resource "semaphoreui_project_template" "ansible" {
   # resource declares, not to strip it.
   allow_override_args_in_task = true
 
-  # Success is not silent: outcomes reach Splunk through the converge-telemetry
-  # callback and the run output through the container log pipeline.
-  suppress_success_alerts = false
+  # Only the ai project alerts (project.tf); it posts no success.
+  suppress_success_alerts = each.value.project == "ai"
 }
 
 # The Nautobot parity report: a localhost-only playbook that resolves the
