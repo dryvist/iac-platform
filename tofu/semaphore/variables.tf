@@ -74,13 +74,13 @@ variable "ansible_repositories" {
     ansible-proxmox-apps = {
       url = "https://github.com/dryvist/ansible-proxmox-apps.git"
       # renovate: datasource=github-tags depName=dryvist/ansible-proxmox-apps
-      branch           = "v5.106.0"
+      branch           = "v5.107.0"
       preview_branches = ["develop"]
     }
     ansible-secrets-management = {
       url = "https://github.com/jpe-ansible/ansible-secrets-management.git"
       # renovate: datasource=github-tags depName=jpe-ansible/ansible-secrets-management
-      branch           = "v0.168.0"
+      branch           = "v0.169.0"
       preview_branches = ["develop"]
     }
     ansible-proxmox-ai = {
