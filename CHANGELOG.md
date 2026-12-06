@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.77.0](https://github.com/dryvist/iac-platform/compare/v1.76.1...v1.77.0) (2026-12-06)
+
+
+### Features
+
+* **semaphore:** leave manual-only guests out of the Hermes schedule ([c10cf52](https://github.com/dryvist/iac-platform/commit/c10cf52ae1cd5b492a8d5e977ea6f5d9c7aad851))
+* **semaphore:** page failed AI-project tasks through ntfy ([#927](https://github.com/dryvist/iac-platform/issues/927)) ([7e5951d](https://github.com/dryvist/iac-platform/commit/7e5951d0d9177063d8a4447169bb34bdcd1a6e12))
+* **semaphore:** run the Hermes converge weekly ([b27d832](https://github.com/dryvist/iac-platform/commit/b27d832dd80d55bf44cce05ac9f5da0024c21f6b))
+* **semaphore:** upgrade Hermes weekly in three waves ([3f30f6f](https://github.com/dryvist/iac-platform/commit/3f30f6fb35c869aa0f464495112b8563352b2f52))
+* **semaphore:** upgrade Hermes weekly in three waves ([#914](https://github.com/dryvist/iac-platform/issues/914)) ([501d2d1](https://github.com/dryvist/iac-platform/commit/501d2d137ee223d9bdb25fa0cae6ea9c8afafd67))
+
 ## [1.76.1](https://github.com/dryvist/iac-platform/compare/v1.76.0...v1.76.1) (2026-12-05)
 
 
