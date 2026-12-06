@@ -388,6 +388,17 @@ services:
       SEMAPHORE_ADMIN_PASSWORD: ${SEMAPHORE_ADMIN_PASSWORD}
       SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${SEMAPHORE_ACCESS_KEY_ENCRYPTION}
       SEMAPHORE_WEB_ROOT: https://semaphore.${DOMAIN}
+      # Semaphore's built-in notifier: one server-wide Slack-format webhook.
+      # It posts a task's success, error and waiting_confirmation outcomes
+      # (never "stopped") to SEMAPHORE_SLACK_URL, and only for a project whose
+      # alert flag is true (tofu/semaphore/project.tf — the ai project only).
+      # The URL is the ntfy "observability" topic behind the wildcard cert.
+      # template=yes makes ntfy render the URL-encoded query parameters as Go
+      # templates against the posted JSON body, so the notification message is
+      # the body's attachments joined: "Task: <template name> execution #<id>,
+      # status: <icon>!" — template name and task id, at high priority.
+      SEMAPHORE_SLACK_ALERT: "true"
+      SEMAPHORE_SLACK_URL: https://ntfy.${DOMAIN}/observability?template=yes&priority=high&message=%7B%7Brange%20.attachments%7D%7D%7B%7B.title%7D%7D%20%7B%7B.text%7D%7D%7B%7Bend%7D%7D
       # Server ceiling (&task_duration_ceiling_sec), shared with
       # semaphore-runner below. The per-run rail is the wrapper's
       # (scripts/semaphore-run-ansible.sh): it exports the seconds left as
