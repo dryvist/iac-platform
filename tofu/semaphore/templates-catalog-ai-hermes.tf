@@ -8,10 +8,11 @@ locals {
     # diff = false: the role syncs a full source tree, and its --diff output
     # is too large to store as task output. The 3600-second rail, the server
     # ceiling: a converge of one Hermes host with its cron drain runs past 2400.
+    # Every limit in this file leaves out the converge-manual-only guests.
     ai-hermes-agent = {
       repository  = "ansible-proxmox-ai"
       playbook    = "playbooks/site.yml"
-      limit       = "hermes_agent_group"
+      limit       = "hermes_agent_group:!converge_manual_only_group"
       tags        = "hermes_agent"
       mutating    = true
       diff        = false
@@ -90,7 +91,7 @@ locals {
     ai-hermes-crons = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
-      limit            = "hermes_agent_group"
+      limit            = "hermes_agent_group:!converge_manual_only_group"
       tags             = "hermes_crons"
       mutating         = true
       schedule_enabled = false

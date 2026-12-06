@@ -88,4 +88,9 @@ run "ai_hermes_agent_schedule" {
     ))
     error_message = "The schedule guard must explicitly allow ai-hermes-agent-wave-rest as a mutating schedule."
   }
+
+  assert {
+    condition     = !can(regex("limit\\s*=\\s*\"hermes_agent_group\"", file("${path.module}/../../../templates-catalog-ai-hermes.tf")))
+    error_message = "Every Hermes template limit must exclude converge_manual_only_group, so an unscoped run never reaches a converge-manual-only guest."
+  }
 }
