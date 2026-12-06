@@ -90,7 +90,7 @@ run "ai_hermes_agent_schedule" {
   }
 
   assert {
-    condition     = !can(regex("limit\\s*=\\s*\"hermes_agent_group\"", file("${path.module}/../../../templates-catalog-ai-hermes.tf")))
+    condition     = alltrue([for m in regexall("limit\\s*=\\s*\"([^\"]*)\"", file("${path.module}/../../../templates-catalog-ai-hermes.tf")) : strcontains(m[0], "!converge_manual_only_group")])
     error_message = "Every Hermes template limit must exclude converge_manual_only_group, so an unscoped run never reaches a converge-manual-only guest."
   }
 }
