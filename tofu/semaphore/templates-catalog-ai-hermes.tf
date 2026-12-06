@@ -21,7 +21,7 @@ locals {
 
     # The weekly upgrade applies merged Hermes and prompt-pack pins one wave per
     # run, so each run fits the rail. The last wave takes every Hermes host
-    # outside waves 1 and 2, so a new host is covered without an edit here. No
+    # outside waves 1 to 3, so a new host is covered without an edit here. No
     # wave reaches a converge-manual-only guest. The 600-second drain keeps a
     # restart inside the rail.
     ai-hermes-agent-wave-1 = {
@@ -52,10 +52,10 @@ locals {
       description      = "Weekly Hermes Agent converge, wave 2 only (converge_wave_2_group)."
     }
 
-    ai-hermes-agent-wave-rest = {
+    ai-hermes-agent-wave-3 = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
-      limit            = "hermes_agent_group:!converge_wave_1_group:!converge_wave_2_group:!converge_manual_only_group"
+      limit            = "converge_wave_3_group:!converge_manual_only_group"
       tags             = "hermes_agent"
       mutating         = true
       schedule_enabled = true
@@ -63,7 +63,21 @@ locals {
       diff             = false
       rail_sec         = 3600
       extra_args       = ["-e", "hermes_agent_cron_drain_timeout_seconds=600"]
-      description      = "Weekly Hermes Agent converge, every host outside waves 1 and 2."
+      description      = "Weekly Hermes Agent converge, wave 3 only (converge_wave_3_group)."
+    }
+
+    ai-hermes-agent-wave-rest = {
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/site.yml"
+      limit            = "hermes_agent_group:!converge_wave_1_group:!converge_wave_2_group:!converge_wave_3_group:!converge_manual_only_group"
+      tags             = "hermes_agent"
+      mutating         = true
+      schedule_enabled = true
+      deployed_only    = true
+      diff             = false
+      rail_sec         = 3600
+      extra_args       = ["-e", "hermes_agent_cron_drain_timeout_seconds=600"]
+      description      = "Weekly Hermes Agent converge, every host outside waves 1 to 3."
     }
 
     # Ansible unions repeated --tags, so the hermes_crons component cannot be
