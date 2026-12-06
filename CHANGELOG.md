@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.0](https://github.com/dryvist/iac-platform/compare/v1.77.0...v1.78.0) (2026-12-06)
+
+
+### Features
+
+* **semaphore:** add a third weekly Hermes converge wave ([#931](https://github.com/dryvist/iac-platform/issues/931)) ([7e314ac](https://github.com/dryvist/iac-platform/commit/7e314ac92ecef0f44a3c6e65a32d2d6ebb0f0db0))
+
 ## [1.77.0](https://github.com/dryvist/iac-platform/compare/v1.76.1...v1.77.0) (2026-12-06)
 
 
