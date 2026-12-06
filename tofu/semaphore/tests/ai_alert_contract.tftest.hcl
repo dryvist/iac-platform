@@ -10,13 +10,13 @@ run "ai_alert_notifier_contract" {
 
   assert {
     condition = can(regex(
-      "SEMAPHORE_SLACK_URL:[[:space:]]*\\S+template=yes&priority=high&",
+      "SEMAPHORE_SLACK_URL:[[:space:]]*\\S+\\?template=semaphore",
       file("${path.module}/../../../../../compose/docker-compose.yml")
       )) && can(regex(
       "SEMAPHORE_SLACK_ALERT:[[:space:]]*\"true\"",
       file("${path.module}/../../../../../compose/docker-compose.yml")
     ))
-    error_message = "compose/docker-compose.yml must enable the notifier and send a templated, high-priority message."
+    error_message = "compose/docker-compose.yml must enable the notifier and select the semaphore message template."
   }
 
   assert {
