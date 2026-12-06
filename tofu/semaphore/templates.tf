@@ -155,12 +155,7 @@ resource "semaphoreui_project_template" "ansible" {
   # resource declares, not to strip it.
   allow_override_args_in_task = true
 
-  # The ai project pages on failure through Semaphore's notifier (project.tf),
-  # so every template of that project suppresses the success post — a failed or
-  # confirmation-waiting task is the notification, and a converged run posts
-  # nothing. Projects without the alert flag are unaffected either way: their
-  # outcomes reach Splunk through the converge-telemetry callback and the run
-  # output through the container log pipeline.
+  # Only the ai project alerts (project.tf); it posts no success.
   suppress_success_alerts = each.value.project == "ai"
 }
 
