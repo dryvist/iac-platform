@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.2](https://github.com/dryvist/iac-platform/compare/v1.78.1...v1.78.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **semaphore:** run internal project templates from floating major tags ([#942](https://github.com/dryvist/iac-platform/issues/942)) ([e8ea911](https://github.com/dryvist/iac-platform/commit/e8ea91169c0f40915fed3dd0fa69f7301ff3ece5))
+
 ## [1.78.1](https://github.com/dryvist/iac-platform/compare/v1.78.0...v1.78.1) (2026-12-06)
 
 
