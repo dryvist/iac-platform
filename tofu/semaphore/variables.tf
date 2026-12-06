@@ -66,35 +66,30 @@ variable "ansible_repositories" {
 
   default = {
     ansible-proxmox = {
-      url = "https://github.com/dryvist/ansible-proxmox.git"
-      # renovate: datasource=github-tags depName=dryvist/ansible-proxmox
-      branch           = "v2.66.2"
+      url              = "https://github.com/dryvist/ansible-proxmox.git"
+      branch           = "v2"
       preview_branches = ["develop"]
     }
     ansible-proxmox-apps = {
-      url = "https://github.com/dryvist/ansible-proxmox-apps.git"
-      # renovate: datasource=github-tags depName=dryvist/ansible-proxmox-apps
-      branch           = "v5.108.1"
+      url              = "https://github.com/dryvist/ansible-proxmox-apps.git"
+      branch           = "v5"
       preview_branches = ["develop"]
     }
     ansible-secrets-management = {
-      url = "https://github.com/jpe-ansible/ansible-secrets-management.git"
-      # renovate: datasource=github-tags depName=jpe-ansible/ansible-secrets-management
-      branch           = "v0.172.1"
+      url              = "https://github.com/jpe-ansible/ansible-secrets-management.git"
+      branch           = "v0"
       preview_branches = ["develop"]
     }
     ansible-proxmox-ai = {
-      url = "https://github.com/dryvist/ansible-proxmox-ai.git"
-      # renovate: datasource=github-tags depName=dryvist/ansible-proxmox-ai
-      branch           = "v2.117.0"
+      url              = "https://github.com/dryvist/ansible-proxmox-ai.git"
+      branch           = "v2"
       preview_branches = ["develop"]
     }
     # No develop branch upstream: this repository releases from main only, so
     # naming one here would produce a template whose every run fails to clone.
     ansible-splunk = {
-      url = "https://github.com/jpe-ansible/ansible-splunk.git"
-      # renovate: datasource=github-tags depName=jpe-ansible/ansible-splunk
-      branch = "v0.131.1"
+      url    = "https://github.com/jpe-ansible/ansible-splunk.git"
+      branch = "v0"
     }
   }
 
