@@ -56,6 +56,7 @@ locals {
   tofu_github_org_merge_bypass_app_ids = {
     JacobPEvans    = "[2956476, 3923580]"
     JacobPEvans-ai = "[2956476]"
+    jpe-ansible    = "[2956476, 3923580]"
   }
 
   tofu_github_org_inputs = {
