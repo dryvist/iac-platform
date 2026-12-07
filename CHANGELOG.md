@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.4](https://github.com/dryvist/iac-platform/compare/v1.78.3...v1.78.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **compose:** raise Terrakube API storage timeouts for config uploads ([#948](https://github.com/dryvist/iac-platform/issues/948)) ([18cf54a](https://github.com/dryvist/iac-platform/commit/18cf54a2678e38e39ad134970013723508b31024))
+
 ## [1.78.3](https://github.com/dryvist/iac-platform/compare/v1.78.2...v1.78.3) (2026-12-06)
 
 
