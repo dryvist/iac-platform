@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.6](https://github.com/dryvist/iac-platform/compare/v1.78.5...v1.78.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* **terrakube:** let the seat and release Apps merge restricted jpe-ansible repositories ([#952](https://github.com/dryvist/iac-platform/issues/952)) ([a47b825](https://github.com/dryvist/iac-platform/commit/a47b825ceabe9715ae7f9e4d0a1c25759b8ce83b))
+
 ## [1.78.5](https://github.com/dryvist/iac-platform/compare/v1.78.4...v1.78.5) (2026-12-07)
 
 
