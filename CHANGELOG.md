@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.5](https://github.com/dryvist/iac-platform/compare/v1.78.4...v1.78.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* **compose:** move Terrakube from 2.34.0-beta.9 to stable 2.34.3 ([#950](https://github.com/dryvist/iac-platform/issues/950)) ([fd8366f](https://github.com/dryvist/iac-platform/commit/fd8366fcbd65a24c5522aa79f57c9452ed1b2619))
+
 ## [1.78.4](https://github.com/dryvist/iac-platform/compare/v1.78.3...v1.78.4) (2026-12-07)
 
 
