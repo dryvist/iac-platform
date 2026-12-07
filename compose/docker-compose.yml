@@ -97,6 +97,10 @@ x-api: &api_env
   AwsStorageRegion: ${TK_OUTPUT_STORAGE_REGION}
   AwsEndpoint: ${TK_OUTPUT_ENDPOINT}
   AwsEnablePathStyle: "true"
+  # The API's S3 client timeouts also bound configuration-archive uploads, which
+  # take longer than the 3 s per-attempt default against the homelab object store.
+  StorageApiCallAttemptTimeoutSeconds: "60"
+  StorageApiCallTimeoutSeconds: "180"
   TerrakubeUiURL: https://terrakube.${DOMAIN}
   TerrakubeToolsRepository: https://github.com/terrakube-io/terrakube-extensions.git
   TerrakubeToolsBranch: main
