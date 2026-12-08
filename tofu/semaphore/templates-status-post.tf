@@ -16,7 +16,7 @@ locals {
   # Odd minutes, off the quarter-hour marks; the PR status post owns :53.
   status_posts = {
     tracker = format("37 %d * * *", local.status_post_daily_hour)
-    gpu = "7 * * * *"
+    gpu     = "7 * * * *"
   }
 }
 
