@@ -78,10 +78,9 @@ jobs:
   # source (see tofu/semaphore/tests/max_parallel_tasks_contract.tftest.hcl).
   # `-backend=false` skips the cloud backend, same as `gate`'s own
   # init+validate step; test runs never touch a configured backend anyway.
-  # Matrix holds only tofu/semaphore: tofu/terrakube has no `tests/` directory
-  # (no *.tftest.hcl files exist there), and `tofu test` on a root with none
-  # exits 0 having tested nothing — a green step with no coverage, not a
-  # real check. Add it to the matrix only once it has its own test file.
+  # Matrix holds roots with *.tftest.hcl files. tofu/terrakube has no tests,
+  # and `tofu test` on a root with none exits 0 having tested nothing — a
+  # green step with no coverage, not a real check.
   tofu-test:
     name: OpenTofu Test
     runs-on: ubuntu-latest
@@ -90,7 +89,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        dir: [tofu/semaphore]
+        dir: [tofu/semaphore, tofu/modules/slack-app]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
