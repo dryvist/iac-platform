@@ -241,6 +241,63 @@ locals {
       description = "Run a bounded unit stop, unit cgroup kill, or guest restart on one selected inventory node."
     }
 
+    # Survey names are the playbook's own pve_guest_snapshot_* variables, which
+    # is why they carry a prefix the sibling guest templates do not.
+    proxmox-guest-snapshot = {
+      repository       = "ansible-proxmox"
+      playbook         = "playbooks/guest-snapshot.yml"
+      limit            = "proxmox"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      survey_vars = [
+        {
+          name        = "pve_guest_snapshot_vmid"
+          title       = "Guest VMID"
+          description = "Numeric VMID of the guest to snapshot."
+          required    = true
+          type        = "string"
+        },
+        {
+          name        = "pve_guest_snapshot_name"
+          title       = "Snapshot name"
+          description = "Name of the snapshot to take or remove."
+          required    = true
+          type        = "string"
+        },
+        {
+          name        = "pve_guest_snapshot_description"
+          title       = "Snapshot description"
+          description = "Optional description stored with the snapshot."
+          required    = false
+          type        = "string"
+        },
+        {
+          name        = "pve_guest_snapshot_state"
+          title       = "State"
+          description = "present takes the snapshot, absent removes it; defaults to present."
+          required    = false
+          type        = "enum"
+          enum_values = {
+            present = "present"
+            absent  = "absent"
+          }
+        },
+        {
+          name        = "pve_guest_snapshot_vmstate"
+          title       = "Snapshot memory"
+          description = "true snapshots the guest memory state too; defaults to false."
+          required    = false
+          type        = "enum"
+          enum_values = {
+            false = "false"
+            true  = "true"
+          }
+        },
+      ]
+      description = "Take (present) or remove (absent) a named snapshot of one Proxmox guest by vmid."
+    }
+
     proxmox-benchmark-client = {
       repository       = "ansible-proxmox"
       playbook         = "playbooks/benchmark-client.yml"
