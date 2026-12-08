@@ -119,7 +119,7 @@ resource "slackapp_application" "this" {
 
   lifecycle {
     precondition {
-      condition     = local.effective_socket_mode || length(concat(
+      condition = local.effective_socket_mode || length(concat(
         local.effective_bot_events,
         local.effective_user_events,
       )) == 0 || trimspace(var.event_request_url == null ? "" : var.event_request_url) != ""
