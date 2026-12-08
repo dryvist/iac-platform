@@ -1,7 +1,7 @@
 # Status posts: one template and one schedule per entry of local.status_posts,
 # each selecting its post with -e status_post=<key>, on the deployed ref, with
 # the schedule gated by recurring_jobs_enabled. The tracker post runs once a
-# day on an odd minute; the gpu post runs hourly through the Eastern daytime.
+# day on an odd minute; the gpu post runs hourly around the clock.
 
 run "status_post_contract" {
   command = plan
@@ -58,10 +58,10 @@ run "status_post_contract" {
 
   assert {
     condition = can(regex(
-      "gpu\\s*=\\s*\"7 0-2,14-23 \\* \\* \\*\"",
+      "gpu\\s*=\\s*\"7 \\* \\* \\* \\*\"",
       file("${path.module}/../../../templates-status-post.tf")
     ))
-    error_message = "The gpu status post must run hourly at minute 7 of hours 0-2,14-23 UTC — 09:07 to 21:07 EST — pinned to the literal cron."
+    error_message = "The gpu status post must run at minute 7 of every hour, pinned to the literal cron."
   }
 
   assert {
