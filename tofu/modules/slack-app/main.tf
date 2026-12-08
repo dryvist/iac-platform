@@ -46,9 +46,9 @@ locals {
 
   event_subscriptions = merge(
     {
-      bot_events  = local.effective_bot_events
-      user_events = local.effective_user_events
+      bot_events = local.effective_bot_events
     },
+    length(local.effective_user_events) == 0 ? {} : { user_events = local.effective_user_events },
     local.effective_socket_mode || var.event_request_url == null ? {} : { request_url = var.event_request_url },
   )
 
@@ -70,8 +70,8 @@ locals {
         messages_tab_enabled           = var.app_home.messages_tab
         messages_tab_read_only_enabled = var.app_home.messages_tab_read_only
       }
-      slash_commands = local.slash_commands
     },
+    length(local.slash_commands) == 0 ? {} : { slash_commands = local.slash_commands },
     var.agent_view == null ? {} : {
       agent_view = {
         agent_description = var.agent_view.agent_description
@@ -80,11 +80,12 @@ locals {
     },
   )
 
+  # Slack's export omits empty user lists, so emitting them would show as drift.
   oauth_config = {
-    scopes = {
-      bot  = local.effective_bot_scopes
-      user = local.effective_user_scopes
-    }
+    scopes = merge(
+      { bot = local.effective_bot_scopes },
+      length(local.effective_user_scopes) == 0 ? {} : { user = local.effective_user_scopes },
+    )
   }
 
   settings = {
