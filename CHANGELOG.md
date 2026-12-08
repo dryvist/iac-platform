@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.7](https://github.com/dryvist/iac-platform/compare/v1.78.6...v1.78.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **semaphore:** limit proxmox-guest-snapshot to localhost ([#955](https://github.com/dryvist/iac-platform/issues/955)) ([1c5e955](https://github.com/dryvist/iac-platform/commit/1c5e955f3329fde192f0f3285e3984e905f5ec0b))
+
 ## [1.78.6](https://github.com/dryvist/iac-platform/compare/v1.78.5...v1.78.6) (2026-12-07)
 
 
