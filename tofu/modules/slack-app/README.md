@@ -4,6 +4,9 @@ This module declares one Slack app from a small set of inputs. It renders the ap
 and manages the app with the `slackapp_application` resource. The caller configures the
 Slack provider and supplies its app configuration token.
 
+Keep per-app values outside this repository. Supply them at run time from a secret or
+configuration store, and never commit them.
+
 The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 
 ## Inputs
@@ -12,6 +15,8 @@ The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 | --- | --- | --- | --- |
 | `name` | `string` | Required | Slack app name. |
 | `description` | `string` | `""` | Slack app description. |
+| `background_color` | `string` | `null` | Optional six-digit hexadecimal background color in `#RRGGBB` format. |
+| `long_description` | `string` | `null` | Optional long description shown for the Slack app. |
 | `bot_display_name` | `string` | Required | Bot display name. |
 | `always_online` | `bool` | `false` | Whether the bot always appears online. |
 | `preset` | `string` | `null` | Optional `socket-agent` or `notifier` preset. |
@@ -24,6 +29,8 @@ The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 | `interactivity` | `object({ enabled = bool, request_url = optional(string) })` | `{ enabled = false }` | Interactivity settings. |
 | `slash_commands` | `list(object)` | `[]` | Commands use `command`, `description`, and optional `usage_hint`, `url`, and `should_escape` fields. |
 | `app_home` | `object` | `{}` | Home, messages, and read-only messages tab flags. |
+| `agent_view` | `object({ agent_description = string, suggested_prompts = optional(list(object({ title = string, message = string })), []) })` | `null` | Optional Slack agent view and suggested prompts. |
+| `extra_manifest` | `any` | `{}` | Escape hatch for unmodeled top-level Slack manifest fields; supplied section keys merge over module-generated fields. |
 | `org_deploy` | `bool` | `false` | Whether organization-wide deployment is enabled. |
 | `token_rotation` | `bool` | `false` | Whether token rotation is enabled. |
 
@@ -43,7 +50,9 @@ Preset values merge with explicit bot scopes and events as sorted, deduplicated 
 
 ## Example
 
-The caller configures the provider and retrieves the app configuration token through an ephemeral Vault secret:
+The caller configures the provider and retrieves the app configuration token from a secret or
+configuration store at run time. The module source uses a reusable Git address; pin `ref` to a
+tag or commit. The example values are placeholders and do not belong in a committed caller config.
 
 ```hcl
 terraform {
@@ -52,25 +61,20 @@ terraform {
       source  = "yumemi-inc/slackapp"
       version = "~> 0.5"
     }
-    vault = {
-      source = "hashicorp/vault"
-    }
   }
 }
 
-provider "vault" {}
-
-ephemeral "vault_kv_secret_v2" "slack_app" {
-  mount = "secrets-external"
-  name  = "slack/workspace/config"
+variable "slack_app_configuration_token" {
+  type      = string
+  sensitive = true
 }
 
 provider "slackapp" {
-  app_configuration_token = ephemeral.vault_kv_secret_v2.slack_app.data.app_config_token
+  app_configuration_token = var.slack_app_configuration_token
 }
 
 module "example-agent" {
-  source           = "./tofu/modules/slack-app"
+  source           = "git::https://github.com/dryvist/iac-platform.git//tofu/modules/slack-app?ref=<tag-or-commit>"
   name             = "Example Agent"
   bot_display_name = "Example Agent"
   preset           = "socket-agent"
