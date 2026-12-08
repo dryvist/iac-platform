@@ -5,7 +5,7 @@ output "app_id" {
 
 output "manifest_json" {
   description = "The rendered Slack app manifest JSON."
-  value       = data.slackapp_manifest.this.json
+  value       = jsonencode(local.manifest)
 }
 
 output "effective_bot_scopes" {
