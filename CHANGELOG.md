@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.79.0](https://github.com/dryvist/iac-platform/compare/v1.78.7...v1.79.0) (2026-12-08)
+
+
+### Features
+
+* **agent:** zcode run j-1fb285033cc750de ([8e70287](https://github.com/dryvist/iac-platform/commit/8e70287795bff4cbcec18dad204bb6dfee71cb2b))
+
+
+### Bug Fixes
+
+* **semaphore:** give proxmox-guest-snapshot a proxmox limit ([#957](https://github.com/dryvist/iac-platform/issues/957)) ([8e70287](https://github.com/dryvist/iac-platform/commit/8e70287795bff4cbcec18dad204bb6dfee71cb2b))
+
 ## [1.78.7](https://github.com/dryvist/iac-platform/compare/v1.78.6...v1.78.7) (2026-12-08)
 
 
