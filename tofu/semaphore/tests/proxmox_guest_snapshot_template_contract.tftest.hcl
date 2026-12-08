@@ -7,7 +7,7 @@ run "proxmox_guest_snapshot_template_contract" {
 
   assert {
     condition = can(regex(
-      "proxmox-guest-snapshot\\s*=\\s*\\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/guest-snapshot\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"localhost\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*false[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
+      "proxmox-guest-snapshot\\s*=\\s*\\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/guest-snapshot\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"proxmox\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*false[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
       file("${path.module}/../../../templates-catalog-proxmox-guests.tf")
     ))
     error_message = "The guest-snapshot template must use the snapshot playbook and remain unscheduled and mutating."
