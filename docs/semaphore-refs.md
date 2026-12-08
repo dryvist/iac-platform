@@ -112,8 +112,8 @@ converges. Every chunk must finish inside the default 900-second rail.
 `proxmox-guest-snapshot` runs `playbooks/guest-snapshot.yml` in ansible-proxmox
 and takes (state `present`, the default) or removes (state `absent`) one named
 snapshot of one guest, addressed by vmid. The play runs on the controller
-(`hosts: localhost`, `connection: local`) and works through the Proxmox API,
-so the template limits to `localhost` rather than the `proxmox` group. The
+against the Proxmox API; the template's argument list appends `localhost` to
+its `proxmox` limit, as for every template. The
 survey requires the vmid and the
 snapshot name; the snapshot description and whether guest memory state is
 included (`vmstate`, default false) are optional. Like the other guest actions
