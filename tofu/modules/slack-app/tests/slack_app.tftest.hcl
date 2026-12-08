@@ -61,7 +61,7 @@ run "events_without_socket_mode_require_a_request_url" {
     bot_events       = ["app_mention"]
   }
 
-  expect_failures = [check.event_request_url_required]
+  expect_failures = [slackapp_application.this]
 }
 
 run "unknown_preset_is_rejected" {
@@ -74,4 +74,49 @@ run "unknown_preset_is_rejected" {
   }
 
   expect_failures = [var.preset]
+}
+
+run "agent_view_is_emitted" {
+  command = plan
+
+  variables {
+    name             = "Example Agent"
+    bot_display_name = "Example Agent"
+    agent_view       = {
+      agent_description = "Chat in threads."
+    }
+  }
+
+  assert {
+    condition     = jsondecode(output.manifest_json).features.agent_view.agent_description == "Chat in threads."
+    error_message = "The agent view preserves its description."
+  }
+
+  assert {
+    condition     = length(jsondecode(output.manifest_json).features.agent_view.suggested_prompts) == 0
+    error_message = "The agent view emits an empty suggested_prompts list when none are configured."
+  }
+}
+
+run "null_keys_are_omitted" {
+  command = plan
+
+  variables {
+    name             = "Example App"
+    bot_display_name = "Example App"
+    slash_commands   = [{
+      command     = "/example"
+      description = "Example command."
+    }]
+  }
+
+  assert {
+    condition     = !can(jsondecode(output.manifest_json).settings.event_subscriptions.request_url)
+    error_message = "Socket Mode omits the Events API request URL."
+  }
+
+  assert {
+    condition     = !can(jsondecode(output.manifest_json).features.slash_commands[0].url)
+    error_message = "Slash commands omit an unset request URL."
+  }
 }
