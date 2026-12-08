@@ -27,7 +27,7 @@ variable "long_description" {
 }
 
 variable "agent_view" {
-  type = object({
+  type        = object({
     agent_description = string
     suggested_prompts = optional(list(object({
       title   = string

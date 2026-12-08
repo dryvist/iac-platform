@@ -61,11 +61,11 @@ locals {
 
   features = merge(
     {
-      bot_user      = {
+      bot_user       = {
         display_name  = var.bot_display_name
         always_online = var.always_online
       }
-      app_home      = {
+      app_home       = {
         home_tab_enabled               = var.app_home.home_tab
         messages_tab_enabled           = var.app_home.messages_tab
         messages_tab_read_only_enabled = var.app_home.messages_tab_read_only
@@ -97,9 +97,9 @@ locals {
 
   base_manifest = {
     display_information = local.display_information
-    features           = local.features
-    oauth_config       = local.oauth_config
-    settings           = local.settings
+    features            = local.features
+    oauth_config        = local.oauth_config
+    settings            = local.settings
   }
 
   manifest = merge(
@@ -107,9 +107,9 @@ locals {
     var.extra_manifest,
     {
       display_information = merge(local.display_information, try(var.extra_manifest.display_information, {}))
-      features           = merge(local.features, try(var.extra_manifest.features, {}))
-      oauth_config       = merge(local.oauth_config, try(var.extra_manifest.oauth_config, {}))
-      settings           = merge(local.settings, try(var.extra_manifest.settings, {}))
+      features            = merge(local.features, try(var.extra_manifest.features, {}))
+      oauth_config        = merge(local.oauth_config, try(var.extra_manifest.oauth_config, {}))
+      settings            = merge(local.settings, try(var.extra_manifest.settings, {}))
     },
   )
 }
