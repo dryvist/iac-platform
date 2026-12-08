@@ -8,7 +8,7 @@ locals {
     "im:read",
     "im:write",
     "reactions:write",
-  ] : var.preset == "notifier" ? [
+    ] : var.preset == "notifier" ? [
     "chat:write",
   ] : []
 
@@ -61,11 +61,11 @@ locals {
 
   features = merge(
     {
-      bot_user       = {
+      bot_user = {
         display_name  = var.bot_display_name
         always_online = var.always_online
       }
-      app_home       = {
+      app_home = {
         home_tab_enabled               = var.app_home.home_tab
         messages_tab_enabled           = var.app_home.messages_tab
         messages_tab_read_only_enabled = var.app_home.messages_tab_read_only
