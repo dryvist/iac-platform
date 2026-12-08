@@ -82,7 +82,7 @@ run "agent_view_is_emitted" {
   variables {
     name             = "Example Agent"
     bot_display_name = "Example Agent"
-    agent_view       = {
+    agent_view = {
       agent_description = "Chat in threads."
     }
   }
@@ -104,7 +104,7 @@ run "null_keys_are_omitted" {
   variables {
     name             = "Example App"
     bot_display_name = "Example App"
-    slash_commands   = [{
+    slash_commands = [{
       command     = "/example"
       description = "Example command."
     }]
