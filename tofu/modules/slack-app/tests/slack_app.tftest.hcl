@@ -120,3 +120,18 @@ run "null_keys_are_omitted" {
     error_message = "Slash commands omit an unset request URL."
   }
 }
+
+run "empty_user_lists_and_commands_are_omitted" {
+  command = plan
+
+  variables {
+    name             = "Example Agent"
+    bot_display_name = "Example Agent"
+    preset           = "socket-agent"
+  }
+
+  assert {
+    condition     = !can(jsondecode(output.manifest_json).oauth_config.scopes.user) && !can(jsondecode(output.manifest_json).settings.event_subscriptions.user_events) && !can(jsondecode(output.manifest_json).features.slash_commands)
+    error_message = "Empty user scopes, user events and slash commands are left out, as Slack's export leaves them out."
+  }
+}
