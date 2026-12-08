@@ -11,7 +11,7 @@ run "socket_agent_merges_bot_scopes_and_events" {
   }
 
   assert {
-    condition = output.effective_bot_scopes == [
+    condition = output.effective_bot_scopes == tolist([
       "app_mentions:read",
       "channels:history",
       "chat:write",
@@ -21,12 +21,12 @@ run "socket_agent_merges_bot_scopes_and_events" {
       "im:write",
       "reactions:write",
       "users:read",
-    ]
+    ])
     error_message = "The socket-agent preset and explicit bot scopes form a sorted union."
   }
 
   assert {
-    condition     = output.effective_bot_events == ["app_mention", "message.im"]
+    condition     = output.effective_bot_events == tolist(["app_mention", "message.im"])
     error_message = "The socket-agent preset supplies its bot events."
   }
 }
@@ -41,12 +41,12 @@ run "notifier_sets_minimal_scope_without_events" {
   }
 
   assert {
-    condition     = output.effective_bot_scopes == ["chat:write"]
+    condition     = output.effective_bot_scopes == tolist(["chat:write"])
     error_message = "The notifier preset requests only chat:write."
   }
 
   assert {
-    condition     = output.effective_bot_events == []
+    condition     = length(output.effective_bot_events) == 0
     error_message = "The notifier preset configures no bot events."
   }
 }

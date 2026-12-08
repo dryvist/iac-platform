@@ -29,7 +29,7 @@ check "event_request_url_required" {
     condition = local.effective_socket_mode || length(concat(
       local.effective_bot_events,
       local.effective_user_events,
-    )) == 0 || trimspace(coalesce(var.event_request_url, "")) != ""
+    )) == 0 || trimspace(var.event_request_url == null ? "" : var.event_request_url) != ""
     error_message = "event_request_url must be set when Socket Mode is disabled and events are configured."
   }
 }
