@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.80.0](https://github.com/dryvist/iac-platform/compare/v1.79.0...v1.80.0) (2026-12-08)
+
+
+### Features
+
+* **semaphore:** run the gpu status post hourly around the clock ([#959](https://github.com/dryvist/iac-platform/issues/959)) ([1912f9c](https://github.com/dryvist/iac-platform/commit/1912f9c34f7bb5a8ccf9db15794a2b4398c65859))
+
 ## [1.79.0](https://github.com/dryvist/iac-platform/compare/v1.78.7...v1.79.0) (2026-12-08)
 
 
