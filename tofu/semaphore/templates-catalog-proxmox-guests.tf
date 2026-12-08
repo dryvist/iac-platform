@@ -122,7 +122,7 @@ locals {
     proxmox-guest-snapshot = {
       repository       = "ansible-proxmox"
       playbook         = "playbooks/guest-snapshot.yml"
-      limit            = "proxmox"
+      limit            = "localhost"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
