@@ -8,7 +8,7 @@ locals {
     "im:read",
     "im:write",
     "reactions:write",
-    ] : var.preset == "notifier" ? [
+  ] : var.preset == "notifier" ? [
     "chat:write",
   ] : []
 
@@ -27,7 +27,9 @@ locals {
     {
       name = var.name
     },
-    var.description == "" ? {} : { description = var.description },
+    (var.description == null || var.description == "") ? {} : { description = var.description },
+    var.background_color == null ? {} : { background_color = var.background_color },
+    var.long_description == null ? {} : { long_description = var.long_description },
   )
 
   slash_commands = [
@@ -57,46 +59,71 @@ locals {
     var.interactivity.request_url == null ? {} : { request_url = var.interactivity.request_url },
   )
 
-  manifest = {
-    display_information = local.display_information
-    features = {
-      bot_user = {
+  features = merge(
+    {
+      bot_user      = {
         display_name  = var.bot_display_name
         always_online = var.always_online
       }
-      app_home = {
+      app_home      = {
         home_tab_enabled               = var.app_home.home_tab
         messages_tab_enabled           = var.app_home.messages_tab
         messages_tab_read_only_enabled = var.app_home.messages_tab_read_only
       }
       slash_commands = local.slash_commands
-    }
-    oauth_config = {
-      scopes = {
-        bot  = local.effective_bot_scopes
-        user = local.effective_user_scopes
+    },
+    var.agent_view == null ? {} : {
+      agent_view = {
+        agent_description = var.agent_view.agent_description
+        suggested_prompts = var.agent_view.suggested_prompts == null ? [] : var.agent_view.suggested_prompts
       }
-    }
-    settings = {
-      event_subscriptions    = local.event_subscriptions
-      interactivity          = local.interactivity
-      org_deploy_enabled     = var.org_deploy
-      socket_mode_enabled    = local.effective_socket_mode
-      token_rotation_enabled = var.token_rotation
-    }
-  }
-}
+    },
+  )
 
-check "event_request_url_required" {
-  assert {
-    condition = local.effective_socket_mode || length(concat(
-      local.effective_bot_events,
-      local.effective_user_events,
-    )) == 0 || trimspace(var.event_request_url == null ? "" : var.event_request_url) != ""
-    error_message = "event_request_url must be set when Socket Mode is disabled and events are configured."
+  oauth_config = {
+    scopes = {
+      bot  = local.effective_bot_scopes
+      user = local.effective_user_scopes
+    }
   }
+
+  settings = {
+    event_subscriptions    = local.event_subscriptions
+    interactivity          = local.interactivity
+    org_deploy_enabled     = var.org_deploy
+    socket_mode_enabled    = local.effective_socket_mode
+    token_rotation_enabled = var.token_rotation
+  }
+
+  base_manifest = {
+    display_information = local.display_information
+    features           = local.features
+    oauth_config       = local.oauth_config
+    settings           = local.settings
+  }
+
+  manifest = merge(
+    local.base_manifest,
+    var.extra_manifest,
+    {
+      display_information = merge(local.display_information, try(var.extra_manifest.display_information, {}))
+      features           = merge(local.features, try(var.extra_manifest.features, {}))
+      oauth_config       = merge(local.oauth_config, try(var.extra_manifest.oauth_config, {}))
+      settings           = merge(local.settings, try(var.extra_manifest.settings, {}))
+    },
+  )
 }
 
 resource "slackapp_application" "this" {
   manifest = jsonencode(local.manifest)
+
+  lifecycle {
+    precondition {
+      condition     = local.effective_socket_mode || length(concat(
+        local.effective_bot_events,
+        local.effective_user_events,
+      )) == 0 || trimspace(var.event_request_url == null ? "" : var.event_request_url) != ""
+      error_message = "event_request_url must be set when Socket Mode is disabled and events are configured."
+    }
+  }
 }

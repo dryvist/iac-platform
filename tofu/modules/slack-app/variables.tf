@@ -9,6 +9,41 @@ variable "description" {
   default     = ""
 }
 
+variable "background_color" {
+  type        = string
+  description = "The optional Slack app background color in #RRGGBB format."
+  default     = null
+
+  validation {
+    condition     = var.background_color == null || can(regex("^#[0-9a-fA-F]{6}$", var.background_color))
+    error_message = "background_color must be a six-digit hexadecimal color beginning with #."
+  }
+}
+
+variable "long_description" {
+  type        = string
+  description = "The optional long description shown for the Slack app."
+  default     = null
+}
+
+variable "agent_view" {
+  type = object({
+    agent_description = string
+    suggested_prompts = optional(list(object({
+      title   = string
+      message = string
+    })), [])
+  })
+  description = "The optional agent view shown in the Slack app home."
+  default     = null
+}
+
+variable "extra_manifest" {
+  type        = any
+  description = "Additional Slack manifest fields to merge as an escape hatch for sections this module does not model."
+  default     = {}
+}
+
 variable "bot_display_name" {
   type        = string
   description = "The Slack bot display name."
