@@ -8,7 +8,7 @@ run "proxmox_benchmark_client_template_contract" {
   assert {
     condition = can(regex(
       "proxmox-benchmark-client\\s*=\\s*\\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/benchmark-client\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"proxmox\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*false[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
-      file("${path.module}/../../../templates-catalog-proxmox.tf")
+      file("${path.module}/../../../templates-catalog-proxmox-guests.tf")
     ))
     error_message = "The benchmark-client template must use the client playbook and remain unscheduled and mutating."
   }
@@ -20,7 +20,7 @@ run "proxmox_benchmark_client_template_contract" {
         "name\\s*=\\s*\"${v}\"\\s+title\\s*=\\s*\"[^\"]*\"\\s+description\\s*=\\s*\"[^\"]*\"\\s+required\\s*=\\s*(true|false)",
         regex(
           "proxmox-benchmark-client\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}",
-          file("${path.module}/../../../templates-catalog-proxmox.tf")
+          file("${path.module}/../../../templates-catalog-proxmox-guests.tf")
         )[0]
       ))
     ])
@@ -33,7 +33,7 @@ run "proxmox_benchmark_client_template_contract" {
         "name\\s*=\\s*\"state\"[\\s\\S]*?enum_values\\s*=\\s*\\{[^}]*?present\\s*=\\s*\"present\"[^}]*?absent\\s*=\\s*\"absent\"",
         regex(
           "proxmox-benchmark-client\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}",
-          file("${path.module}/../../../templates-catalog-proxmox.tf")
+          file("${path.module}/../../../templates-catalog-proxmox-guests.tf")
         )[0]
       )),
       alltrue([
@@ -42,7 +42,7 @@ run "proxmox_benchmark_client_template_contract" {
           "name\\s*=\\s*\"${v}\"\\s+title\\s*=\\s*\"[^\"]*\"\\s+description\\s*=\\s*\"[^\"]*\"\\s+required\\s*=\\s*true",
           regex(
             "proxmox-benchmark-client\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}",
-            file("${path.module}/../../../templates-catalog-proxmox.tf")
+            file("${path.module}/../../../templates-catalog-proxmox-guests.tf")
           )[0]
         ))
       ])
