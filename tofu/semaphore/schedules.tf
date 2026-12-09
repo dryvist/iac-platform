@@ -112,6 +112,15 @@ resource "semaphoreui_project_schedule" "nautobot_drift" {
   enabled     = true
 }
 
+# Daily controller-only mirror sync, on the deployed apps ref.
+resource "semaphoreui_project_schedule" "apps_sync_grafana_plugins" {
+  project_id  = semaphoreui_project_template.apps_sync_grafana_plugins.project_id
+  template_id = semaphoreui_project_template.apps_sync_grafana_plugins.id
+  name        = "apps-sync-grafana-plugins"
+  cron_format = "23 4 * * *"
+  enabled     = true
+}
+
 # Every 12h, off the :00/:30 mark. Declared apart from
 # schedule_crons/scheduled_templates, same as nautobot_drift's schedule above.
 resource "semaphoreui_project_schedule" "openbao_rotate_scheduled" {
