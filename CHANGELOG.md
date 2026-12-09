@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.81.0](https://github.com/dryvist/iac-platform/compare/v1.80.0...v1.81.0) (2026-12-09)
+
+
+### Features
+
+* **semaphore:** schedule daily Grafana plugin mirror sync ([054e37e](https://github.com/dryvist/iac-platform/commit/054e37ea34659fb78a0ee9dc268554d588fe8832))
+* **semaphore:** schedule daily Grafana plugin mirror sync ([#963](https://github.com/dryvist/iac-platform/issues/963)) ([6378a5d](https://github.com/dryvist/iac-platform/commit/6378a5d70aa06abc27be8eaf74a15a75197e61c8))
+* **terrakube:** add slack-apps workspace ([d4c5be6](https://github.com/dryvist/iac-platform/commit/d4c5be6015bb39a9fcf2aa08fa94da44d91c2b6e))
+* **terrakube:** add slack-apps workspace ([#961](https://github.com/dryvist/iac-platform/issues/961)) ([3f0b61b](https://github.com/dryvist/iac-platform/commit/3f0b61bf4c4a3edd738437ed4b57c4e26699f0b7))
+
 ## [1.80.0](https://github.com/dryvist/iac-platform/compare/v1.79.0...v1.80.0) (2026-12-08)
 
 
