@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.82.0](https://github.com/dryvist/iac-platform/compare/v1.81.0...v1.82.0) (2026-12-09)
+
+
+### Features
+
+* **slack-app:** add reusable Slack app manifest module ([#962](https://github.com/dryvist/iac-platform/issues/962)) ([239faaa](https://github.com/dryvist/iac-platform/commit/239faaadf2363348b671cd2c0850c7cf86e4c8d4))
+
 ## [1.81.0](https://github.com/dryvist/iac-platform/compare/v1.80.0...v1.81.0) (2026-12-09)
 
 
