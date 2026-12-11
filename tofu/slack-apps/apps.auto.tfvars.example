@@ -1,0 +1,22 @@
+# The apps map and the app configuration token are supplied at run time from
+# OpenBao through slack_apps_kv_path / slack_config_token_kv_path. This file
+# documents the shape of the optional apps override (var.apps) that tests set
+# instead of a secret; the entries below are fictional placeholders.
+apps = {
+  "example-agent" = {
+    app_id       = "A0EXAMPLE01"
+    name         = "Example Agent"
+    display_name = "Example Agent"
+    description  = "Example agent application."
+    profile      = "socket-agent"
+    extra_scopes = []
+    extra_events = []
+  }
+  "example-notifier" = {
+    app_id       = "A0EXAMPLE02"
+    name         = "Example Notifier"
+    profile      = "notifier"
+    extra_scopes = ["users:read"]
+    extra_events = []
+  }
+}
