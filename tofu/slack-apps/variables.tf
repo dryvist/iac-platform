@@ -1,11 +1,13 @@
 variable "slack_apps_kv_path" {
   type        = string
-  description = "KV v2 path under the secret mount that holds the apps map as its JSON payload. The payload decodes directly to a map keyed by a short app slug: { \"<slug>\": { \"app_id\": string, \"name\": string, \"display_name\": string (optional, falls back to name), \"description\": string (optional), \"profile\": \"socket-agent\" | \"notifier\" (optional, default \"socket-agent\"), \"extra_scopes\": list(string) (optional, default []), \"extra_events\": list(string) (optional, default []) } }."
+  default     = "slack/apps"
+  description = "KV v2 path under the config mount that holds the apps map as its JSON payload. The payload decodes directly to a map keyed by a short app slug: { \"<slug>\": { \"app_id\": string, \"name\": string, \"display_name\": string (optional, falls back to name), \"description\": string (optional), \"profile\": \"socket-agent\" | \"notifier\" (optional, default \"socket-agent\"), \"extra_scopes\": list(string) (optional, default []), \"extra_events\": list(string) (optional, default []) } }."
 }
 
 variable "slack_config_token_kv_path" {
   type        = string
-  description = "KV v2 path under the secret mount that holds the Slack app configuration token under the app_configuration_token key. Read ephemerally; never written to state."
+  default     = "slack/workspace/config"
+  description = "KV v2 path under the secrets-external mount that holds the Slack app configuration token under the app_config_token key, kept fresh by the workspace token rotation. Read ephemerally; never written to state."
 }
 
 variable "apps" {

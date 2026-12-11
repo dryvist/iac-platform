@@ -4,7 +4,7 @@
 # A generic read: the apps map keys feed for_each, so it cannot come from an ephemeral read.
 data "vault_generic_secret" "apps" {
   count = var.apps == null ? 1 : 0
-  path  = "secret/${var.slack_apps_kv_path}"
+  path  = "config/${var.slack_apps_kv_path}"
 }
 
 locals {

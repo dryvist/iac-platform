@@ -32,10 +32,10 @@ provider "vault" {
 # OpenBao at run time, like the sibling roots. The token backs the provider
 # configuration, so it is read ephemerally: it is never written to state.
 ephemeral "vault_kv_secret_v2" "slack_config" {
-  mount = "secret"
+  mount = "secrets-external"
   name  = var.slack_config_token_kv_path
 }
 
 provider "slackapp" {
-  app_configuration_token = ephemeral.vault_kv_secret_v2.slack_config.data.app_configuration_token
+  app_configuration_token = ephemeral.vault_kv_secret_v2.slack_config.data.app_config_token
 }
