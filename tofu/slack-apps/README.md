@@ -34,8 +34,9 @@ Both inputs are read from OpenBao at run time, like the sibling roots: the
 hashicorp/vault provider is pinned alongside slackapp, and authentication
 comes from the environment. The app configuration token is read through an
 `ephemeral "vault_kv_secret_v2"` block so it never lands in state; the apps
-map is read through a `data "vault_kv_secret_v2"` block whose `data_json`
-payload decodes directly to the apps map. The two KV paths are plain
+map is read through a `data "vault_generic_secret"` block (skipped when the
+`apps` override is set) whose `data_json` payload decodes directly to the apps
+map; its keys feed `for_each`, so it cannot be an ephemeral read. The two KV paths are plain
 (non-sensitive) variables, so they reach the remote run as ordinary
 workspace variables.
 

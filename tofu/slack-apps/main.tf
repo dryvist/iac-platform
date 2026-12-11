@@ -1,14 +1,15 @@
 # The apps map is stored as a JSON payload in OpenBao. Optional keys fall back
 # to the same defaults the apps override declares; the module's preset
 # validation rejects unknown profile values at plan time.
-data "vault_kv_secret_v2" "apps" {
-  mount = "secret"
-  name  = var.slack_apps_kv_path
+# A generic read: the apps map keys feed for_each, so it cannot come from an ephemeral read.
+data "vault_generic_secret" "apps" {
+  count = var.apps == null ? 1 : 0
+  path  = "secret/${var.slack_apps_kv_path}"
 }
 
 locals {
   apps_from_secret = {
-    for slug, app in jsondecode(nonsensitive(data.vault_kv_secret_v2.apps.data_json)) : slug => {
+    for slug, app in var.apps == null ? jsondecode(nonsensitive(data.vault_generic_secret.apps[0].data_json)) : {} : slug => {
       app_id       = app.app_id
       name         = app.name
       display_name = try(app.display_name, null)
