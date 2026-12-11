@@ -1,0 +1,20 @@
+# Copy to apps.auto.tfvars (gitignored) and fill in the real values from the
+# secret store at run time. The entries below are fictional placeholders.
+apps = {
+  "example-agent" = {
+    app_id       = "A0EXAMPLE01"
+    name         = "Example Agent"
+    display_name = "Example Agent"
+    description  = "Example agent application."
+    profile      = "socket-agent"
+    extra_scopes = []
+    extra_events = []
+  }
+  "example-notifier" = {
+    app_id       = "A0EXAMPLE02"
+    name         = "Example Notifier"
+    profile      = "notifier"
+    extra_scopes = ["users:read"]
+    extra_events = []
+  }
+}
