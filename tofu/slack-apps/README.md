@@ -9,7 +9,7 @@ of the `apps` map (`for_each`). The Terrakube workspace is `slack-apps`.
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `slack_apps_kv_path` | `string` | `slack/apps` | KV v2 path under the `config` mount holding the apps map as its JSON payload. |
-| `slack_config_token_kv_path` | `string` | `slack/workspace/config` | KV v2 path under the `secrets-external` mount holding the rotated app configuration token (`app_config_token`). |
+| `slack_config_token_kv_path` | `string` | `slack/workspace/config` | KV v2 path under the `secrets-external` mount with the app configuration token. |
 | `apps` | `map(object)` | `null` | Optional override for the apps map read from OpenBao; set by tests instead of a secret. |
 
 Each `apps` entry — and each entry of the OpenBao JSON payload, which decodes
