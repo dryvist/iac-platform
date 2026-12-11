@@ -1,19 +1,35 @@
 locals {
   preset_bot_scopes = var.preset == "socket-agent" ? [
     "app_mentions:read",
+    "assistant:write",
     "channels:history",
+    "channels:read",
     "chat:write",
     "groups:history",
+    "groups:read",
     "im:history",
     "im:read",
     "im:write",
+    "lists:read",
+    "lists:write",
+    "reactions:read",
     "reactions:write",
+    "users:read",
+    ] : var.preset == "reader" ? [
+    "channels:history",
+    "channels:read",
+    "groups:history",
+    "groups:read",
+    "users:read",
     ] : var.preset == "notifier" ? [
     "chat:write",
   ] : []
 
   preset_bot_events = var.preset == "socket-agent" ? [
     "app_mention",
+    "assistant_thread_started",
+    "message.channels",
+    "message.groups",
     "message.im",
   ] : []
 
@@ -22,6 +38,10 @@ locals {
   effective_bot_events  = sort(tolist(setunion(toset(var.bot_events), toset(local.preset_bot_events))))
   effective_user_events = sort(tolist(toset(var.user_events)))
   effective_socket_mode = var.preset == "socket-agent" ? true : var.socket_mode
+  effective_agent_view = var.agent_view != null ? var.agent_view : var.preset == "socket-agent" ? {
+    agent_description = var.description == "" ? var.name : var.description
+    suggested_prompts = []
+  } : null
 
   display_information = merge(
     {
@@ -72,10 +92,10 @@ locals {
       }
     },
     length(local.slash_commands) == 0 ? {} : { slash_commands = local.slash_commands },
-    var.agent_view == null ? {} : {
+    local.effective_agent_view == null ? {} : {
       agent_view = {
-        agent_description = var.agent_view.agent_description
-        suggested_prompts = var.agent_view.suggested_prompts == null ? [] : var.agent_view.suggested_prompts
+        agent_description = local.effective_agent_view.agent_description
+        suggested_prompts = local.effective_agent_view.suggested_prompts == null ? [] : local.effective_agent_view.suggested_prompts
       }
     },
   )
