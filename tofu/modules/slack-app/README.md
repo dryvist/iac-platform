@@ -29,8 +29,8 @@ The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 | `interactivity` | `object({ enabled = bool, request_url = optional(string) })` | `{ enabled = false }` | Interactivity settings. |
 | `slash_commands` | `list(object)` | `[]` | Commands use `command`, `description`, and optional `usage_hint`, `url`, and `should_escape` fields. |
 | `app_home` | `object` | `{}` | Home, messages, and read-only messages tab flags. |
-| `agent_view` | `object` | `null` | Optional Slack agent view and suggested prompts (default `[]`). The `socket-agent` preset supplies an agent view when this is omitted. |
-| `extra_manifest` | `any` | `{}` | Escape hatch for unmodeled top-level Slack manifest fields; supplied section keys merge over module-generated fields. |
+| `agent_view` | `object` | `null` | Optional agent view and suggested prompts (default `[]`). The `socket-agent` preset supplies one when this is omitted. |
+| `extra_manifest` | `any` | `{}` | Escape hatch for unmodeled top-level Slack manifest fields; section keys merge over module fields. |
 | `org_deploy` | `bool` | `false` | Whether organization-wide deployment is enabled. |
 | `token_rotation` | `bool` | `false` | Whether token rotation is enabled. |
 
