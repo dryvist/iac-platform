@@ -8,10 +8,12 @@ of the `apps` map (`for_each`). The Terrakube workspace is `slack-apps`.
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `slack_app_configuration_token` | `string` (sensitive) | Required | App configuration token the slackapp provider authenticates with. |
-| `apps` | `map(object)` | Required | The Slack apps to manage, keyed by a short app slug. |
+| `slack_apps_kv_path` | `string` | Required | KV v2 path under the `secret` mount holding the apps map as its JSON payload. |
+| `slack_config_token_kv_path` | `string` | Required | KV v2 path under the `secret` mount holding the app configuration token under the `app_configuration_token` key. |
+| `apps` | `map(object)` | `null` | Optional override for the apps map read from OpenBao; set by tests instead of a secret. |
 
-Each `apps` entry:
+Each `apps` entry — and each entry of the OpenBao JSON payload, which decodes
+to the same shape:
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -24,21 +26,23 @@ Each `apps` entry:
 | `extra_events` | `list(string)` | `[]` | Additional bot events on top of the profile. |
 
 The committed [`apps.auto.tfvars.example`](apps.auto.tfvars.example) carries
-two fictional entries. `terraform.tfvars` and `apps.auto.tfvars` are
-gitignored.
+two fictional entries documenting the override shape.
 
 ## Supplying values at run time
 
-The apps map and the app configuration token come from the secret store at run
-time — never from committed files and never as workspace variables. `tofu`
-reads them through the standard variable channels (`TF_VAR_*` / `*.tfvars`
-rendered next to the configuration) once the store values are loaded into the
-environment.
+Both inputs are read from OpenBao at run time, like the sibling roots: the
+hashicorp/vault provider is pinned alongside slackapp, and authentication
+comes from the environment. The app configuration token is read through an
+`ephemeral "vault_kv_secret_v2"` block so it never lands in state; the apps
+map is read through a `data "vault_kv_secret_v2"` block whose `data_json`
+payload decodes directly to the apps map. The two KV paths are plain
+(non-sensitive) variables, so they reach the remote run as ordinary
+workspace variables.
 
 ## Adoption
 
 Apps are created out of band; this root never creates one. The generated
-`import` blocks cover every entry of `apps`, so the first apply adopts each
-existing app by its `app_id` and later applies skip completed imports.
+`import` blocks cover every entry of the apps map, so the first apply adopts
+each existing app by its `app_id` and later applies skip completed imports.
 Importing avoids the module's create path, which stores the returned client
 and signing credentials in state.
