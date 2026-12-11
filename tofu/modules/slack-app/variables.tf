@@ -61,8 +61,8 @@ variable "preset" {
   default     = null
 
   validation {
-    condition     = var.preset == null || contains(["socket-agent", "notifier"], var.preset)
-    error_message = "preset must be null, \"socket-agent\", or \"notifier\"."
+    condition     = var.preset == null || contains(["socket-agent", "reader", "notifier"], var.preset)
+    error_message = "preset must be null, \"socket-agent\", \"reader\", or \"notifier\"."
   }
 }
 
