@@ -19,7 +19,7 @@ The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 | `long_description` | `string` | `null` | Optional long description shown for the Slack app. |
 | `bot_display_name` | `string` | Required | Bot display name. |
 | `always_online` | `bool` | `false` | Whether the bot always appears online. |
-| `preset` | `string` | `null` | Optional `socket-agent` or `notifier` preset. |
+| `preset` | `string` | `null` | Optional `socket-agent`, `reader`, or `notifier` preset. |
 | `bot_scopes` | `list(string)` | `[]` | Additional bot OAuth scopes. |
 | `user_scopes` | `list(string)` | `[]` | User OAuth scopes. |
 | `bot_events` | `list(string)` | `[]` | Additional bot events. |
@@ -29,15 +29,24 @@ The module uses the OpenTofu registry address `yumemi-inc/slackapp` at `~> 0.5`.
 | `interactivity` | `object({ enabled = bool, request_url = optional(string) })` | `{ enabled = false }` | Interactivity settings. |
 | `slash_commands` | `list(object)` | `[]` | Commands use `command`, `description`, and optional `usage_hint`, `url`, and `should_escape` fields. |
 | `app_home` | `object` | `{}` | Home, messages, and read-only messages tab flags. |
-| `agent_view` | `object` | `null` | Optional Slack agent view and suggested prompts (default `[]`). |
-| `extra_manifest` | `any` | `{}` | Escape hatch for unmodeled top-level Slack manifest fields; supplied section keys merge over module-generated fields. |
+| `agent_view` | `object` | `null` | Optional agent view and suggested prompts (default `[]`). The `socket-agent` preset supplies one when this is omitted. |
+| `extra_manifest` | `any` | `{}` | Escape hatch for unmodeled top-level Slack manifest fields; section keys merge over module fields. |
 | `org_deploy` | `bool` | `false` | Whether organization-wide deployment is enabled. |
 | `token_rotation` | `bool` | `false` | Whether token rotation is enabled. |
 
-The `socket-agent` preset adds `app_mentions:read`, `channels:history`, `chat:write`,
-`groups:history`, `im:history`, `im:read`, `im:write`, and `reactions:write`. It subscribes
-to `app_mention` and `message.im`. The `notifier` preset adds `chat:write` and no events.
-Preset values merge with explicit bot scopes and events as sorted, deduplicated lists.
+The `socket-agent` preset adds `app_mentions:read`, `assistant:write`, `channels:history`,
+`channels:read`, `chat:write`, `groups:history`, `groups:read`, `im:history`, `im:read`,
+`im:write`, `lists:read`, `lists:write`, `reactions:read`, `reactions:write`, and
+`users:read`. It subscribes to `app_mention`, `assistant_thread_started`, `message.channels`,
+`message.groups`, and `message.im`. When `agent_view` is omitted, it uses the app description
+as the agent description, or the app name when the description is empty, and supplies no
+suggested prompts.
+
+The `reader` preset adds `channels:history`, `channels:read`, `groups:history`, `groups:read`,
+and `users:read`, and it configures no bot events. Its Socket Mode setting follows
+`socket_mode`. The `notifier` preset adds `chat:write` and no bot events. The `socket-agent`
+preset enables Socket Mode. Preset values merge with explicit bot scopes and events as sorted,
+deduplicated lists.
 
 ## Outputs
 
