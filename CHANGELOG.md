@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.83.0](https://github.com/dryvist/iac-platform/compare/v1.82.0...v1.83.0) (2026-12-12)
+
+
+### Features
+
+* **slack-app:** give the agent preset the standard agent scopes, events and agent view ([9205cd4](https://github.com/dryvist/iac-platform/commit/9205cd4b54c3b042ed8989291cbb13ecb4ee6752))
+* **slack-app:** give the agent preset the standard agent scopes, events and agent view ([#966](https://github.com/dryvist/iac-platform/issues/966)) ([a2b748a](https://github.com/dryvist/iac-platform/commit/a2b748a6601936b84dddbc6a0cfbd79bb29d789a))
+
+
+### Bug Fixes
+
+* resolve CI failure (auto-fix attempt 1) ([a6c8851](https://github.com/dryvist/iac-platform/commit/a6c8851be858e0c5f40ce01b841d7a2a4a144125))
+
 ## [1.82.0](https://github.com/dryvist/iac-platform/compare/v1.81.0...v1.82.0) (2026-12-09)
 
 
