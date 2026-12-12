@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.84.0](https://github.com/dryvist/iac-platform/compare/v1.83.0...v1.84.0) (2026-12-12)
+
+
+### Features
+
+* **semaphore:** add Hermes runtime and config component templates ([#972](https://github.com/dryvist/iac-platform/issues/972)) ([a162583](https://github.com/dryvist/iac-platform/commit/a16258391b39f170b5593bb202224b928146f1ca))
+
 ## [1.83.0](https://github.com/dryvist/iac-platform/compare/v1.82.0...v1.83.0) (2026-12-12)
 
 
