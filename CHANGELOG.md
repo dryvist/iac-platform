@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.85.0](https://github.com/dryvist/iac-platform/compare/v1.84.0...v1.85.0) (2026-12-12)
+
+
+### Features
+
+* **terrakube:** cancel runs left waiting for approval for a day ([#974](https://github.com/dryvist/iac-platform/issues/974)) ([c6044a0](https://github.com/dryvist/iac-platform/commit/c6044a083cd8b8f7bcbde634e4cc045f0b32415e))
+
 ## [1.84.0](https://github.com/dryvist/iac-platform/compare/v1.83.0...v1.84.0) (2026-12-12)
 
 
