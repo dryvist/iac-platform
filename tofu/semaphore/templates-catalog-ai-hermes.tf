@@ -99,5 +99,34 @@ locals {
       rail_sec         = 1200
       description      = "Hermes cron reconcile only: prompt catalog, pre-reconcile checks and the cron fleet."
     }
+
+    # The runtime component, on the role's own static component tags: operators
+    # converge runtime changes as a task of their own, so the task stays short
+    # and never drags configuration, content or crons along. Like ai-hermes-crons
+    # it is a second template, never an edit to ai-hermes-agent.
+    ai-hermes-runtime = {
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/site.yml"
+      limit            = "hermes_agent_group:!converge_manual_only_group"
+      tags             = "hermes_runtime_install,hermes_patches,hermes_units_gateways"
+      mutating         = true
+      schedule_enabled = false
+      diff             = false
+      description      = "Hermes Agent runtime only: pinned install, source patches and gateway units."
+    }
+
+    # The configuration component, on the same role tags: operators converge
+    # profiles, content and logging as a task of their own, so the task stays
+    # short and never touches the runtime. Same second-template rule.
+    ai-hermes-config = {
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/site.yml"
+      limit            = "hermes_agent_group:!converge_manual_only_group"
+      tags             = "hermes_profiles_env,hermes_content_scripts,hermes_agent_logging"
+      mutating         = true
+      schedule_enabled = false
+      diff             = false
+      description      = "Hermes Agent configuration only: profiles and environment, content scripts and logging."
+    }
   }
 }
