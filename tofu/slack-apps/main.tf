@@ -24,7 +24,7 @@ locals {
 }
 
 module "apps" {
-  source   = "git::https://github.com/dryvist/iac-platform.git//tofu/modules/slack-app?ref=v1.82.0"
+  source   = "git::https://github.com/dryvist/iac-platform.git//tofu/modules/slack-app?ref=v1.83.0"
   for_each = local.apps
 
   name             = each.value.name
