@@ -19,7 +19,12 @@ resource "semaphoreui_project_template" "nautobot_sync_in" {
     "--limit", "localhost",
   ]
 
-  allow_override_args_in_task = false
+  # Allows a task launch (UI or API) to add to `arguments`. Upstream appends the
+  # task's arguments after the template's own, which always come first
+  # (services/tasks getShellArgs), so they cannot displace the playbook or the
+  # --limit — this is what lets a run choose its components and turn off
+  # plan-only with -e.
+  allow_override_args_in_task = true
   suppress_success_alerts     = false
 }
 
