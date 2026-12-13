@@ -19,7 +19,11 @@ resource "semaphoreui_project_template" "nautobot_sync_in" {
     "--limit", "localhost",
   ]
 
-  allow_override_args_in_task = false
+  # Task arguments follow the template's own. The caller launching this task is
+  # trusted to append only the component and plan-only extra vars (-e), never
+  # another playbook, an inventory or connection override, or a wider --limit.
+  # The project's catalog templates already allow overrides under the same trust.
+  allow_override_args_in_task = true
   suppress_success_alerts     = false
 }
 
