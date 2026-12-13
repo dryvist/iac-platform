@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.85.1](https://github.com/dryvist/iac-platform/compare/v1.85.0...v1.85.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **semaphore:** let nautobot-sync-in take task arguments ([#982](https://github.com/dryvist/iac-platform/issues/982)) ([9c81eec](https://github.com/dryvist/iac-platform/commit/9c81eec43b267845eb90e9859c17a35e7b5dd4ff))
+
 ## [1.85.0](https://github.com/dryvist/iac-platform/compare/v1.84.0...v1.85.0) (2026-12-12)
 
 
