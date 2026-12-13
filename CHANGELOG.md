@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.86.0](https://github.com/dryvist/iac-platform/compare/v1.85.1...v1.86.0) (2026-12-13)
+
+
+### Features
+
+* **semaphore:** converge the LLM router daily from its deployed ref ([#984](https://github.com/dryvist/iac-platform/issues/984)) ([b25c9a9](https://github.com/dryvist/iac-platform/commit/b25c9a94118a20f2815f9a6a11cdfacba0c0acb8))
+
 ## [1.85.1](https://github.com/dryvist/iac-platform/compare/v1.85.0...v1.85.1) (2026-12-13)
 
 
