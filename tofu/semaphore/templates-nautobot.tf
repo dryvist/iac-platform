@@ -19,9 +19,10 @@ resource "semaphoreui_project_template" "nautobot_sync_in" {
     "--limit", "localhost",
   ]
 
-  # Task arguments are appended after the template's own, and the play itself
-  # targets localhost only, so an appended --limit can narrow but never widen
-  # it. This lets a run choose its components and turn off plan-only with -e.
+  # Task arguments follow the template's own. The caller launching this task is
+  # trusted to append only the component and plan-only extra vars (-e), never
+  # another playbook, an inventory or connection override, or a wider --limit.
+  # The project's catalog templates already allow overrides under the same trust.
   allow_override_args_in_task = true
   suppress_success_alerts     = false
 }
