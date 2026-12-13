@@ -22,6 +22,7 @@ locals {
     "ai-hermes-agent-wave-2",
     "ai-hermes-agent-wave-3",
     "ai-hermes-agent-wave-rest",
+    "ai-llm-router",
   ]
 
   scheduled_templates = {
@@ -46,6 +47,8 @@ locals {
     proxmox-ssh-ca-trust           = "23 5 * * *"
     # 30 min after openbao-rotate-approles-scheduled (13 3,15), which rotates the runner AppRole secret_id.
     apps-github-runner = "43 3,15 * * *"
+    # Daily, outside the Saturday upgrade waves and the Sunday Hermes waves.
+    ai-llm-router = "29 7 * * *"
     # Sunday, so the Hermes waves run alone: the Saturday upgrade jobs can
     # queue for hours behind three parallel task slots. 75 minutes apart, so a
     # wave that uses its whole rail ends before the next one starts.
