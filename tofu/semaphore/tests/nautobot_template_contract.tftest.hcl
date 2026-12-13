@@ -33,13 +33,13 @@ run "nautobot_sync_in_contract" {
 
   assert {
     condition = can(regex(
-      "allow_override_args_in_task\\s*=\\s*false",
+      "allow_override_args_in_task\\s*=\\s*true",
       regex(
         "resource \\\"semaphoreui_project_template\\\" \\\"nautobot_sync_in\\\" \\{([^}]*)\\}",
         file("${path.module}/../../../templates-nautobot.tf")
       )[0]
     ))
-    error_message = "nautobot_sync_in must disallow task argument overrides."
+    error_message = "nautobot_sync_in must allow task argument overrides, so a run can choose its components and turn off plan-only with -e."
   }
 
   assert {
