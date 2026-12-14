@@ -99,6 +99,7 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
+      rail_sec         = 2700
       description      = "OpenBao RBAC policy phase only, via --tags openbao_rbac; pass -e openbao_rbac_policy_name to write one policy."
     }
 
