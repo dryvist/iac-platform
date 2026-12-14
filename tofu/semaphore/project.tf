@@ -1,8 +1,8 @@
 # One project per Ansible run lane: `pve` (ansible-proxmox), `apps`
-# (ansible-proxmox-apps), `secrets` (the OpenBao-tagged apps templates plus the
-# standalone ansible-secrets-management rotate/seed templates, kept apart so
-# they only queue behind each other), `observability` (ansible-splunk) and `ai`
-# (ansible-proxmox-ai). A catalog entry lands in its repository's project
+# (ansible-proxmox-apps and ansible-smarthome), `secrets` (the OpenBao-tagged
+# apps templates plus standalone ansible-secrets-management rotate/seed
+# templates, kept apart so they only queue behind each other), `observability`
+# (ansible-splunk) and `ai` (ansible-proxmox-ai). A catalog entry lands in its repository's project
 # unless it names `project` itself (templates-catalog.tf).
 #
 # Two concurrency limits, deliberately different:
@@ -28,6 +28,7 @@ locals {
   repository_projects = {
     ansible-proxmox      = "pve"
     ansible-proxmox-apps = "apps"
+    ansible-smarthome    = "apps"
     ansible-splunk       = "observability"
     ansible-proxmox-ai   = "ai"
   }

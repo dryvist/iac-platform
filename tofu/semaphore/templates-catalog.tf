@@ -74,5 +74,6 @@ locals {
     local.ansible_templates_ai_benchmark,
     local.ansible_templates_saturday_deploys,
     local.ansible_templates_tags,
+    local.ansible_templates_smarthome,
   )
 }
