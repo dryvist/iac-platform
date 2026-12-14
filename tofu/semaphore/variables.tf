@@ -91,6 +91,10 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-splunk.git"
       branch = "v0"
     }
+    ansible-smarthome = {
+      url    = "https://github.com/jpe-ansible/ansible-smarthome.git"
+      branch = "main"
+    }
   }
 
   validation {
