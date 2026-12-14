@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.87.1](https://github.com/dryvist/iac-platform/compare/v1.87.0...v1.87.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **semaphore:** give apps-openbao-rbac a 45-minute rail ([#988](https://github.com/dryvist/iac-platform/issues/988)) ([fce988e](https://github.com/dryvist/iac-platform/commit/fce988e6c7427981f58400bfce6634b5510416b4))
+
 ## [1.87.0](https://github.com/dryvist/iac-platform/compare/v1.86.0...v1.87.0) (2026-12-14)
 
 
