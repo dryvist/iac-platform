@@ -9,14 +9,21 @@ run "openbao_rbac_template_contract" {
   assert {
     condition = alltrue([
       for name, tag in {
-        apps-openbao-rbac           = "openbao_rbac"
         apps-openbao-approle-config = "openbao_approle_config"
         } : can(regex(
           "${name} = \\{\\s*repository\\s*=\\s*\"ansible-proxmox-apps\"\\s*project\\s*=\\s*\"secrets\"\\s*playbook\\s*=\\s*\"playbooks/site[.]yml\"\\s*limit\\s*=\\s*\"openbao_group\"\\s*tags\\s*=\\s*\"${tag}\"\\s*mutating\\s*=\\s*true\\s*schedule_enabled\\s*=\\s*false\\s*extra_args\\s*=\\s*\\[\\]\\s*description\\s*=\\s*\"[^\"]+\"\\s*\\}",
           file("${path.module}/../../../templates-catalog-apps.tf")
       ))
     ])
-    error_message = "OpenBao phase templates must run only their named phase in secrets, with the OpenBao group limit, no schedule, extra arguments or rail override."
+    error_message = "The AppRole config phase template must run only its named phase in secrets, with the OpenBao group limit and no rail override."
+  }
+
+  assert {
+    condition = can(regex(
+      "apps-openbao-rbac = \\{\\s*repository\\s*=\\s*\"ansible-proxmox-apps\"\\s*project\\s*=\\s*\"secrets\"\\s*playbook\\s*=\\s*\"playbooks/site[.]yml\"\\s*limit\\s*=\\s*\"openbao_group\"\\s*tags\\s*=\\s*\"openbao_rbac\"\\s*mutating\\s*=\\s*true\\s*schedule_enabled\\s*=\\s*false\\s*rail_sec\\s*=\\s*2700\\s*extra_args\\s*=\\s*\\[\\]\\s*description\\s*=\\s*\"[^\"]+\"\\s*\\}",
+      file("${path.module}/../../../templates-catalog-apps.tf")
+    ))
+    error_message = "The OpenBao RBAC phase template must run only its named phase in secrets, with the OpenBao group limit, no schedule or extra arguments, and a 2700-second rail."
   }
 
   assert {
