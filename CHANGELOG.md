@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.87.0](https://github.com/dryvist/iac-platform/compare/v1.86.0...v1.87.0) (2026-12-14)
+
+
+### Features
+
+* **semaphore:** add smarthome Home Assistant template ([#986](https://github.com/dryvist/iac-platform/issues/986)) ([02bb820](https://github.com/dryvist/iac-platform/commit/02bb8203496379ebf428c7f81070b7f5e9982079))
+
 ## [1.86.0](https://github.com/dryvist/iac-platform/compare/v1.85.1...v1.86.0) (2026-12-13)
 
 
