@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.88.0](https://github.com/dryvist/iac-platform/compare/v1.87.1...v1.88.0) (2026-12-15)
+
+
+### Features
+
+* **semaphore:** install Node.js and npm for controller-side app uploads ([#990](https://github.com/dryvist/iac-platform/issues/990)) ([13cb1cf](https://github.com/dryvist/iac-platform/commit/13cb1cf4e32f3349461ea903ca691b4cab774a8d))
+
 ## [1.87.1](https://github.com/dryvist/iac-platform/compare/v1.87.0...v1.87.1) (2026-12-14)
 
 
