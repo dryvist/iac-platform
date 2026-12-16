@@ -1,0 +1,47 @@
+variable "apps_catalog" {
+  description = "Optional version 1 application catalog from ansible-homelab-apps. Null creates no scoped templates; enabled apps receive one all, area, and app selector through playbooks/site.yml."
+  type = object({
+    version = number
+    apps = map(object({
+      area           = string
+      enabled        = bool
+      role           = string
+      host_group     = string
+      infrastructure = list(string)
+      dependencies   = list(string)
+    }))
+    dependencies = map(object({
+      infrastructure = list(string)
+      role           = string
+      host_group     = string
+    }))
+  })
+  default = null
+
+  validation {
+    condition     = var.apps_catalog == null ? true : var.apps_catalog.version == 1
+    error_message = "apps_catalog must use version 1."
+  }
+
+  validation {
+    condition = var.apps_catalog == null ? true : alltrue(concat(
+      [for id, app in var.apps_catalog.apps : can(regex("^[a-z_][a-z0-9_]*$", id)) && can(regex("^[a-z_][a-z0-9_]*$", app.area))],
+      [for id in keys(var.apps_catalog.dependencies) : can(regex("^[a-z_][a-z0-9_]*$", id))],
+    ))
+    error_message = "App IDs, dependency IDs, and areas must start with a lowercase letter or underscore and contain only lowercase letters, digits, or underscores."
+  }
+
+  validation {
+    condition     = var.apps_catalog == null ? true : anytrue([for app in var.apps_catalog.apps : app.enabled])
+    error_message = "A supplied apps_catalog must contain at least one enabled app."
+  }
+
+  validation {
+    condition = var.apps_catalog == null ? true : alltrue([
+      for app in var.apps_catalog.apps : alltrue([
+        for dependency in app.dependencies : contains(keys(var.apps_catalog.dependencies), dependency)
+      ])
+    ])
+    error_message = "Every app dependency must name an entry in apps_catalog.dependencies."
+  }
+}

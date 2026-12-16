@@ -152,8 +152,9 @@ resource "semaphoreui_project_template" "ansible" {
   # localhost-only limit at PLAN time for the declared arguments; it cannot
   # see an override supplied at launch, so a caller minting one of these tasks
   # is trusted to keep the same --limit ...,localhost --diff shape this
-  # resource declares, not to strip it.
-  allow_override_args_in_task = true
+  # resource declares, not to strip it. Catalog-based application scopes opt
+  # out so a task cannot replace or append another scope.
+  allow_override_args_in_task = try(each.value.allow_override_args_in_task, true)
 
   # Only the ai project alerts (project.tf); it posts no success.
   suppress_success_alerts = each.value.project == "ai"

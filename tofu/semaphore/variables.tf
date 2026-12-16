@@ -95,6 +95,10 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-smarthome.git"
       branch = "main"
     }
+    ansible-homelab-apps = {
+      url    = "https://github.com/jpe-ansible/ansible-homelab-apps.git"
+      branch = "main"
+    }
   }
 
   validation {
