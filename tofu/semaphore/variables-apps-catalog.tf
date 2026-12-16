@@ -1,3 +1,14 @@
+variable "apps_inventory_s3_uri" {
+  description = "Dedicated published Apps inventory, required with apps_catalog. Use s3://<bucket>/apps/<area>/<unit>/<name>.json; never the shared inventory object."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.apps_inventory_s3_uri == null ? true : can(regex("^s3://[a-z0-9][a-z0-9.-]*/apps/[a-zA-Z0-9_/-]+[.]json$", var.apps_inventory_s3_uri))
+    error_message = "apps_inventory_s3_uri must name a JSON object under the dedicated apps/ prefix."
+  }
+}
+
 variable "apps_catalog" {
   description = "Optional version 1 application catalog from ansible-homelab-apps. Null creates no scoped templates; enabled apps receive one all, area, and app selector through playbooks/site.yml."
   type = object({

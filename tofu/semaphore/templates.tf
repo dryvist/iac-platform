@@ -130,7 +130,8 @@ resource "semaphoreui_project_template" "ansible" {
   # --rail-sec only from there (scripts/semaphore-run-ansible.sh).
   arguments = concat(
     try(each.value.rail_sec, null) != null ? ["--rail-sec=${each.value.rail_sec}"] : [],
-    ["./scripts/run-ansible.sh", each.value.playbook],
+    try(each.value.runner, ["./scripts/run-ansible.sh"]),
+    [each.value.playbook],
     try(each.value.tags, null) != null ? ["--tags", each.value.tags] : [],
     ["--limit", "${each.value.limit},localhost"],
     try(each.value.diff, true) ? ["--diff"] : [],

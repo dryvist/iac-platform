@@ -1,5 +1,6 @@
 variables {
-  openbao_address = "https://openbao.example.test"
+  openbao_address       = "https://openbao.example.test"
+  apps_inventory_s3_uri = "s3://inventory/apps/biz/docker/hosts.json"
   apps_catalog = {
     version = 1
     apps = merge(
@@ -51,7 +52,7 @@ run "scales_across_areas" {
   assert {
     condition = alltrue([
       for scope in concat(["all", "area/biz", "area/home", "app/biz/twenty", "app/home/paperless"], [for n in range(100) : "app/biz/synthetic${n}"]) :
-      output.templates["homelab-apps/${scope}"].extra_args == ["-e", "apps_scope=${scope}"]
+      output.templates["homelab-apps/${scope}"].extra_args == ["-i", "inventory/hosts.yml", "-e", "apps_scope=${scope}"]
     ])
     error_message = "Every generated template must pass exactly its single apps_scope selector."
   }
@@ -64,6 +65,43 @@ run "scales_across_areas" {
       !can(template.tags)
     ])
     error_message = "Catalog templates must use the site entry point and all-host limit, remain unscheduled, and forbid scope overrides and tags."
+  }
+
+  assert {
+    condition = alltrue([
+      for template in output.templates :
+      slice(template.runner, 0, 2) == ["nix", "run"] &&
+      slice(template.runner, length(template.runner) - 6, length(template.runner)) == [
+        "--unset-env-var", "TOFU_INVENTORY_PATH", "--unset-env-var", "RUN_ANSIBLE_PIN_FILE",
+        "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible", "--",
+      ] &&
+      alltrue([for arg in template.runner : !can(regex("^[A-Za-z_][A-Za-z0-9_]*=", arg))]) &&
+      !contains(template.runner, "./scripts/run-ansible.sh") &&
+      template.runner[index(template.runner, "TOFU_INVENTORY_S3_URI") + 1] == var.apps_inventory_s3_uri
+    ])
+    error_message = "Apps must run the shared Nix runner without bare assignments, clear monolith inventory/media inputs, and select the dedicated inventory URI."
+  }
+
+  assert {
+    condition = alltrue([
+      for name, value in {
+        RUN_ANSIBLE_IDENTITIES                      = "openbao-node-converge?,signer?,semaphore?,ansible-converge?,ansible?"
+        RUN_ANSIBLE_SIGN_ROLE_OPENBAO_NODE_CONVERGE = "automation-ansible"
+        RUN_ANSIBLE_SIGN_ROLE_ANSIBLE_CONVERGE      = "automation-ansible"
+        SSH_CERT_TTL                                = "2h"
+        RUN_ANSIBLE_RETIRING_IDENTITIES             = "ansible"
+        RUN_ANSIBLE_WARN_NO_ISSUER                  = "1"
+        RUN_ANSIBLE_EXPORT_CONVERGE_IDENTITY        = "1"
+        RUN_ANSIBLE_CHECKOUT_GUARD                  = "1"
+        RUN_ANSIBLE_MERGE_KNOWN_HOSTS               = "1"
+        RUN_ANSIBLE_LIMIT_LOCALHOST                 = "1"
+        RUN_ANSIBLE_RECAP_CHECK                     = "1"
+        RUN_ANSIBLE_LOG_DIR                         = ".ansible-run-logs"
+      } :
+      output.templates["homelab-apps/all"].runner[index(output.templates["homelab-apps/all"].runner, name) - 1] == "--set-env-var" &&
+      output.templates["homelab-apps/all"].runner[index(output.templates["homelab-apps/all"].runner, name) + 1] == value
+    ])
+    error_message = "The shared runner must receive the existing certificate, checkout, localhost, recap, and log controls as native Nix environment flags."
   }
 
   assert {
@@ -82,6 +120,20 @@ run "missing_repository_rejected" {
   module { source = "./tests/fixtures/apps-catalog" }
   variables { ansible_repositories = {} }
   expect_failures = [terraform_data.apps_catalog_repository_guard]
+}
+
+run "missing_apps_inventory_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { apps_inventory_s3_uri = null }
+  expect_failures = [terraform_data.apps_catalog_repository_guard]
+}
+
+run "shared_inventory_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { apps_inventory_s3_uri = "s3://inventory/ansible_inventory.json" }
+  expect_failures = [var.apps_inventory_s3_uri]
 }
 
 run "unsupported_version_rejected" {
@@ -184,7 +236,7 @@ run "underscores_and_infrastructure_hyphens_accepted" {
     }
   }
   assert {
-    condition     = output.templates["homelab-apps/app/_biz/_twenty"].extra_args == ["-e", "apps_scope=app/_biz/_twenty"]
+    condition     = output.templates["homelab-apps/app/_biz/_twenty"].extra_args == ["-i", "inventory/hosts.yml", "-e", "apps_scope=app/_biz/_twenty"]
     error_message = "Underscore identifiers and hyphenated infrastructure IDs must remain valid."
   }
 }
@@ -216,6 +268,7 @@ run "generator_integration" {
       can(regex("ansible-homelab-apps\\s*=\\s*\"apps\"", file("${path.module}/../../../project.tf"))) &&
       strcontains(file("${path.module}/../../../templates.tf"), "[\"--limit\", \"$${each.value.limit},localhost\"]") &&
       strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.allow_override_args_in_task, true)")
+      && strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.runner, [\"./scripts/run-ansible.sh\"])")
     )
     error_message = "The production generator must consume the catalog in the apps project, retain localhost, and enforce its override policy."
   }
