@@ -75,5 +75,6 @@ locals {
     local.ansible_templates_saturday_deploys,
     local.ansible_templates_tags,
     local.ansible_templates_smarthome,
+    local.ansible_templates_homelab_apps,
   )
 }

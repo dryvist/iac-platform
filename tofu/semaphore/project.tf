@@ -29,6 +29,7 @@ locals {
     ansible-proxmox      = "pve"
     ansible-proxmox-apps = "apps"
     ansible-smarthome    = "apps"
+    ansible-homelab-apps = "apps"
     ansible-splunk       = "observability"
     ansible-proxmox-ai   = "ai"
   }

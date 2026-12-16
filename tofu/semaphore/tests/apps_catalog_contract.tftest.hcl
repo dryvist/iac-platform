@@ -1,0 +1,222 @@
+variables {
+  openbao_address = "https://openbao.example.test"
+  apps_catalog = {
+    version = 1
+    apps = merge(
+      { for n in range(100) : "synthetic${n}" => {
+        area           = "biz", enabled = true, role = "synthetic", host_group = "synthetic_group",
+        infrastructure = ["service"], dependencies = ["postgres"]
+      } },
+      {
+        twenty = {
+          area           = "biz", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = ["service"], dependencies = ["postgres"]
+        }
+        paperless = {
+          area           = "home", enabled = true, role = "paperless", host_group = "paperless_group",
+          infrastructure = ["service"], dependencies = ["postgres"]
+        }
+        disabled = {
+          area           = "unused", enabled = false, role = "disabled", host_group = "disabled_group",
+          infrastructure = [], dependencies = []
+        }
+      },
+    )
+    dependencies = {
+      postgres = { infrastructure = ["database"], role = "postgres", host_group = "postgres_group" }
+    }
+  }
+}
+
+run "absent_catalog_changes_nothing" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { apps_catalog = null }
+
+  assert {
+    condition     = length(output.templates) == 0 && output.guard_count == 0
+    error_message = "An absent catalog must create neither templates nor a guard resource."
+  }
+}
+
+run "scales_across_areas" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+
+  assert {
+    condition     = length(output.templates) == 105 && output.guard_count == 1
+    error_message = "102 enabled apps in 2 areas must produce 105 templates (one all, two areas, 102 apps)."
+  }
+
+  assert {
+    condition = alltrue([
+      for scope in concat(["all", "area/biz", "area/home", "app/biz/twenty", "app/home/paperless"], [for n in range(100) : "app/biz/synthetic${n}"]) :
+      output.templates["homelab-apps/${scope}"].extra_args == ["-e", "apps_scope=${scope}"]
+    ])
+    error_message = "Every generated template must pass exactly its single apps_scope selector."
+  }
+
+  assert {
+    condition = alltrue([
+      for template in output.templates :
+      template.repository == "ansible-homelab-apps" && template.playbook == "playbooks/site.yml" &&
+      template.limit == "all" && template.mutating && !template.schedule_enabled && !template.allow_override_args_in_task &&
+      !can(template.tags)
+    ])
+    error_message = "Catalog templates must use the site entry point and all-host limit, remain unscheduled, and forbid scope overrides and tags."
+  }
+
+  assert {
+    condition = (
+      !contains(keys(output.templates), "homelab-apps/app/unused/disabled") &&
+      !contains(keys(output.templates), "homelab-apps/area/unused") &&
+      output.repositories["ansible-homelab-apps"].url == "https://github.com/jpe-ansible/ansible-homelab-apps.git" &&
+      output.repositories["ansible-homelab-apps"].branch == "main"
+    )
+    error_message = "Disabled apps and their otherwise empty areas must not get templates; the default repository must be registered."
+  }
+}
+
+run "missing_repository_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { ansible_repositories = {} }
+  expect_failures = [terraform_data.apps_catalog_repository_guard]
+}
+
+run "unsupported_version_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { apps_catalog = { version = 2, apps = {}, dependencies = {} } }
+  expect_failures = [var.apps_catalog]
+}
+
+run "unsafe_app_key_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1, dependencies = {}
+      apps = {
+        "twenty/other" = {
+          area           = "biz", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = [], dependencies = []
+        }
+      }
+    }
+  }
+  expect_failures = [var.apps_catalog]
+}
+
+run "overlapping_area_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1, dependencies = {}
+      apps = {
+        twenty = {
+          area           = "biz,home", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = [], dependencies = []
+        }
+      }
+    }
+  }
+  expect_failures = [var.apps_catalog]
+}
+
+run "missing_dependency_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1, dependencies = {}
+      apps = {
+        twenty = {
+          area           = "biz", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = [], dependencies = ["postgres"]
+        }
+      }
+    }
+  }
+  expect_failures = [var.apps_catalog]
+}
+
+run "hyphenated_identifier_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1, dependencies = {}
+      apps = {
+        "twenty-other" = {
+          area           = "biz", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = ["database-host"], dependencies = []
+        }
+      }
+    }
+  }
+  expect_failures = [var.apps_catalog]
+}
+
+run "empty_catalog_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables { apps_catalog = { version = 1, apps = {}, dependencies = {} } }
+  expect_failures = [var.apps_catalog]
+}
+
+run "underscores_and_infrastructure_hyphens_accepted" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1
+      dependencies = {
+        _postgres = { infrastructure = ["database-host"], role = "postgres", host_group = "postgres_group" }
+      }
+      apps = {
+        _twenty = {
+          area           = "_biz", enabled = true, role = "twenty", host_group = "twenty_group",
+          infrastructure = ["application-host"], dependencies = ["_postgres"]
+        }
+      }
+    }
+  }
+  assert {
+    condition     = output.templates["homelab-apps/app/_biz/_twenty"].extra_args == ["-e", "apps_scope=app/_biz/_twenty"]
+    error_message = "Underscore identifiers and hyphenated infrastructure IDs must remain valid."
+  }
+}
+
+run "disabled_catalog_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1, dependencies = {}
+      apps = {
+        twenty = {
+          area           = "biz", enabled = false, role = "twenty", host_group = "twenty_group",
+          infrastructure = [], dependencies = []
+        }
+      }
+    }
+  }
+  expect_failures = [var.apps_catalog]
+}
+
+run "generator_integration" {
+  command = plan
+  module { source = "./tests/fixtures/noop" }
+
+  assert {
+    condition = (
+      strcontains(file("${path.module}/../../../templates-catalog.tf"), "local.ansible_templates_homelab_apps,") &&
+      can(regex("ansible-homelab-apps\\s*=\\s*\"apps\"", file("${path.module}/../../../project.tf"))) &&
+      strcontains(file("${path.module}/../../../templates.tf"), "[\"--limit\", \"$${each.value.limit},localhost\"]") &&
+      strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.allow_override_args_in_task, true)")
+    )
+    error_message = "The production generator must consume the catalog in the apps project, retain localhost, and enforce its override policy."
+  }
+}

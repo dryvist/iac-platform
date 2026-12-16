@@ -139,21 +139,16 @@ resource "semaphoreui_project_template" "ansible" {
 
   survey_vars = try(each.value.survey_vars, null)
 
-  # Allows a task launch (UI or API) to add to `arguments`. Upstream appends the
-  # task's arguments after the template's own, which always come first
-  # (services/tasks getShellArgs, v2.19.14), so they cannot displace them — the
-  # terraform provider's only lever for a per-task override, per its own docs (Terraform
-  # SemaphoreUI Provider, resource/project_template.md, via Context7
-  # /semaphoreui/semaphore-terraform-provider): there is no separate
-  # limit/tags override, since limit and tags ARE arguments here. This is what
-  # lets a scoped rerun after a budget-gate stop (the failed hosts as
-  # --limit, remaining stages as --tags) run as its own task instead of
-  # re-running the whole template. limit_guard above still catches an empty or
-  # localhost-only limit at PLAN time for the declared arguments; it cannot
-  # see an override supplied at launch, so a caller minting one of these tasks
-  # is trusted to keep the same --limit ...,localhost --diff shape this
-  # resource declares, not to strip it.
-  allow_override_args_in_task = true
+  # UI/API task arguments append after template arguments (services/tasks
+  # getShellArgs, v2.19.14). This is the provider's only per-task override:
+  # limit/tags are arguments, not separate controls (SemaphoreUI Provider,
+  # resource/project_template.md; Context7 /semaphoreui/semaphore-terraform-provider).
+  # After a budget-gate stop, callers can rerun failed hosts with --limit and
+  # remaining stages with --tags. limit_guard checks declared limits at plan
+  # time, not launch-time overrides; callers must retain --limit ...,localhost
+  # and --diff. Catalog-based application scopes opt out so a task cannot
+  # replace or append another scope.
+  allow_override_args_in_task = try(each.value.allow_override_args_in_task, true)
 
   # Only the ai project alerts (project.tf); it posts no success.
   suppress_success_alerts = each.value.project == "ai"
