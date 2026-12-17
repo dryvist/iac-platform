@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.90.0](https://github.com/dryvist/iac-platform/compare/v1.89.0...v1.90.0) (2026-12-17)
+
+
+### Features
+
+* **semaphore:** add a narrow OpenBao auth-methods template ([#996](https://github.com/dryvist/iac-platform/issues/996)) ([e294ffa](https://github.com/dryvist/iac-platform/commit/e294ffabc43d94aa787a6e0fb28100e486d84e79))
+
+
+### Bug Fixes
+
+* **semaphore:** give the smarthome-site template a runner ([#995](https://github.com/dryvist/iac-platform/issues/995)) ([3ce22d3](https://github.com/dryvist/iac-platform/commit/3ce22d31f1d364e6d439629448a7caf8cd19bfca))
+
 ## [1.89.0](https://github.com/dryvist/iac-platform/compare/v1.88.0...v1.89.0) (2026-12-17)
 
 
