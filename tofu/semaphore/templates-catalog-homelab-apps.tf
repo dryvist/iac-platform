@@ -2,6 +2,8 @@
 # The playbook resolves infrastructure and dependencies from the same catalog;
 # Semaphore passes one selector, never tags or a second overlapping scope.
 locals {
+  homelab_contracts_run_ansible = "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible"
+
   # Native Nix environment flags avoid the wrapper's NAME=value survey parser.
   # These match the shared runner controls without the monolith's media pin.
   homelab_apps_runner_environment = {
@@ -24,7 +26,7 @@ locals {
     ["nix", "run"],
     flatten([for name, value in local.homelab_apps_runner_environment : ["--set-env-var", name, value]]),
     ["--unset-env-var", "TOFU_INVENTORY_PATH", "--unset-env-var", "RUN_ANSIBLE_PIN_FILE"],
-    ["git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible", "--"],
+    [local.homelab_contracts_run_ansible, "--"],
   )
 
   homelab_apps_enabled = var.apps_catalog == null ? {} : {
