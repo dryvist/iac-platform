@@ -103,6 +103,19 @@ locals {
       description      = "OpenBao RBAC policy phase only, via --tags openbao_rbac; pass -e openbao_rbac_policy_name to write one policy."
     }
 
+    apps-openbao-auth-methods = {
+      repository       = "ansible-proxmox-apps"
+      project          = "secrets"
+      playbook         = "playbooks/site.yml"
+      limit            = "openbao_group"
+      tags             = "openbao_auth_methods"
+      mutating         = true
+      schedule_enabled = false
+      rail_sec         = 2700
+      extra_args       = []
+      description      = "OpenBao auth-method phase only (AppRole/JWT auth methods and Terrakube workspace JWT roles), via --tags openbao_auth_methods."
+    }
+
     apps-openbao-approle-config = {
       repository       = "ansible-proxmox-apps"
       project          = "secrets"
