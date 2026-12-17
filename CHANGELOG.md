@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.89.0](https://github.com/dryvist/iac-platform/compare/v1.88.0...v1.89.0) (2026-12-17)
+
+
+### Features
+
+* **semaphore:** generate fixed application scopes with the shared runner ([#993](https://github.com/dryvist/iac-platform/issues/993)) ([272c205](https://github.com/dryvist/iac-platform/commit/272c20515958e1a74b00817a956134918c55cf98))
+
 ## [1.88.0](https://github.com/dryvist/iac-platform/compare/v1.87.1...v1.88.0) (2026-12-15)
 
 
