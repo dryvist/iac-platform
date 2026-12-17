@@ -63,6 +63,9 @@ the wrapper honours. Forty-one entries do. Examples:
   `openbao_rbac` phase in the secrets project, limited to
   `openbao_group,localhost`, with the default 900-second rail. Pass
   `-e openbao_rbac_policy_name=<policy>` to select one policy; both are unscheduled.
+- `apps-openbao-auth-methods` and `apps-openbao-auth-methods @ develop` run only
+  the `openbao_auth_methods` phase in the secrets project, limited to
+  `openbao_group,localhost`, with a 2700-second rail; both are unscheduled.
 - `apps-openbao-install` and `apps-openbao-install @ develop` run only the
   `openbao_install` phase in the secrets project, limited to
   `openbao_group,localhost`, with the default 900-second rail. Pass
