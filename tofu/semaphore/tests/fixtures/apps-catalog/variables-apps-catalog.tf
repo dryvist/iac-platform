@@ -1,0 +1,1 @@
+../../../variables-apps-catalog.tf
