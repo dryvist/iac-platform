@@ -348,14 +348,21 @@ services:
       PGHOST: postgresql-service
       PGUSER: ${TK_POSTGRESQL_USERNAME}
       PGPASSWORD: ${TK_POSTGRESQL_PASSWORD}
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ["/bin/bash", "-c"]
     command:
       - |
+        set -o pipefail
         while true; do
           if [ "$$(date +%H)" = "12" ] && [ ! -f /backups/.dumped-$$(date +%F) ]; then
-            pg_dumpall > /backups/pg_dumpall-$$(date +%F).sql &&
-            touch /backups/.dumped-$$(date +%F) &&
-            ls -1t /backups/pg_dumpall-*.sql | tail -n +15 | xargs -r rm -f
+            partial="/backups/pg_dumpall-$$(date +%F).sql.gz.partial"
+            if pg_dumpall | gzip > "$$partial" && mv "$$partial" "/backups/pg_dumpall-$$(date +%F).sql.gz"; then
+              touch /backups/.dumped-$$(date +%F)
+              ls -1t /backups/pg_dumpall-*.sql.gz | tail -n +15 | xargs -r rm -f
+              rm -f /backups/pg_dumpall-*.sql
+              ls -1t /backups/.dumped-* | tail -n +15 | xargs -r rm -f
+            else
+              rm -f "$$partial"
+            fi
           fi
           sleep 300
         done
