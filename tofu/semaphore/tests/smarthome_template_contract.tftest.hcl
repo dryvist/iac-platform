@@ -66,7 +66,7 @@ run "smarthome_template_contract" {
 
   assert {
     condition = can(regex(
-      "smarthome_runner\\s*=\\s*concat\\(\\s*\\[\\s*\"env\"\\s*\\]\\s*,\\s*\\[\\s*\"-u\"\\s*,\\s*\"RUN_ANSIBLE_PIN_FILE\"\\s*\\]\\s*,\\s*\\[for name, value in local[.]homelab_apps_runner_environment\\s*:\\s*\"\\$\\{name\\}=\\$\\{value\\}\"\\s*if name != \"TOFU_INVENTORY_S3_URI\"\\s*\\]\\s*,\\s*\\[\\s*\"nix\"\\s*,\\s*\"run\"\\s*,\\s*local[.]homelab_contracts_run_ansible\\s*,\\s*\"--\"\\s*\\]\\s*,?\\s*\\)",
+      "smarthome_runner\\s*=\\s*concat\\(\\s*\\[\\s*\"env\"\\s*\\]\\s*,\\s*\\[\\s*\"-u\"\\s*,\\s*\"RUN_ANSIBLE_PIN_FILE\"\\s*\\]\\s*,\\s*\\[for name, value in local[.]homelab_apps_runner_environment\\s*:\\s*\"\\$\\{name\\}=\\$\\{value\\}\"\\s*if name != \"TOFU_INVENTORY_S3_URI\"\\s*&&\\s*value != null\\s*\\]\\s*,\\s*\\[\\s*\"nix\"\\s*,\\s*\"run\"\\s*,\\s*local[.]homelab_contracts_run_ansible\\s*,\\s*\"--\"\\s*\\]\\s*,?\\s*\\)",
       file("${path.module}/../../../templates-catalog-smarthome.tf")
     ))
     error_message = "smarthome_runner must set the filtered environment with env, keep TOFU_INVENTORY_PATH, unset only the pin file, and use the shared flake ref."
