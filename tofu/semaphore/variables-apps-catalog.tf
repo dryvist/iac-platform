@@ -63,12 +63,7 @@ variable "apps_catalog_area_routes" {
     ansible_repo = string
     playbook     = string
   }))
-  default = {
-    biz = {
-      ansible_repo = "jpe-ansible/ansible-homelab-apps"
-      playbook     = "playbooks/site.yml"
-    }
-  }
+  default = {}
 
   validation {
     condition = alltrue([
