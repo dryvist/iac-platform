@@ -39,15 +39,15 @@ point `TK_OUTPUT_ENDPOINT` at it while investigating.
 Precious state = postgres volume (Terrakube org/workspace/lock DB + Semaphore)
 and the RustFS `terrakube` bucket (tfstate/outputs). Layers:
 
-1. `postgres-backup` sidecar: daily `pg_dumpall` ~12:00 into
-   `/var/lib/platform/backups` on the VM disk (keeps ~14).
+1. `postgres-backup` sidecar: daily gzipped `pg_dumpall` ~12:00 into
+   `/var/lib/platform/backups` on the VM disk (keeps 14).
 2. vzdump of the whole VM (schedule inside the node's on-window).
 3. The RustFS LXC is on another node under the existing snapshot/replication layers.
 4. Everything else is rebuildable from **git + the age key alone**:
    `deploy.sh` is deliberately imperative and never depends on Terrakube.
 
 Restore drill: restore VM from vzdump → stack auto-starts → if postgres is
-inconsistent, `psql < pg_dumpall-<date>.sql` → workspaces re-apply from
+inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → workspaces re-apply from
 `tofu/terrakube` on local state if needed.
 
 ## Secret rotation
