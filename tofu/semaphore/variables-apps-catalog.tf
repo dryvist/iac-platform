@@ -58,7 +58,7 @@ variable "apps_catalog" {
 }
 
 variable "apps_catalog_area_routes" {
-  description = "Area-to-Ansible route map for apps_catalog. Temporary input until homelab-contracts publishes these routes with the catalog."
+  description = "Maps each apps_catalog area to the Ansible repository and playbook its area and app templates run."
   type = map(object({
     ansible_repo = string
     playbook     = string
