@@ -4,7 +4,7 @@
 locals {
   homelab_contracts_run_ansible = "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible"
 
-  # Native Nix environment flags avoid the wrapper's NAME=value survey parser.
+  # Shared runner controls are passed through env before Nix starts the command.
   # These match the shared runner controls without the monolith's media pin.
   homelab_apps_runner_environment = {
     OBJC_DISABLE_INITIALIZE_FORK_SAFETY         = "YES"
@@ -23,10 +23,10 @@ locals {
     TOFU_INVENTORY_S3_URI                       = var.apps_inventory_s3_uri
   }
   homelab_apps_runner = concat(
-    ["nix", "run"],
-    flatten([for name, value in local.homelab_apps_runner_environment : ["--set-env-var", name, value]]),
-    ["--unset-env-var", "TOFU_INVENTORY_PATH", "--unset-env-var", "RUN_ANSIBLE_PIN_FILE"],
-    [local.homelab_contracts_run_ansible, "--"],
+    ["env"],
+    ["-u", "TOFU_INVENTORY_PATH", "-u", "RUN_ANSIBLE_PIN_FILE"],
+    [for name, value in local.homelab_apps_runner_environment : "${name}=${value}" if value != null],
+    ["nix", "run", local.homelab_contracts_run_ansible, "--"],
   )
 
   homelab_apps_enabled = var.apps_catalog == null ? {} : {
