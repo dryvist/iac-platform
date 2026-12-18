@@ -70,16 +70,14 @@ run "scales_across_areas" {
   assert {
     condition = alltrue([
       for template in output.templates :
-      slice(template.runner, 0, 2) == ["nix", "run"] &&
-      slice(template.runner, length(template.runner) - 6, length(template.runner)) == [
-        "--unset-env-var", "TOFU_INVENTORY_PATH", "--unset-env-var", "RUN_ANSIBLE_PIN_FILE",
-        "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible", "--",
+      slice(template.runner, 0, 5) == ["env", "-u", "TOFU_INVENTORY_PATH", "-u", "RUN_ANSIBLE_PIN_FILE"] &&
+      slice(template.runner, length(template.runner) - 4, length(template.runner)) == [
+        "nix", "run", "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible", "--",
       ] &&
-      alltrue([for arg in template.runner : !can(regex("^[A-Za-z_][A-Za-z0-9_]*=", arg))]) &&
       !contains(template.runner, "./scripts/run-ansible.sh") &&
-      template.runner[index(template.runner, "TOFU_INVENTORY_S3_URI") + 1] == var.apps_inventory_s3_uri
+      contains(template.runner, "TOFU_INVENTORY_S3_URI=${var.apps_inventory_s3_uri}")
     ])
-    error_message = "Apps must run the shared Nix runner without bare assignments, clear monolith inventory/media inputs, and select the dedicated inventory URI."
+    error_message = "Apps must set the shared environment before the Nix runner, clear monolith inventory/media inputs, and select the dedicated inventory URI."
   }
 
   assert {
@@ -98,10 +96,9 @@ run "scales_across_areas" {
         RUN_ANSIBLE_RECAP_CHECK                     = "1"
         RUN_ANSIBLE_LOG_DIR                         = ".ansible-run-logs"
       } :
-      output.templates["homelab-apps/all"].runner[index(output.templates["homelab-apps/all"].runner, name) - 1] == "--set-env-var" &&
-      output.templates["homelab-apps/all"].runner[index(output.templates["homelab-apps/all"].runner, name) + 1] == value
+      contains(output.templates["homelab-apps/all"].runner, "${name}=${value}")
     ])
-    error_message = "The shared runner must receive the existing certificate, checkout, localhost, recap, and log controls as native Nix environment flags."
+    error_message = "The shared runner must receive the existing certificate, checkout, localhost, recap, and log controls as env assignments before Nix runs."
   }
 
   assert {

@@ -34,10 +34,10 @@
 # that is the only place it is honoured. Anywhere else it is refused, because a
 # task override can put text after the template's arguments but not before them.
 #
-# Usage: semaphore-run-ansible.sh [--rail-sec=N] <run-ansible.sh> <playbook> [args...]
+# Usage: semaphore-run-ansible.sh [--rail-sec=N] <runner> [runner args...] <playbook> [args...]
 set -euo pipefail
 
-[ "$#" -ge 1 ] || { echo "usage: semaphore-run-ansible.sh [--rail-sec=N] <run-ansible.sh> [args...]" >&2; exit 2; }
+[ "$#" -ge 1 ] || { echo "usage: semaphore-run-ansible.sh [--rail-sec=N] <runner> [runner args...] [args...]" >&2; exit 2; }
 
 # Starts the task clock once. The re-exec below keeps it, because the marker is
 # exported, not reset; a shell that wants a fresh clock must unset it first.
@@ -84,7 +84,7 @@ if [[ "${1:-}" == --rail-sec=* ]]; then
   rail_sec="${1#--rail-sec=}"
   shift
   [[ "$rail_sec" =~ ^[1-9][0-9]*$ ]] || { echo "semaphore-run-ansible.sh: --rail-sec must be a positive whole number of seconds" >&2; exit 2; }
-  [ "$#" -ge 1 ] || { echo "usage: semaphore-run-ansible.sh [--rail-sec=N] <run-ansible.sh> [args...]" >&2; exit 2; }
+  [ "$#" -ge 1 ] || { echo "usage: semaphore-run-ansible.sh [--rail-sec=N] <runner> [runner args...] [args...]" >&2; exit 2; }
 fi
 
 # Semaphore's bash templates append survey variables as name=value script
@@ -93,7 +93,32 @@ fi
 # survey alone picks the evaluation instance converged. Benchmark survey values
 # are validated here, encoded as JSON (including numeric lists), and validated
 # against the selected config by its playbook before any benchmark command runs.
+# The env runner prefix ends at Nix's -- delimiter. Its assignments configure
+# Nix and stay out of the survey parser; the remaining values are playbook args.
+runner_args=()
+task_args=("$@")
+if [ "${1:-}" = "env" ]; then
+  runner_args=("env")
+  task_args=()
+  shift
+  runner_separator=0
+  while [ "$#" -gt 0 ]; do
+    arg="$1"
+    shift
+    runner_args+=("$arg")
+    if [ "$arg" = "--" ]; then
+      runner_separator=1
+      task_args=("$@")
+      break
+    fi
+  done
+  [ "$runner_separator" -eq 1 ] || { echo "semaphore-run-ansible.sh: env runner is missing the Nix -- separator" >&2; exit 2; }
+fi
+
 run_args=()
+if [ "${#runner_args[@]}" -gt 0 ]; then
+  run_args=("${runner_args[@]}")
+fi
 active_profile=""
 specialist_eval_tag=""
 benchmark_seen=0
@@ -114,7 +139,7 @@ survey_value() {
   [ -n "$value" ] || { echo "semaphore-run-ansible.sh: empty $name survey value" >&2; exit 2; }
 }
 
-for arg in "$@"; do
+for arg in "${task_args[@]}"; do
   if [ "$previous_option_takes_value" -eq 1 ]; then
     run_args+=("$arg")
     previous_option_takes_value=0

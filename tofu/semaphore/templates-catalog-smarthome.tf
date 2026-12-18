@@ -2,10 +2,10 @@
 
 locals {
   smarthome_runner = concat(
-    ["nix", "run"],
-    flatten([for name, value in local.homelab_apps_runner_environment : ["--set-env-var", name, value] if name != "TOFU_INVENTORY_S3_URI"]),
-    ["--unset-env-var", "RUN_ANSIBLE_PIN_FILE"],
-    [local.homelab_contracts_run_ansible, "--"],
+    ["env"],
+    ["-u", "RUN_ANSIBLE_PIN_FILE"],
+    [for name, value in local.homelab_apps_runner_environment : "${name}=${value}" if name != "TOFU_INVENTORY_S3_URI" && value != null],
+    ["nix", "run", local.homelab_contracts_run_ansible, "--"],
   )
 
   ansible_templates_smarthome = {
