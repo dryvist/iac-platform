@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.90.2](https://github.com/dryvist/iac-platform/compare/v1.90.1...v1.90.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **backup:** compress the daily database dump and reclaim uncompressed ones ([#1000](https://github.com/dryvist/iac-platform/issues/1000)) ([63ea4cb](https://github.com/dryvist/iac-platform/commit/63ea4cbd0867909c43b1e68a0b543a34503f371b))
+
 ## [1.90.1](https://github.com/dryvist/iac-platform/compare/v1.90.0...v1.90.1) (2026-12-18)
 
 
