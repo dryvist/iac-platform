@@ -39,9 +39,8 @@ point `TK_OUTPUT_ENDPOINT` at it while investigating.
 Precious state = postgres volume (Terrakube org/workspace/lock DB + Semaphore)
 and the RustFS `terrakube` bucket (tfstate/outputs). Layers:
 
-1. `postgres-backup` sidecar: daily `pg_dumpall` compressed with gzip around
-   12:00 into `/var/lib/platform/backups` on the VM disk (keeps 14
-   gzip-compressed dumps).
+1. `postgres-backup` sidecar: daily gzipped `pg_dumpall` ~12:00 into
+   `/var/lib/platform/backups` on the VM disk (keeps 14).
 2. vzdump of the whole VM (schedule inside the node's on-window).
 3. The RustFS LXC is on another node under the existing snapshot/replication layers.
 4. Everything else is rebuildable from **git + the age key alone**:
