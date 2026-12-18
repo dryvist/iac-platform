@@ -40,6 +40,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Stubbed API cases
         run: bash tests/provision-semaphore-token.test.sh
+      - name: PostgreSQL backup contract
+        run: bash tests/postgres-backup-contract.sh
       - name: Semaphore runner wrapper and profile template cases
         run: bash tests/semaphore-run-ansible.sh
       - name: Semaphore env runner prefix case
