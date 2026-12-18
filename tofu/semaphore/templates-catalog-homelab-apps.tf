@@ -38,10 +38,30 @@ locals {
     [for id, app in local.homelab_apps_enabled : "app/${app.area}/${id}"],
   ))
 
+  homelab_apps_default_route = {
+    ansible_repo = try(
+      trimprefix(
+        trimsuffix(var.ansible_repositories["ansible-homelab-apps"].url, ".git"),
+        "https://github.com/",
+      ),
+      "jpe-ansible/ansible-homelab-apps",
+    )
+    playbook = "playbooks/site.yml"
+  }
+
+  homelab_apps_scope_routes = {
+    for scope in local.homelab_apps_scopes : scope => (
+      scope == "all" ? local.homelab_apps_default_route : try(
+        var.apps_catalog_area_routes[split("/", scope)[1]],
+        local.homelab_apps_default_route,
+      )
+    )
+  }
+
   ansible_templates_homelab_apps = {
     for scope in local.homelab_apps_scopes : "homelab-apps/${scope}" => {
-      repository                  = "ansible-homelab-apps"
-      playbook                    = "playbooks/site.yml"
+      repository                  = basename(local.homelab_apps_scope_routes[scope].ansible_repo)
+      playbook                    = local.homelab_apps_scope_routes[scope].playbook
       runner                      = local.homelab_apps_runner
       limit                       = "all"
       mutating                    = true
@@ -62,6 +82,18 @@ resource "terraform_data" "apps_catalog_repository_guard" {
     precondition {
       condition     = contains(keys(var.ansible_repositories), "ansible-homelab-apps")
       error_message = "apps_catalog requires ansible-homelab-apps in ansible_repositories."
+    }
+    precondition {
+      condition = alltrue([
+        for route in var.apps_catalog_area_routes : try(
+          trimprefix(
+            trimsuffix(var.ansible_repositories[basename(route.ansible_repo)].url, ".git"),
+            "https://github.com/",
+          ) == route.ansible_repo,
+          false,
+        )
+      ])
+      error_message = "Every apps_catalog_area_routes entry must match a repository registered in ansible_repositories using its owner/repository name."
     }
     precondition {
       condition     = var.apps_inventory_s3_uri != null
