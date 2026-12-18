@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.90.1](https://github.com/dryvist/iac-platform/compare/v1.90.0...v1.90.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **semaphore:** pass runner environment through env, not nix run flags ([#998](https://github.com/dryvist/iac-platform/issues/998)) ([19716ea](https://github.com/dryvist/iac-platform/commit/19716eab5caebf4a0b338c87a14fb3f71589e212))
+
 ## [1.90.0](https://github.com/dryvist/iac-platform/compare/v1.89.0...v1.90.0) (2026-12-17)
 
 
