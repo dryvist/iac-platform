@@ -23,9 +23,9 @@
 #      wrapped command's own exit code.
 #
 # Task rail: every run is bounded to 900 seconds, counted from the first entry
-# into this script. The OpenBao env export and the collection install are
-# charged to that budget, though only the playbook run itself is stopped by
-# it, and it is what is left at that point. Semaphore's MaxTaskDurationSec is one
+# into this script. The OpenBao env export is charged to that budget. The
+# collection install and the playbook run are both stopped by it, and the
+# playbook gets what is left. Semaphore's MaxTaskDurationSec is one
 # server-wide value and cannot be set per template, so the bound is enforced
 # here; the server value is the ceiling. The playbook budget gate reads
 # SEMAPHORE_MAX_TASK_DURATION_SEC, which this script sets to the seconds left.
@@ -316,23 +316,6 @@ log="$(mktemp)"
 run_collections=""
 trap 'rm -rf "$log" "$run_collections"' EXIT
 
-# Collections install into a directory private to this run and lead the search
-# path. The runner's shared ~/.ansible/collections is mutated by every template
-# that runs there, each with its own pin, and `ansible-galaxy collection install`
-# skips an installed name:version, so a git-pinned collection (version unchanged
-# between commits) could be left stale or half-replaced by a concurrent run. A
-# private directory always holds exactly this run's pins, and a failed install
-# stops the run instead of leaving whatever was there.
-if [ -f requirements.yml ]; then
-  echo "Installing Ansible requirements..."
-  run_collections="$(mktemp -d)"
-  # Expose the destination before Galaxy runs so install and playbook lookup
-  # use the same per-run path, ahead of shared collection paths.
-  export ANSIBLE_COLLECTIONS_PATH="$run_collections${ANSIBLE_COLLECTIONS_PATH:+:$ANSIBLE_COLLECTIONS_PATH}"
-  ansible-galaxy install -r requirements.yml --roles-path roles || true
-  ansible-galaxy collection install -r requirements.yml -p "$run_collections"
-fi
-
 # Runs the command in a session of its own and stops that whole session when the
 # seconds run out. timeout(1) in the image signals only its direct child, and
 # ansible's own children keep the output pipe open, so the rail signals the
@@ -350,9 +333,36 @@ run_in_rail() {
   return "$status"
 }
 
+# Seconds left on the task rail. The install below and the playbook run both
+# draw on it, so a stalled download frees the slot instead of holding it.
+rail_seconds_left() {
+  echo $(( rail_sec - ( $(date +%s) - SEMAPHORE_RAIL_STARTED ) ))
+}
+
+# Collections install into a directory private to this run and lead the search
+# path. The runner's shared ~/.ansible/collections is mutated by every template
+# that runs there, each with its own pin, and `ansible-galaxy collection install`
+# skips an installed name:version, so a git-pinned collection (version unchanged
+# between commits) could be left stale or half-replaced by a concurrent run. A
+# private directory always holds exactly this run's pins, and a failed or
+# rail-stopped install stops the run instead of leaving whatever was there.
+if [ -f requirements.yml ]; then
+  echo "Installing Ansible requirements..."
+  run_collections="$(mktemp -d)"
+  # Expose the destination before Galaxy runs so install and playbook lookup
+  # use the same per-run path, ahead of shared collection paths.
+  export ANSIBLE_COLLECTIONS_PATH="$run_collections${ANSIBLE_COLLECTIONS_PATH:+:$ANSIBLE_COLLECTIONS_PATH}"
+  install_left="$(rail_seconds_left)"
+  [ "$install_left" -gt 0 ] || { echo "semaphore-run-ansible.sh: the ${rail_sec}s task rail was spent before the install started; nothing was run" >&2; exit 1; }
+  run_in_rail "$install_left" ansible-galaxy install -r requirements.yml --roles-path roles || true
+  install_left="$(rail_seconds_left)"
+  [ "$install_left" -gt 0 ] || { echo "semaphore-run-ansible.sh: the ${rail_sec}s task rail was spent installing requirements; nothing was run" >&2; exit 1; }
+  run_in_rail "$install_left" ansible-galaxy collection install -r requirements.yml -p "$run_collections"
+fi
+
 # What is left of the rail is the run's whole budget: the playbook gate reads it,
 # and run_in_rail enforces it. Nothing has run yet if none is left.
-rail_left=$(( rail_sec - ( $(date +%s) - SEMAPHORE_RAIL_STARTED ) ))
+rail_left="$(rail_seconds_left)"
 [ "$rail_left" -gt 0 ] || { echo "semaphore-run-ansible.sh: the ${rail_sec}s task rail was spent before the playbook started; nothing was run" >&2; exit 1; }
 export SEMAPHORE_MAX_TASK_DURATION_SEC="$rail_left"
 
