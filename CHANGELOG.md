@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.1](https://github.com/dryvist/iac-platform/compare/v1.96.0...v1.96.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dex:** keep signing keys across a restart with file-backed storage ([#1031](https://github.com/dryvist/iac-platform/issues/1031)) ([39e32ac](https://github.com/dryvist/iac-platform/commit/39e32ac9115d24536a22cf257e14a6cd4972a42f))
+
 ## [1.96.0](https://github.com/dryvist/iac-platform/compare/v1.95.2...v1.96.0) (2026-12-19)
 
 
