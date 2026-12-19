@@ -151,8 +151,8 @@ resource "semaphoreui_project_template" "ansible" {
   # replace or append another scope.
   allow_override_args_in_task = try(each.value.allow_override_args_in_task, true)
 
-  # Only the ai project alerts (project.tf); it posts no success.
-  suppress_success_alerts = each.value.project == "ai"
+  # Every project alerts on failure (project.tf); no template posts success.
+  suppress_success_alerts = true
 }
 
 # The Nautobot parity report: a localhost-only playbook that resolves the
@@ -187,7 +187,7 @@ resource "semaphoreui_project_template" "nautobot_drift" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 # Every 12h: rotate openbao_secrets domain AppRole secret_ids. Declared
@@ -217,7 +217,7 @@ resource "semaphoreui_project_template" "openbao_rotate_scheduled" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 # One-shot seed of host secret-zero identities into the env document.
@@ -241,5 +241,5 @@ resource "semaphoreui_project_template" "openbao_seed_host_secret_zero" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
