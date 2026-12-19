@@ -50,6 +50,17 @@ run "scales_across_areas" {
   }
 
   assert {
+    condition = (
+      output.catalog.database_consumers == [] &&
+      output.catalog.areas == {} &&
+      output.catalog.apps.twenty.hostname_label == null &&
+      output.catalog.apps.twenty.auth == null &&
+      output.catalog.apps.twenty.monitoring == null
+    )
+    error_message = "Omitted catalog extensions must normalize to their empty or null defaults."
+  }
+
+  assert {
     condition = alltrue([
       for scope in concat(["all", "area/biz", "area/home", "app/biz/twenty", "app/home/paperless"], [for n in range(100) : "app/biz/synthetic${n}"]) :
       output.templates["homelab-apps/${scope}"].extra_args == ["-i", "inventory/hosts.yml", "-e", "apps_scope=${scope}"]
@@ -125,6 +136,108 @@ run "scales_across_areas" {
       output.repositories["ansible-homelab-apps"].branch == "main"
     )
     error_message = "Disabled apps and their otherwise empty areas must not get templates; the default repository must be registered."
+  }
+}
+
+run "accepts_extended_catalog_fields" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog = {
+      version = 1
+      apps = {
+        twenty = {
+          area           = "biz"
+          enabled        = true
+          role           = "twenty"
+          host_group     = "twenty_group"
+          infrastructure = ["service"]
+          dependencies   = ["postgres"]
+          hostname_label = "twenty"
+          auth = {
+            provider     = "authelia"
+            policy       = "twenty"
+            bypass_paths = ["/healthz"]
+          }
+          monitoring = {
+            probe = {
+              path          = "/healthz"
+              expect_status = 200
+            }
+          }
+        }
+      }
+      dependencies = {
+        postgres = { infrastructure = ["database"], role = "postgres", host_group = "postgres_group" }
+      }
+      database_consumers = [
+        {
+          name        = "twenty"
+          cluster     = "apps"
+          source_area = "biz"
+          password_secret = {
+            service  = "postgres"
+            instance = "apps"
+            access   = "read"
+            kind     = "database"
+          }
+          extensions       = ["pg_trgm"]
+          connection_limit = 12
+        },
+        {
+          name        = "minimal"
+          cluster     = "apps"
+          source_area = "biz"
+          password_secret = {
+            service  = "postgres"
+            instance = "apps"
+            access   = "read"
+            kind     = "database"
+          }
+        },
+      ]
+      areas = {
+        biz = {
+          opentofu = { repo = "dryvist/tf-homelab-apps", root = "areas/biz" }
+          ansible  = { repo = "dryvist/ansible-homelab-apps" }
+        }
+      }
+    }
+    apps_catalog_area_routes = {
+      biz = {
+        ansible_repo = "dryvist/ansible-proxmox-apps"
+        playbook     = "playbooks/validate-pipeline.yml"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      output.catalog.apps.twenty.hostname_label == "twenty" &&
+      output.catalog.apps.twenty.auth == {
+        provider = "authelia", policy = "twenty", bypass_paths = ["/healthz"]
+      } &&
+      output.catalog.apps.twenty.monitoring.probe == { path = "/healthz", expect_status = 200 } &&
+      output.catalog.database_consumers[0].password_secret == {
+        service = "postgres", instance = "apps", access = "read", kind = "database"
+      } &&
+      output.catalog.database_consumers[0].extensions == ["pg_trgm"] &&
+      output.catalog.database_consumers[0].connection_limit == 12 &&
+      output.catalog.database_consumers[1].extensions == [] &&
+      output.catalog.database_consumers[1].connection_limit == null &&
+      output.catalog.areas.biz.opentofu == { repo = "dryvist/tf-homelab-apps", root = "areas/biz" } &&
+      output.catalog.areas.biz.ansible.repo == "dryvist/ansible-homelab-apps"
+    )
+    error_message = "All extended application, database-consumer, and area fields must survive object conversion."
+  }
+
+  assert {
+    condition = (
+      output.templates["homelab-apps/area/biz"].repository == "ansible-proxmox-apps" &&
+      output.templates["homelab-apps/area/biz"].playbook == "playbooks/validate-pipeline.yml" &&
+      output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-proxmox-apps"
+    )
+    error_message = "Area and app templates must continue to use apps_catalog_area_routes."
   }
 }
 
