@@ -1,22 +1,25 @@
-# Daily status posts rendered by playbooks/status-post.yml in the apps
-# repository, one template and one schedule per post. A Semaphore schedule
-# carries no task parameters, so the post is chosen by each template's own
-# `-e status_post=<key>` argument; the map below is the one place a post is
-# added. The metrics endpoint and chat channel reach the playbook through the
-# apps environment, never this declaration.
+# Status posts rendered by playbooks/status-post.yml in the apps repository,
+# one template and one schedule per post. A Semaphore schedule carries no task
+# parameters, so each template chooses its post with `-e status_post=<key>`;
+# the map below is the one place a post is added. The metrics endpoint and chat
+# channel reach the playbook through the apps environment, never this
+# declaration.
 
 locals {
   # The tracker post is a routine digest, nothing in it needs action within
   # the hour, so it runs once a day: a red line repeats at most every 24 h.
-  # 12 UTC lands before the Eastern workday. The PR status post in
-  # schedules.tf shares this hour. The gpu post runs hourly around the clock
-  # to track slot use.
+  # 12 UTC lands before the Eastern workday. The tracker, daily GPU summary,
+  # and pull-request census share this hour; the GPU post runs hourly around
+  # the clock to track slot use.
   status_post_daily_hour = 12
 
-  # Odd minutes, off the quarter-hour marks; the PR status post owns :53.
+  # One map defines the hourly GPU post at :07 and the daily tracker digest at
+  # :37, GPU summary at :41, and pull-request census at :53.
   status_posts = {
-    tracker = format("37 %d * * *", local.status_post_daily_hour)
-    gpu     = "7 * * * *"
+    tracker        = format("37 %d * * *", local.status_post_daily_hour)
+    gpu            = "7 * * * *"
+    "gpu-daily"    = format("41 %d * * *", local.status_post_daily_hour)
+    "pull-request" = format("53 %d * * *", local.status_post_daily_hour)
   }
 }
 
@@ -49,8 +52,13 @@ resource "semaphoreui_project_template" "status_post" {
   suppress_success_alerts     = true
 }
 
-# Gated by recurring_jobs_enabled like pr_status_post: left false, applying
-# this creates the schedules disabled.
+moved {
+  from = semaphoreui_project_template.pr_status_post
+  to   = semaphoreui_project_template.status_post["pull-request"]
+}
+
+# All four status-post schedules are gated by recurring_jobs_enabled; with
+# its default false, applying this configuration creates them disabled.
 resource "semaphoreui_project_schedule" "status_post" {
   for_each = local.status_posts
 
@@ -59,4 +67,9 @@ resource "semaphoreui_project_schedule" "status_post" {
   name        = "status-post-${each.key}"
   cron_format = each.value
   enabled     = var.recurring_jobs_enabled
+}
+
+moved {
+  from = semaphoreui_project_schedule.pr_status_post
+  to   = semaphoreui_project_schedule.status_post["pull-request"]
 }

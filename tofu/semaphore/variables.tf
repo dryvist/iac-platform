@@ -169,7 +169,7 @@ variable "max_parallel_tasks" {
 }
 
 variable "recurring_jobs_enabled" {
-  description = "Gate for the recurring PR-status and status-post schedules declared in this root. Left false, applying this configuration creates every gated schedule disabled; the run environment sets it true only once their playbook ships in the apps repository."
+  description = "Gate for the recurring status-post schedules declared in this root. Left false, applying this configuration creates every gated schedule disabled; the run environment sets it true once the playbook ships in the apps repository."
   type        = bool
   default     = false
 }

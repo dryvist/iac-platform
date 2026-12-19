@@ -143,17 +143,3 @@ resource "semaphoreui_project_schedule" "pr_reconcile_dispatch" {
   enabled     = true
 }
 
-# Daily, at :53 of local.status_post_daily_hour (odd minute, off the
-# quarter-hour marks; see templates-status-post.tf): run the PR census and
-# post the chat status built from it. Declared apart from
-# schedule_crons/scheduled, same as pr_reconcile_dispatch above, because the
-# scheduled resource hardcodes enabled = true and this one is gated behind the
-# recurring_jobs_enabled variable instead — left false, merging and applying
-# this declaration creates the schedule disabled and changes nothing live.
-resource "semaphoreui_project_schedule" "pr_status_post" {
-  project_id  = semaphoreui_project_template.pr_status_post.project_id
-  template_id = semaphoreui_project_template.pr_status_post.id
-  name        = "pr-status-post"
-  cron_format = format("53 %d * * *", local.status_post_daily_hour)
-  enabled     = var.recurring_jobs_enabled
-}
