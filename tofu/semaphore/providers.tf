@@ -24,6 +24,10 @@ terraform {
       source  = "semaphoreui/semaphore"
       version = "~> 0.3.9"
     }
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.75"
+    }
     vault = {
       source  = "hashicorp/vault"
       version = "~> 5.10"
@@ -54,6 +58,30 @@ provider "vault" {
 ephemeral "vault_kv_secret_v2" "semaphore" {
   mount = "secret"
   name  = "apps/semaphore"
+}
+
+ephemeral "vault_kv_secret_v2" "object_storage" {
+  count = local.apps_inventory_read ? 1 : 0
+
+  mount = "secret"
+  name  = "platform/object-storage"
+}
+
+# shortcut: without a published inventory to read, the provider gets placeholder
+# settings and is never called; a root that reads one gets the real credential.
+provider "aws" {
+  region                      = try(ephemeral.vault_kv_secret_v2.object_storage[0].data.S3_REGION, "us-east-1")
+  access_key                  = try(ephemeral.vault_kv_secret_v2.object_storage[0].data.S3_ACCESS_KEY_ID, "unused")
+  secret_key                  = try(ephemeral.vault_kv_secret_v2.object_storage[0].data.S3_SECRET_ACCESS_KEY, "unused")
+  s3_use_path_style           = true
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+  skip_requesting_account_id  = true
+
+  endpoints {
+    s3 = try(ephemeral.vault_kv_secret_v2.object_storage[0].data.S3_ENDPOINT, null)
+  }
 }
 
 # One address in, every other endpoint derived from it.
