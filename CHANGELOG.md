@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.92.0](https://github.com/dryvist/iac-platform/compare/v1.91.1...v1.92.0) (2026-12-19)
+
+
+### Features
+
+* **semaphore:** accept extended apps catalog fields ([#1006](https://github.com/dryvist/iac-platform/issues/1006)) ([a6942eb](https://github.com/dryvist/iac-platform/commit/a6942ebb342b446b9dbfdd384cfe4e437fbdb211))
+
 ## [1.91.1](https://github.com/dryvist/iac-platform/compare/v1.91.0...v1.91.1) (2026-12-19)
 
 
