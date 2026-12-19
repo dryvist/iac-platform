@@ -116,11 +116,18 @@ RUN git config --system credential.https://github.com.helper openbao \
 # converge. Alpine's own community repo ships nix natively for musl (no
 # glibc-only installer needed) — install it in single-user mode: no daemon,
 # no nixbld build users, /nix owned by the unprivileged runtime user.
+# Without /nix/var/nix, nix keeps a chroot store under the user's home, and
+# builds fail because the builder runs paths under the real /nix/store.
 RUN apk add --no-cache nix \
     && mkdir -p /etc/nix \
     && printf 'sandbox = false\nexperimental-features = nix-command flakes\n' > /etc/nix/nix.conf \
-    && mkdir -p /nix \
+    && mkdir -p /nix/store /nix/var/nix \
     && chown -R semaphore:root /nix /etc/nix
 
 # Drop back to the image's own unprivileged user for runtime.
 USER semaphore
+
+# The build fails if nix cannot open its store or falls back to a chroot store.
+RUN out="$(nix store info 2>&1)" \
+    && printf '%s\n' "$out" \
+    && case "$out" in *'chroot store'*) exit 1 ;; esac
