@@ -541,3 +541,38 @@ run "published_catalog_missing_required_field_rejected" {
 
   expect_failures = [terraform_data.apps_catalog_contract_guard]
 }
+
+run "published_catalog_wrong_json_type_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = "s3://inventory/apps/example/compose/hosts.json"
+  }
+
+  override_data {
+    target = data.aws_s3_object.apps_inventory
+    values = {
+      body = <<-JSON
+        {
+          "apps_catalog": {
+            "version": 1,
+            "dependencies": {},
+            "apps": {
+              "sample": {
+                "area": true,
+                "enabled": true,
+                "role": "sample",
+                "host_group": "sample_group",
+                "infrastructure": [],
+                "dependencies": []
+              }
+            }
+          }
+        }
+        JSON
+    }
+  }
+
+  expect_failures = [terraform_data.apps_catalog_contract_guard]
+}

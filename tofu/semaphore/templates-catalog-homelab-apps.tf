@@ -26,17 +26,23 @@ locals {
     anytrue([for app in local.effective_apps_catalog.apps : app.enabled]),
     false,
   )
-  # Required fields of the variable's object type, checked on the decoded catalog too.
+  # Required fields of the variable's object type, checked on the decoded catalog
+  # too. Comparing JSON encodings rejects values of the wrong JSON type, such as
+  # a boolean where a string belongs, instead of converting them.
   apps_catalog_shape_valid = local.effective_apps_catalog == null ? var.apps_inventory_s3_uri == null : try(alltrue(concat(
+    [jsonencode(local.effective_apps_catalog.version) == jsonencode(tonumber(local.effective_apps_catalog.version))],
     [for app in values(local.effective_apps_catalog.apps) : alltrue([
-      can(tostring(app.area)), can(tostring(app.role)), can(tostring(app.host_group)), can(tobool(app.enabled)),
-      can(tolist(app.infrastructure)), can(tolist(app.dependencies)),
-      app.area != null, app.role != null, app.host_group != null, app.enabled != null,
-      app.infrastructure != null, app.dependencies != null,
+      jsonencode(app.area) == jsonencode(tostring(app.area)),
+      jsonencode(app.role) == jsonencode(tostring(app.role)),
+      jsonencode(app.host_group) == jsonencode(tostring(app.host_group)),
+      jsonencode(app.enabled) == jsonencode(tobool(app.enabled)),
+      startswith(jsonencode(app.infrastructure), "[") && alltrue([for item in app.infrastructure : jsonencode(item) == jsonencode(tostring(item))]),
+      startswith(jsonencode(app.dependencies), "[") && alltrue([for item in app.dependencies : jsonencode(item) == jsonencode(tostring(item))]),
     ])],
     [for dependency in values(local.effective_apps_catalog.dependencies) : alltrue([
-      can(tolist(dependency.infrastructure)), can(tostring(dependency.role)), can(tostring(dependency.host_group)),
-      dependency.infrastructure != null, dependency.role != null, dependency.host_group != null,
+      jsonencode(dependency.role) == jsonencode(tostring(dependency.role)),
+      jsonencode(dependency.host_group) == jsonencode(tostring(dependency.host_group)),
+      startswith(jsonencode(dependency.infrastructure), "[") && alltrue([for item in dependency.infrastructure : jsonencode(item) == jsonencode(tostring(item))]),
     ])],
   )), false)
   apps_catalog_dependencies_valid = local.effective_apps_catalog == null ? var.apps_inventory_s3_uri == null : try(alltrue([
