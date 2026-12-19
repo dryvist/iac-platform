@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.92.1](https://github.com/dryvist/iac-platform/compare/v1.92.0...v1.92.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **semaphore:** create /nix/var/nix in the runner image ([#1008](https://github.com/dryvist/iac-platform/issues/1008)) ([f4a9025](https://github.com/dryvist/iac-platform/commit/f4a90254e04743d4fa5378f80c70c8f587f38ec6))
+
 ## [1.92.0](https://github.com/dryvist/iac-platform/compare/v1.91.1...v1.92.0) (2026-12-19)
 
 
