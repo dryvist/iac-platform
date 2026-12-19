@@ -109,6 +109,14 @@ RUN chmod +x /usr/local/bin/semaphore-run-ansible.sh /usr/local/bin/openbao-exec
 RUN git config --system credential.https://github.com.helper openbao \
     && git config --system credential.https://github.com.username x-access-token
 
+# Git 2.47+ runs `git maintenance run --auto` detached after a fetch. It
+# writes commit-graph files into a checkout while Semaphore deletes and
+# re-clones that checkout, so the delete fails with "directory not empty".
+# Maintenance stays off: every task works from a throwaway clone.
+RUN git config --system maintenance.auto false \
+    && git config --system maintenance.autoDetach false \
+    && git config --system gc.auto 0
+
 # hermes_agent's content-bundle build runs on THIS controller, never on a
 # target guest (roles/hermes_agent/tasks/assert_curriculum_and_policy.yml
 # asserts `nix --version` before any config deploys, delegate_to: localhost).
@@ -126,3 +134,11 @@ RUN apk add --no-cache nix \
 
 # Drop back to the image's own unprivileged user for runtime.
 USER semaphore
+
+# Build-time proof that nix opens the real store and can build there: the
+# store URL is plain `local` (a missing /nix/var/nix gives a chroot store),
+# and a one-line local derivation builds. A failure prints nix's own output.
+RUN nix store info > /tmp/nix-store-info \
+    && { grep -qx 'Store URL: local' /tmp/nix-store-info || { cat /tmp/nix-store-info >&2; exit 1; }; } \
+    && rm /tmp/nix-store-info \
+    && nix build --no-link --impure --expr 'derivation { name = "store-guard"; system = builtins.currentSystem; builder = "/bin/sh"; args = [ "-c" "echo ok > $out" ]; }'
