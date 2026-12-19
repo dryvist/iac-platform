@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.95.0](https://github.com/dryvist/iac-platform/compare/v1.94.2...v1.95.0) (2026-12-19)
+
+
+### Features
+
+* **agent:** opencode-qwen run j-21943e1ba2bc7677 ([df2ff68](https://github.com/dryvist/iac-platform/commit/df2ff684472cbad3e657221c993e9512b96b27ff))
+
+
+### Bug Fixes
+
+* **semaphore:** give ai-hermes-config a 3600-second rail ([#1022](https://github.com/dryvist/iac-platform/issues/1022)) ([df2ff68](https://github.com/dryvist/iac-platform/commit/df2ff684472cbad3e657221c993e9512b96b27ff))
+
 ## [1.94.2](https://github.com/dryvist/iac-platform/compare/v1.94.1...v1.94.2) (2026-12-19)
 
 
