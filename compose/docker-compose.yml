@@ -330,12 +330,32 @@ services:
           --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
           --expired-object-delete-marker
       fi
+      if [ -n "$${TK_STORAGE_REPLICA_ENDPOINT}" ]; then
+        : "$${TK_STORAGE_REPLICA_BUCKET:?TK_STORAGE_REPLICA_BUCKET is required when replication is enabled}"
+        : "$${TK_STORAGE_REPLICA_ACCESS_KEY:?TK_STORAGE_REPLICA_ACCESS_KEY is required when replication is enabled}"
+        : "$${TK_STORAGE_REPLICA_SECRET_KEY:?TK_STORAGE_REPLICA_SECRET_KEY is required when replication is enabled}"
+        rc alias set replica "$${TK_STORAGE_REPLICA_ENDPOINT}" \
+          "$${TK_STORAGE_REPLICA_ACCESS_KEY}" "$${TK_STORAGE_REPLICA_SECRET_KEY}" \
+          --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
+        if ! rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+          rc bucket replication add "$$bucket" \
+            --remote-bucket "replica/$${TK_STORAGE_REPLICA_BUCKET}" \
+            --id terrakube-offbox-replica --priority 1 \
+            --replicate existing-objects --healthcheck-seconds 60
+        fi
+      elif rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+        rc bucket replication remove "$$bucket" --id terrakube-offbox-replica
+      fi
     environment:
       TK_OUTPUT_BUCKET_NAME: ${TK_OUTPUT_BUCKET_NAME}
       TK_OUTPUT_BUCKET_REGION: ${TK_OUTPUT_BUCKET_REGION}
       TK_STORAGE_ROOT_USER: ${TK_STORAGE_ROOT_USER:?TK_STORAGE_ROOT_USER must come from OpenBao}
       TK_STORAGE_ROOT_PASSWORD: ${TK_STORAGE_ROOT_PASSWORD:?TK_STORAGE_ROOT_PASSWORD must come from OpenBao}
       TK_STORAGE_NONCURRENT_DAYS: ${TK_STORAGE_NONCURRENT_DAYS:-90}
+      TK_STORAGE_REPLICA_ENDPOINT: ${TK_STORAGE_REPLICA_ENDPOINT:-}
+      TK_STORAGE_REPLICA_BUCKET: ${TK_STORAGE_REPLICA_BUCKET:-}
+      TK_STORAGE_REPLICA_ACCESS_KEY: ${TK_STORAGE_REPLICA_ACCESS_KEY:-}
+      TK_STORAGE_REPLICA_SECRET_KEY: ${TK_STORAGE_REPLICA_SECRET_KEY:-}
     depends_on:
       terrakube-storage:
         condition: service_healthy
