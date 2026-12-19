@@ -8,6 +8,10 @@ output "repositories" {
   value = var.ansible_repositories
 }
 
+output "catalog" {
+  value = var.apps_catalog
+}
+
 output "guard_count" {
   value = length(terraform_data.apps_catalog_repository_guard)
 }
