@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.91.0](https://github.com/dryvist/iac-platform/compare/v1.90.2...v1.91.0) (2026-12-19)
+
+
+### Features
+
+* **semaphore:** route catalog scopes by area ([4806427](https://github.com/dryvist/iac-platform/commit/4806427282cb7fb0374a43a29a97a22a7169bef2))
+
 ## [1.90.2](https://github.com/dryvist/iac-platform/compare/v1.90.1...v1.90.2) (2026-12-18)
 
 
