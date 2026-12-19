@@ -28,18 +28,11 @@ run "alert_notifier_contract" {
   }
 
   assert {
-    condition = can(regex(
-      "suppress_success_alerts\\s*=\\s*true",
-      file("${path.module}/../../../templates.tf")
-    ))
-    error_message = "templates.tf must suppress success posts for every template."
-  }
-
-  assert {
     condition = alltrue([
       for f in fileset("${path.module}/../../../", "templates*.tf") :
-      !can(regex("suppress_success_alerts\\s*=\\s*(false|each)", file("${path.module}/../../../${f}")))
+      length(regexall("resource\\s+\"semaphoreui_project_template\"", file("${path.module}/../../../${f}")))
+      == length(regexall("suppress_success_alerts\\s*=\\s*true\\s*\\n", file("${path.module}/../../../${f}")))
     ])
-    error_message = "No template file may post success: suppress_success_alerts is true everywhere."
+    error_message = "Every semaphoreui_project_template resource must set suppress_success_alerts = true literally: no template posts success."
   }
 }
