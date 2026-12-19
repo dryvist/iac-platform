@@ -117,7 +117,7 @@ RUN git config --system credential.https://github.com.helper openbao \
 # glibc-only installer needed) — install it in single-user mode: no daemon,
 # no nixbld build users, /nix owned by the unprivileged runtime user. Both
 # /nix/store and /nix/var/nix exist and are writable by that user: without
-# /nix/var/nix, nix falls back to a chroot store and every task fails.
+# /nix/var/nix, nix falls back to a chroot store.
 RUN apk add --no-cache nix \
     && mkdir -p /etc/nix \
     && printf 'sandbox = false\nexperimental-features = nix-command flakes\n' > /etc/nix/nix.conf \
