@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.0](https://github.com/dryvist/iac-platform/compare/v1.96.1...v1.97.0) (2026-12-19)
+
+
+### Features
+
+* **semaphore:** run every status post from one template map ([#1035](https://github.com/dryvist/iac-platform/issues/1035)) ([e5c269f](https://github.com/dryvist/iac-platform/commit/e5c269f20c5e311691ac6826497ede3849295dcd))
+
 ## [1.96.1](https://github.com/dryvist/iac-platform/compare/v1.96.0...v1.96.1) (2026-12-19)
 
 
