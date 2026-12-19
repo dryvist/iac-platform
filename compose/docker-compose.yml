@@ -310,6 +310,40 @@ services:
       retries: 12
       start_period: 20s
 
+  terrakube-storage-init:
+    logging: *logging
+    image: rustfs/rc:${TK_STORAGE_INIT_VERSION}
+    container_name: terrakube-storage-init
+    entrypoint: ["/bin/sh", "-ec"]
+    command: |
+      bucket="local/$${TK_OUTPUT_BUCKET_NAME}"
+      rc alias set local http://terrakube-storage:9000 \
+        "$${TK_STORAGE_ROOT_USER}" "$${TK_STORAGE_ROOT_PASSWORD}" \
+        --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
+      rc bucket create "$$bucket" --ignore-existing --with-versioning
+      if rc ilm rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
+        rc ilm rule edit "$$bucket" --id terrakube-noncurrent-retention \
+          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+          --expired-object-delete-marker
+      else
+        rc ilm rule add "$$bucket" --id terrakube-noncurrent-retention \
+          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+          --expired-object-delete-marker
+      fi
+    environment:
+      TK_OUTPUT_BUCKET_NAME: ${TK_OUTPUT_BUCKET_NAME}
+      TK_OUTPUT_BUCKET_REGION: ${TK_OUTPUT_BUCKET_REGION}
+      TK_STORAGE_ROOT_USER: ${TK_STORAGE_ROOT_USER:?TK_STORAGE_ROOT_USER must come from OpenBao}
+      TK_STORAGE_ROOT_PASSWORD: ${TK_STORAGE_ROOT_PASSWORD:?TK_STORAGE_ROOT_PASSWORD must come from OpenBao}
+      TK_STORAGE_NONCURRENT_DAYS: ${TK_STORAGE_NONCURRENT_DAYS:-90}
+    depends_on:
+      terrakube-storage:
+        condition: service_healthy
+    tmpfs:
+      - /home/rc/.config/rc:mode=1777
+    mem_limit: 128m
+    restart: "no"
+
   redis-service:
     logging: *logging
     image: valkey/valkey:${TK_REDIS_VERSION}
