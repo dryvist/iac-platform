@@ -46,6 +46,10 @@ and the RustFS `terrakube` bucket (tfstate/outputs). Layers:
 4. Everything else is rebuildable from **git + the age key alone**:
    `deploy.sh` is deliberately imperative and never depends on Terrakube.
 
+Caches are not precious. The `cache-reaper` sidecar removes runner checkouts
+unchanged for 7 days and provider versions unread for 14 days, every hour; the
+next task clones or downloads them again.
+
 Restore drill: restore VM from vzdump → stack auto-starts → if postgres is
 inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → workspaces re-apply from
 `tofu/terrakube` on local state if needed.
