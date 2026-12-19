@@ -9,8 +9,13 @@
 # comments too, so this note avoids literal template braces.
 issuer: https://terrakube-dex.{{ .Env.DOMAIN }}/dex
 
+# File-backed so Dex keeps its signing keys across a restart. In-memory storage
+# generates new keys at every start, which invalidates every issued token. The
+# path is the named volume mounted in compose/docker-compose.yml.
 storage:
-  type: memory
+  type: sqlite3
+  config:
+    file: /var/dex/dex.db
 
 web:
   http: 0.0.0.0:5556
