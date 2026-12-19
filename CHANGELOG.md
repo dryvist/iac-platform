@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.94.1](https://github.com/dryvist/iac-platform/compare/v1.94.0...v1.94.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **semaphore:** capture nix store info stderr in the store guard ([#1016](https://github.com/dryvist/iac-platform/issues/1016)) ([e8c446f](https://github.com/dryvist/iac-platform/commit/e8c446fc142362aaa40149778ede447e198c3961))
+
 ## [1.94.0](https://github.com/dryvist/iac-platform/compare/v1.93.0...v1.94.0) (2026-12-19)
 
 
