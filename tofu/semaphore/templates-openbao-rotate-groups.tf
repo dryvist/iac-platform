@@ -24,5 +24,5 @@ resource "semaphoreui_project_template" "openbao_rotate_media" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }

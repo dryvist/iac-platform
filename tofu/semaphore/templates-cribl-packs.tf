@@ -28,7 +28,7 @@ resource "semaphoreui_project_template" "apps_sync_cribl_packs_develop" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 # The template was first declared through the catalog; keep its Semaphore id.

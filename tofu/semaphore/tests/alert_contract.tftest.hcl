@@ -1,7 +1,7 @@
-# Contract: only the ai project posts failed tasks to ntfy through Semaphore's built-in notifier.
+# Contract: every project posts failed tasks to ntfy through Semaphore's built-in notifier, and no template posts success.
 # Read as raw text for the reason given in fixtures/noop/main.tf.
 
-run "ai_alert_notifier_contract" {
+run "alert_notifier_contract" {
   command = plan
 
   module {
@@ -21,17 +21,25 @@ run "ai_alert_notifier_contract" {
 
   assert {
     condition = can(regex(
-      "alert\\s*=\\s*each\\.value\\s*==\\s*\"ai\"",
+      "alert\\s*=\\s*true",
       file("${path.module}/../../../project.tf")
     ))
-    error_message = "project.tf must turn alerts on for the ai project only."
+    error_message = "project.tf must turn alerts on for every project."
   }
 
   assert {
     condition = can(regex(
-      "suppress_success_alerts\\s*=\\s*each\\.value\\.project\\s*==\\s*\"ai\"",
+      "suppress_success_alerts\\s*=\\s*true",
       file("${path.module}/../../../templates.tf")
     ))
-    error_message = "templates.tf must suppress success posts for ai templates."
+    error_message = "templates.tf must suppress success posts for every template."
+  }
+
+  assert {
+    condition = alltrue([
+      for f in fileset("${path.module}/../../../", "templates*.tf") :
+      !can(regex("suppress_success_alerts\\s*=\\s*(false|each)", file("${path.module}/../../../${f}")))
+    ])
+    error_message = "No template file may post success: suppress_success_alerts is true everywhere."
   }
 }

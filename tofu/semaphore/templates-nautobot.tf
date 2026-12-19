@@ -24,7 +24,7 @@ resource "semaphoreui_project_template" "nautobot_sync_in" {
   # another playbook, an inventory or connection override, or a wider --limit.
   # The project's catalog templates already allow overrides under the same trust.
   allow_override_args_in_task = true
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 resource "semaphoreui_project_template" "nautobot_sync_out" {
@@ -45,7 +45,7 @@ resource "semaphoreui_project_template" "nautobot_sync_out" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 resource "semaphoreui_project_template" "nautobot_drift_collection" {
@@ -66,7 +66,7 @@ resource "semaphoreui_project_template" "nautobot_drift_collection" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 }
 
 # Nautobot -> Homebox feed. The playbook's default is a render-only run that logs
@@ -111,7 +111,7 @@ resource "semaphoreui_project_template" "homebox_feed" {
   ]
 
   allow_override_args_in_task = false
-  suppress_success_alerts     = false
+  suppress_success_alerts     = true
 
   # The wrapper turns the bare name=value argument into an Ansible extra var.
   # Left unset, the playbook's own default (false) applies.
