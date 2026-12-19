@@ -138,7 +138,8 @@ USER semaphore
 # Build-time proof that nix opens the real store and can build there: the
 # store URL is plain `local` (a missing /nix/var/nix gives a chroot store),
 # and a one-line local derivation builds. A failure prints nix's own output.
-RUN nix store info > /tmp/nix-store-info \
+# nix store info writes its report to stderr, so both streams are captured.
+RUN nix store info > /tmp/nix-store-info 2>&1 \
     && { grep -qx 'Store URL: local' /tmp/nix-store-info || { cat /tmp/nix-store-info >&2; exit 1; }; } \
     && rm /tmp/nix-store-info \
     && nix build --no-link --impure --expr 'derivation { name = "store-guard"; system = builtins.currentSystem; builder = "/bin/sh"; args = [ "-c" "echo ok > $out" ]; }'
