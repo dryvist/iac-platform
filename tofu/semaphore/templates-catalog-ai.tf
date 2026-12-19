@@ -226,13 +226,13 @@ locals {
       # (`serial: 1`, `max_fail_percentage: 0`) so the front door stays up,
       # but a rolling restart is still a restart.
       #
-      # The 2400-second rail: a converge of the router tier runs past the
-      # 900-second default.
+      # The 3600-second rail (the server ceiling): a rolling converge of the
+      # router tier, one pool member at a time, runs past 2400 seconds.
       #
       # Scheduled daily so merged router changes, such as a key's model grant,
       # reach the live router without anyone starting the run.
       mutating         = true
-      rail_sec         = 2400
+      rail_sec         = 3600
       schedule_enabled = true
       description      = "LiteLLM router converge only, scoped by tag and limit."
     }
