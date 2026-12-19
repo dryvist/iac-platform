@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.91.1](https://github.com/dryvist/iac-platform/compare/v1.91.0...v1.91.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deploy:** rebuild a locally built service on --restart ([#1004](https://github.com/dryvist/iac-platform/issues/1004)) ([02ac3e1](https://github.com/dryvist/iac-platform/commit/02ac3e18c911d3b5a5dc1c4d3a23cf262d5e11c8))
+
 ## [1.91.0](https://github.com/dryvist/iac-platform/compare/v1.90.2...v1.91.0) (2026-12-19)
 
 
