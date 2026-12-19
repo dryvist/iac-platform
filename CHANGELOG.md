@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.92.2](https://github.com/dryvist/iac-platform/compare/v1.92.1...v1.92.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **semaphore:** guard the runner image nix store and git maintenance ([#1011](https://github.com/dryvist/iac-platform/issues/1011)) ([65ab591](https://github.com/dryvist/iac-platform/commit/65ab5910b00af1dc73b650090fe8ad4f75f51776))
+
 ## [1.92.1](https://github.com/dryvist/iac-platform/compare/v1.92.0...v1.92.1) (2026-12-19)
 
 
