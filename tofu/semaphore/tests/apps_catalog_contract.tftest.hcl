@@ -51,8 +51,8 @@ run "scales_across_areas" {
 
   assert {
     condition = (
-      output.catalog.database_consumers == [] &&
-      output.catalog.areas == {} &&
+      length(output.catalog.database_consumers) == 0 &&
+      length(output.catalog.areas) == 0 &&
       output.catalog.apps.twenty.hostname_label == null &&
       output.catalog.apps.twenty.auth == null &&
       output.catalog.apps.twenty.monitoring == null
@@ -214,18 +214,18 @@ run "accepts_extended_catalog_fields" {
   assert {
     condition = (
       output.catalog.apps.twenty.hostname_label == "twenty" &&
-      output.catalog.apps.twenty.auth == {
-        provider = "authelia", policy = "twenty", bypass_paths = ["/healthz"]
-      } &&
-      output.catalog.apps.twenty.monitoring.probe == { path = "/healthz", expect_status = 200 } &&
-      output.catalog.database_consumers[0].password_secret == {
-        service = "postgres", instance = "apps", access = "read", kind = "database"
-      } &&
-      output.catalog.database_consumers[0].extensions == ["pg_trgm"] &&
+      jsonencode(output.catalog.apps.twenty.auth) == jsonencode({
+        bypass_paths = ["/healthz"], policy = "twenty", provider = "authelia"
+      }) &&
+      jsonencode(output.catalog.apps.twenty.monitoring.probe) == jsonencode({ expect_status = 200, path = "/healthz" }) &&
+      jsonencode(output.catalog.database_consumers[0].password_secret) == jsonencode({
+        access = "read", instance = "apps", kind = "database", service = "postgres"
+      }) &&
+      tolist(output.catalog.database_consumers[0].extensions) == tolist(["pg_trgm"]) &&
       output.catalog.database_consumers[0].connection_limit == 12 &&
-      output.catalog.database_consumers[1].extensions == [] &&
+      length(output.catalog.database_consumers[1].extensions) == 0 &&
       output.catalog.database_consumers[1].connection_limit == null &&
-      output.catalog.areas.biz.opentofu == { repo = "dryvist/tf-homelab-apps", root = "areas/biz" } &&
+      jsonencode(output.catalog.areas.biz.opentofu) == jsonencode({ repo = "dryvist/tf-homelab-apps", root = "areas/biz" }) &&
       output.catalog.areas.biz.ansible.repo == "dryvist/ansible-homelab-apps"
     )
     error_message = "All extended application, database-consumer, and area fields must survive object conversion."
