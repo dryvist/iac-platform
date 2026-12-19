@@ -48,8 +48,10 @@ so only name refs that are really there.
 
 Every wrapped run has a 900-second rail, counted from the wrapper's first entry,
 so the OpenBao env export and the collection install count against it. The rail
-stops the run's whole session and fails the task. The run leaves no recap, and
-the wrapper treats a missing recap as a failure ([runbook.md](runbook.md)).
+stops the collection install and the playbook run, each as a whole session, and
+fails the task, so a stalled download frees its slot too. A stopped playbook
+leaves no recap, and the wrapper treats a missing recap as a failure
+([runbook.md](runbook.md)).
 Semaphore's `max_task_duration_sec` is one server-wide value, the 3600-second
 ceiling in `compose/docker-compose.yml`, so a single template cannot be given
 more time through it. A catalog entry requests more with `rail_sec`, which

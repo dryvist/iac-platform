@@ -300,6 +300,7 @@ cat >"$GALAXY_DIR/ansible-galaxy" <<'GALAXY'
 #!/usr/bin/env bash
 if [ "$1" = collection ]; then
   [ "${GALAXY_FAIL:-}" = 1 ] && exit 1
+  [ -z "${GALAXY_HANG:-}" ] || sleep "$GALAXY_HANG"
   while [ "$#" -gt 0 ]; do [ "$1" = -p ] && printf '%s\n' "$2" >"$GALAXY_LOG"; shift; done
 fi
 exit 0
@@ -327,6 +328,19 @@ if (cd "$STUB_DIR/req" && env -u BAO_ADDR GALAXY_FAIL=1 PATH="$GALAXY_DIR:$PATH"
   FAIL=1
 else
   echo "ok   a failed collection install stops the run"
+fi
+# A stalled download holds the task slot until something stops it, so the task
+# rail covers the install as well as the playbook.
+rm -f "$PATH_LOG"
+install_start="$(date +%s)"
+if (cd "$STUB_DIR/req" && env -u BAO_ADDR -u SEMAPHORE_RAIL_STARTED GALAXY_HANG=60 PATH="$GALAXY_DIR:$PATH" bash "$WRAPPER" --rail-sec=2 "$STUB_DIR/env-runner.sh") >/dev/null 2>&1; then
+  echo "FAIL a hung collection install is stopped by the task rail"
+  FAIL=1
+elif [ $(( $(date +%s) - install_start )) -lt 20 ] && [ ! -e "$PATH_LOG" ]; then
+  echo "ok   a hung collection install is stopped by the task rail and runs nothing"
+else
+  echo "FAIL a hung collection install is stopped by the task rail and runs nothing (took $(( $(date +%s) - install_start ))s)"
+  FAIL=1
 fi
 
 # Task rail: 900 seconds by default, --rail-sec=N raises one template's allowance,
