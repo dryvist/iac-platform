@@ -621,6 +621,49 @@ services:
       semaphore:
         condition: service_started
 
+  # Age-cleans the two caches that nothing else trims: the runner's
+  # repository checkouts (SEMAPHORE_TMP_PATH above) and the executor's OpenTofu
+  # provider cache. Both refill on demand: Semaphore clones a missing checkout
+  # again (a failed pull also falls back to a fresh clone), and `tofu init`
+  # downloads a missing provider again. It removes whole directories by last
+  # use, never single files by age: Semaphore reuses one checkout per
+  # repository, template and branch (git pull in place rewrites
+  # .git/FETCH_HEAD), so a per-file age rule such as systemd-tmpfiles or
+  # tmpreaper would delete the unchanged files of a checkout still in use.
+  #   - Checkouts and inventory checkouts go once nothing inside them has been
+  #     modified for 7 days. The *_home directories stay: Semaphore does not
+  #     write them when it reuses them, so their age says nothing about use,
+  #     and they hold a few kB each.
+  #   - Provider versions (<host>/<namespace>/<type>/<version>) go once no
+  #     file inside them has been read for 14 days. The volume's filesystem
+  #     is mounted relatime, so a provider read by a run carries an access
+  #     time at most a day older than that read.
+  # It reuses the postgres-backup sidecar's image for bash and GNU find, so it
+  # adds no image pin.
+  cache-reaper:
+    logging: *logging
+    image: postgres:${TK_POSTGRESQL_VERSION}
+    container_name: cache-reaper
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        shopt -s nullglob
+        while true; do
+          for d in /runner/tmp/project_*/*/; do
+            [[ $$d == *_home/ ]] && continue
+            [ -n "$$(find "$$d" -mmin -10080 -print -quit)" ] || rm -rf -- "$$d"
+          done
+          for v in /plugins/*/*/*/*/; do
+            [ -n "$$(find "$$v" -type f -amin -20160 -print -quit)" ] || rm -rf -- "$$v"
+          done
+          sleep 3600
+        done
+    volumes:
+      - semaphore_runner_data:/runner
+      - executor_plugin_cache:/plugins
+    mem_limit: 64m
+    restart: unless-stopped
+
 volumes:
   redis_data:
   postgresql_data:

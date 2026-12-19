@@ -42,6 +42,8 @@ jobs:
         run: bash tests/provision-semaphore-token.test.sh
       - name: PostgreSQL backup contract
         run: bash tests/postgres-backup-contract.sh
+      - name: Cache reaper cases
+        run: bash tests/cache-reaper.sh
       - name: Semaphore runner wrapper and profile template cases
         run: bash tests/semaphore-run-ansible.sh
       - name: Semaphore env runner prefix case
