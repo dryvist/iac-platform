@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.0](https://github.com/dryvist/iac-platform/compare/v1.95.2...v1.96.0) (2026-12-19)
+
+
+### Features
+
+* **semaphore:** read the apps catalog from the published inventory ([#1032](https://github.com/dryvist/iac-platform/issues/1032)) ([2ed9418](https://github.com/dryvist/iac-platform/commit/2ed94181dc905a2afb3ca0cfeaced97616b6cc73))
+
 ## [1.95.2](https://github.com/dryvist/iac-platform/compare/v1.95.1...v1.95.2) (2026-12-19)
 
 
