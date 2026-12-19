@@ -20,10 +20,12 @@
 #
 # Usage:
 #   scripts/deploy.sh                    deploy the whole stack
-#   scripts/deploy.sh --restart SERVICE  force-recreate only SERVICE (no deps,
-#                                        no build, no file shipping, no
-#                                        Semaphore environment sync). SERVICE
-#                                        must be a service in compose/docker-compose.yml.
+#   scripts/deploy.sh --restart SERVICE  force-recreate SERVICE (no deps,
+#                                        rebuilds its image when it has a
+#                                        build section (semaphore), no file
+#                                        shipping, no Semaphore environment
+#                                        sync). SERVICE must be a service in
+#                                        compose/docker-compose.yml.
 #                                        Never restart semaphore from a Semaphore task.
 set -euo pipefail
 
@@ -130,7 +132,8 @@ SEMAPHORE_ADMIN_EMAIL"
   # Single-service restart: the same guards, host and project name as a full
   # deploy, but recreate only the named service. `up -d` alone leaves a hung
   # container whose config and image are unchanged untouched; --force-recreate
-  # replaces it, and --no-deps keeps its dependencies running.
+  # replaces it, --no-deps keeps its dependencies running, and --build rebuilds
+  # a locally built service and is a no-op for image-only services.
   if [ -n "$restart_service" ]; then
     compose=(docker --host "$host" compose
       --project-name iac-platform
@@ -142,7 +145,7 @@ SEMAPHORE_ADMIN_EMAIL"
       "${compose[@]}" config --services >&2
       exit 1
     fi
-    "${compose[@]}" up -d --force-recreate --no-deps "$restart_service"
+    "${compose[@]}" up -d --force-recreate --no-deps --build "$restart_service"
     echo "Recreated service '$restart_service'."
     exit 0
   fi
