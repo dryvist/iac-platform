@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.93.0](https://github.com/dryvist/iac-platform/compare/v1.92.2...v1.93.0) (2026-12-19)
+
+
+### Features
+
+* **semaphore:** post failed tasks of every project to the notifier ([#1013](https://github.com/dryvist/iac-platform/issues/1013)) ([a01cbc6](https://github.com/dryvist/iac-platform/commit/a01cbc6f8625b8ba5ed9cd30a88401dc1deaeba6))
+
 ## [1.92.2](https://github.com/dryvist/iac-platform/compare/v1.92.1...v1.92.2) (2026-12-19)
 
 
