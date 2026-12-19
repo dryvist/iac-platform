@@ -115,9 +115,7 @@ locals {
       description      = "Hermes Agent runtime only: pinned install, source patches and gateway units."
     }
 
-    # The configuration component, on the same role tags: operators converge
-    # profiles, content and logging as a task of their own, so the task stays
-    # short and never touches the runtime. Same second-template rule.
+    # The 1800-second rail: a configuration run takes about 15 minutes, past the wrapper's 900-second default.
     ai-hermes-config = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
@@ -126,6 +124,7 @@ locals {
       mutating         = true
       schedule_enabled = false
       diff             = false
+      rail_sec         = 1800
       description      = "Hermes Agent configuration only: profiles and environment, content scripts and logging."
     }
   }
