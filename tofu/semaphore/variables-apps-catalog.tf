@@ -56,3 +56,22 @@ variable "apps_catalog" {
     error_message = "Every app dependency must name an entry in apps_catalog.dependencies."
   }
 }
+
+variable "apps_catalog_area_routes" {
+  description = "Maps each apps_catalog area to the Ansible repository and playbook its area and app templates run."
+  type = map(object({
+    ansible_repo = string
+    playbook     = string
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for area, route in var.apps_catalog_area_routes :
+      can(regex("^[a-z_][a-z0-9_]*$", area)) &&
+      can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", route.ansible_repo)) &&
+      startswith(route.playbook, "playbooks/") && !strcontains(route.playbook, "..")
+    ])
+    error_message = "apps_catalog_area_routes must map valid areas to owner/repository names and playbooks under playbooks/."
+  }
+}
