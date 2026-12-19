@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.94.2](https://github.com/dryvist/iac-platform/compare/v1.94.1...v1.94.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **semaphore:** give ai-hermes-config an 1800-second rail ([#1019](https://github.com/dryvist/iac-platform/issues/1019)) ([789b6ea](https://github.com/dryvist/iac-platform/commit/789b6ea0051abb84ea3b9cb5747ca6c8f94f9ea8))
+
 ## [1.94.1](https://github.com/dryvist/iac-platform/compare/v1.94.0...v1.94.1) (2026-12-19)
 
 
