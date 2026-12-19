@@ -7,16 +7,17 @@
 #     FQDN with the wildcard ACME cert (ingress rows live in tofu-proxmox
 #     ingress.tf). This stack only publishes plain-HTTP host ports for Traefik
 #     to back onto.
-#   - no bundled minio: state/output/module storage is the existing RustFS
-#     object store, reached ONLY by FQDN (S3 ingress row) — never an IP:port.
+#   - Terrakube state/output/module storage remains on the existing RustFS
+#     object store through TK_OUTPUT_*; terrakube-storage is private and is not
+#     consumed by Terrakube services.
 #   - no openldap: Dex brokers human authentication through its GitHub and
 #     Authelia connectors (dex/config.yaml); the GitHub team claim is
 #     Terrakube's admin group.
 #
 # Secrets are NOT in this file or compose/.env — they interpolate from the
 # environment at deploy time, exported from OpenBao by
-# `scripts/openbao-exec-env.sh` (see scripts/deploy.sh). Every ${VAR} with no
-# default here is secret-sourced.
+# `scripts/openbao-exec-env.sh` (see scripts/deploy.sh). Interpolations without
+# defaults are required secrets or documented site values from compose/.env.
 #
 # The executor is deliberately unpublished: only the API reaches it, on the
 # compose-internal network.
@@ -287,6 +288,27 @@ services:
       - "${PORT_TERRAKUBE_DEX}:5556"
     mem_limit: 64m
     restart: unless-stopped
+
+  terrakube-storage:
+    logging: *logging
+    image: rustfs/rustfs:${TK_STORAGE_VERSION}
+    container_name: terrakube-storage
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${TK_STORAGE_ROOT_USER:?TK_STORAGE_ROOT_USER must come from OpenBao}
+      RUSTFS_SECRET_KEY: ${TK_STORAGE_ROOT_PASSWORD:?TK_STORAGE_ROOT_PASSWORD must come from OpenBao}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - ${TK_STORAGE_DATA_DIR:?TK_STORAGE_DATA_DIR must point to the mounted VM data disk}:/data
+    mem_limit: 1024m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   redis-service:
     logging: *logging
