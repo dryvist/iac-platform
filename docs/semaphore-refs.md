@@ -78,7 +78,8 @@ the wrapper honours. Forty-one entries do. Examples:
   `openbao_kv_seed` phase (promoted and generated secret leaves,
   write-if-changed) in the secrets project, limited to
   `openbao_group,localhost`, with the default 900-second rail; both are unscheduled.
-- `ai-llm-router` and `apps-openbao-rotators` at 2400 seconds.
+- `ai-llm-router` at 3600 seconds (the server ceiling); `apps-openbao-rotators`
+  at 2400 seconds.
 - `ai-hermes-agent` at 2400 seconds.
 - `apps-upgrade` and its five wave siblings, `apps-upgrade-lxc-1` through
   `apps-upgrade-lxc-3`, `apps-upgrade-lxc-rest` and `apps-upgrade-vms`, at 3000
