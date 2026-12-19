@@ -115,11 +115,13 @@ RUN git config --system credential.https://github.com.helper openbao \
 # Without this, that assert fails on every hermes_agent/hermes_ui_docker
 # converge. Alpine's own community repo ships nix natively for musl (no
 # glibc-only installer needed) — install it in single-user mode: no daemon,
-# no nixbld build users, /nix owned by the unprivileged runtime user.
+# no nixbld build users, /nix owned by the unprivileged runtime user. Both
+# /nix/store and /nix/var/nix exist and are writable by that user: without
+# /nix/var/nix, nix falls back to a chroot store and every task fails.
 RUN apk add --no-cache nix \
     && mkdir -p /etc/nix \
     && printf 'sandbox = false\nexperimental-features = nix-command flakes\n' > /etc/nix/nix.conf \
-    && mkdir -p /nix \
+    && mkdir -p /nix/store /nix/var/nix \
     && chown -R semaphore:root /nix /etc/nix
 
 # Drop back to the image's own unprivileged user for runtime.
