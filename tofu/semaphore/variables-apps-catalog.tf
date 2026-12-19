@@ -1,5 +1,5 @@
 variable "apps_inventory_s3_uri" {
-  description = "Dedicated published Apps inventory, required with apps_catalog. Use s3://<bucket>/apps/<area>/<unit>/<name>.json; never the shared inventory object."
+  description = "Dedicated published Apps inventory. Its apps_catalog is used by default when apps_catalog is unset. Use s3://<bucket>/apps/<area>/<unit>/<name>.json; never the shared inventory object."
   type        = string
   default     = null
 
@@ -10,7 +10,7 @@ variable "apps_inventory_s3_uri" {
 }
 
 variable "apps_catalog" {
-  description = "Optional version 1 application catalog from ansible-homelab-apps. Null creates no scoped templates; enabled apps receive one all, area, and app selector through playbooks/site.yml."
+  description = "Optional version 1 application catalog override. When unset, the catalog is read from apps_inventory_s3_uri; if both are unset, no scoped templates are created. Enabled apps receive all, area, and app selectors through playbooks/site.yml."
   type = object({
     version = number
     apps = map(object({

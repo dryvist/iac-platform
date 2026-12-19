@@ -24,6 +24,10 @@ terraform {
       source  = "semaphoreui/semaphore"
       version = "~> 0.3.9"
     }
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.75"
+    }
     vault = {
       source  = "hashicorp/vault"
       version = "~> 5.10"
@@ -54,6 +58,26 @@ provider "vault" {
 ephemeral "vault_kv_secret_v2" "semaphore" {
   mount = "secret"
   name  = "apps/semaphore"
+}
+
+ephemeral "vault_kv_secret_v2" "object_storage" {
+  mount = "secret"
+  name  = "platform/object-storage"
+}
+
+provider "aws" {
+  region                      = ephemeral.vault_kv_secret_v2.object_storage.data.S3_REGION
+  access_key                  = ephemeral.vault_kv_secret_v2.object_storage.data.S3_ACCESS_KEY_ID
+  secret_key                  = ephemeral.vault_kv_secret_v2.object_storage.data.S3_SECRET_ACCESS_KEY
+  s3_use_path_style           = true
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+  skip_requesting_account_id  = true
+
+  endpoints {
+    s3 = ephemeral.vault_kv_secret_v2.object_storage.data.S3_ENDPOINT
+  }
 }
 
 # One address in, every other endpoint derived from it.

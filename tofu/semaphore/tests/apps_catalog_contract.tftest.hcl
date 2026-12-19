@@ -29,15 +29,99 @@ variables {
   }
 }
 
+mock_provider "aws" {}
+
 run "absent_catalog_changes_nothing" {
   command = plan
   module { source = "./tests/fixtures/apps-catalog" }
-  variables { apps_catalog = null }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = null
+  }
 
   assert {
     condition     = length(output.templates) == 0 && output.guard_count == 0
     error_message = "An absent catalog must create neither templates nor a guard resource."
   }
+}
+
+run "published_inventory_creates_catalog_templates" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = "s3://inventory/apps/example/compose/hosts.json"
+  }
+
+  override_data {
+    target = data.aws_s3_object.apps_inventory
+    values = {
+      body = <<-JSON
+        {
+          "apps_catalog": {
+            "version": 1,
+            "dependencies": {},
+            "apps": {
+              "sample": {
+                "area": "example",
+                "enabled": true,
+                "role": "sample",
+                "host_group": "sample_group",
+                "infrastructure": [],
+                "dependencies": []
+              }
+            }
+          }
+        }
+        JSON
+    }
+  }
+
+  assert {
+    condition = (
+      length(output.templates) == 3 &&
+      alltrue([
+        for scope in ["all", "area/example", "app/example/sample"] :
+        output.templates["homelab-apps/${scope}"].repository == "ansible-homelab-apps"
+      ])
+    )
+    error_message = "A published one-app catalog must create the all, area, and app templates in the apps repository."
+  }
+}
+
+run "malformed_published_catalog_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = "s3://inventory/apps/example/compose/hosts.json"
+  }
+
+  override_data {
+    target = data.aws_s3_object.apps_inventory
+    values = {
+      body = <<-JSON
+        {
+          "apps_catalog": {
+            "version": 2,
+            "dependencies": {},
+            "apps": {
+              "sample": {
+                "area": "example",
+                "enabled": true,
+                "role": "sample",
+                "host_group": "sample_group",
+                "infrastructure": [],
+                "dependencies": []
+              }
+            }
+          }
+        }
+        JSON
+    }
+  }
+
+  expect_failures = [terraform_data.apps_catalog_contract_guard]
 }
 
 run "scales_across_areas" {
