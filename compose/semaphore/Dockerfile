@@ -109,6 +109,14 @@ RUN chmod +x /usr/local/bin/semaphore-run-ansible.sh /usr/local/bin/openbao-exec
 RUN git config --system credential.https://github.com.helper openbao \
     && git config --system credential.https://github.com.username x-access-token
 
+# Git 2.47+ runs `git maintenance run --auto` detached after a fetch. It
+# writes commit-graph files into a checkout while Semaphore deletes and
+# re-clones that checkout, so the delete fails with "directory not empty".
+# Maintenance stays off: every task works from a throwaway clone.
+RUN git config --system maintenance.auto false \
+    && git config --system maintenance.autoDetach false \
+    && git config --system gc.auto 0
+
 # hermes_agent's content-bundle build runs on THIS controller, never on a
 # target guest (roles/hermes_agent/tasks/assert_curriculum_and_policy.yml
 # asserts `nix --version` before any config deploys, delegate_to: localhost).
