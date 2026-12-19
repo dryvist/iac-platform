@@ -68,6 +68,20 @@ run "scales_across_areas" {
   }
 
   assert {
+    condition = (
+      output.templates["homelab-apps/all"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/all"].playbook == "playbooks/site.yml" &&
+      output.templates["homelab-apps/area/biz"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/area/biz"].playbook == "playbooks/site.yml" &&
+      output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/app/biz/twenty"].playbook == "playbooks/site.yml" &&
+      output.templates["homelab-apps/all"].runner == output.templates["homelab-apps/area/biz"].runner &&
+      output.templates["homelab-apps/all"].runner == output.templates["homelab-apps/app/biz/twenty"].runner
+    )
+    error_message = "The all, Biz area, and Twenty app templates must each select their catalog route."
+  }
+
+  assert {
     condition = alltrue([
       for template in output.templates :
       slice(template.runner, 0, 5) == ["env", "-u", "TOFU_INVENTORY_PATH", "-u", "RUN_ANSIBLE_PIN_FILE"] &&
@@ -82,23 +96,25 @@ run "scales_across_areas" {
 
   assert {
     condition = alltrue([
-      for name, value in {
-        RUN_ANSIBLE_IDENTITIES                      = "openbao-node-converge?,signer?,semaphore?,ansible-converge?,ansible?"
-        RUN_ANSIBLE_SIGN_ROLE_OPENBAO_NODE_CONVERGE = "automation-ansible"
-        RUN_ANSIBLE_SIGN_ROLE_ANSIBLE_CONVERGE      = "automation-ansible"
-        SSH_CERT_TTL                                = "2h"
-        RUN_ANSIBLE_RETIRING_IDENTITIES             = "ansible"
-        RUN_ANSIBLE_WARN_NO_ISSUER                  = "1"
-        RUN_ANSIBLE_EXPORT_CONVERGE_IDENTITY        = "1"
-        RUN_ANSIBLE_CHECKOUT_GUARD                  = "1"
-        RUN_ANSIBLE_MERGE_KNOWN_HOSTS               = "1"
-        RUN_ANSIBLE_LIMIT_LOCALHOST                 = "1"
-        RUN_ANSIBLE_RECAP_CHECK                     = "1"
-        RUN_ANSIBLE_LOG_DIR                         = ".ansible-run-logs"
-      } :
-      contains(output.templates["homelab-apps/all"].runner, "${name}=${value}")
+      for scope in ["all", "area/biz", "app/biz/twenty"] : alltrue([
+        for name, value in {
+          RUN_ANSIBLE_IDENTITIES                      = "openbao-node-converge?,signer?,semaphore?,ansible-converge?,ansible?"
+          RUN_ANSIBLE_SIGN_ROLE_OPENBAO_NODE_CONVERGE = "automation-ansible"
+          RUN_ANSIBLE_SIGN_ROLE_ANSIBLE_CONVERGE      = "automation-ansible"
+          SSH_CERT_TTL                                = "2h"
+          RUN_ANSIBLE_RETIRING_IDENTITIES             = "ansible"
+          RUN_ANSIBLE_WARN_NO_ISSUER                  = "1"
+          RUN_ANSIBLE_EXPORT_CONVERGE_IDENTITY        = "1"
+          RUN_ANSIBLE_CHECKOUT_GUARD                  = "1"
+          RUN_ANSIBLE_MERGE_KNOWN_HOSTS               = "1"
+          RUN_ANSIBLE_LIMIT_LOCALHOST                 = "1"
+          RUN_ANSIBLE_RECAP_CHECK                     = "1"
+          RUN_ANSIBLE_LOG_DIR                         = ".ansible-run-logs"
+        } :
+        contains(output.templates["homelab-apps/${scope}"].runner, "${name}=${value}")
+      ])
     ])
-    error_message = "The shared runner must receive the existing certificate, checkout, localhost, recap, and log controls as env assignments before Nix runs."
+    error_message = "All three target scopes must keep the shared runner's telemetry, identity, certificate, checkout, localhost, and recap controls before Nix runs."
   }
 
   assert {
@@ -109,6 +125,30 @@ run "scales_across_areas" {
       output.repositories["ansible-homelab-apps"].branch == "main"
     )
     error_message = "Disabled apps and their otherwise empty areas must not get templates; the default repository must be registered."
+  }
+}
+
+run "area_route_selects_repository_and_playbook" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog_area_routes = {
+      biz = {
+        ansible_repo = "dryvist/ansible-proxmox-apps"
+        playbook     = "playbooks/validate-pipeline.yml"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      output.templates["homelab-apps/all"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/area/biz"].repository == "ansible-proxmox-apps" &&
+      output.templates["homelab-apps/area/biz"].playbook == "playbooks/validate-pipeline.yml" &&
+      output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-proxmox-apps" &&
+      output.templates["homelab-apps/app/biz/twenty"].playbook == "playbooks/validate-pipeline.yml"
+    )
+    error_message = "Area routing must select the configured repository and playbook for area and app scopes without changing the all-apps route."
   }
 }
 
