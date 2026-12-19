@@ -4,6 +4,7 @@
 locals {
   homelab_contracts_run_ansible = "git+https://github.com/jpe-ansible/homelab-contracts?ref=refs/tags/v5&shallow=1#run-ansible"
 
+  apps_inventory_read         = var.apps_catalog == null && var.apps_inventory_s3_uri != null
   apps_inventory_s3_uri_parts = var.apps_inventory_s3_uri == null ? [] : split("/", trimprefix(var.apps_inventory_s3_uri, "s3://"))
 
   apps_inventory_catalog = var.apps_catalog != null || var.apps_inventory_s3_uri == null ? null : try(
@@ -25,6 +26,19 @@ locals {
     anytrue([for app in local.effective_apps_catalog.apps : app.enabled]),
     false,
   )
+  # Required fields of the variable's object type, checked on the decoded catalog too.
+  apps_catalog_shape_valid = local.effective_apps_catalog == null ? var.apps_inventory_s3_uri == null : try(alltrue(concat(
+    [for app in values(local.effective_apps_catalog.apps) : alltrue([
+      can(tostring(app.area)), can(tostring(app.role)), can(tostring(app.host_group)), can(tobool(app.enabled)),
+      can(tolist(app.infrastructure)), can(tolist(app.dependencies)),
+      app.area != null, app.role != null, app.host_group != null, app.enabled != null,
+      app.infrastructure != null, app.dependencies != null,
+    ])],
+    [for dependency in values(local.effective_apps_catalog.dependencies) : alltrue([
+      can(tolist(dependency.infrastructure)), can(tostring(dependency.role)), can(tostring(dependency.host_group)),
+      dependency.infrastructure != null, dependency.role != null, dependency.host_group != null,
+    ])],
+  )), false)
   apps_catalog_dependencies_valid = local.effective_apps_catalog == null ? var.apps_inventory_s3_uri == null : try(alltrue([
     for app in local.effective_apps_catalog.apps : alltrue([
       for dependency in app.dependencies : contains(keys(local.effective_apps_catalog.dependencies), dependency)
@@ -101,7 +115,7 @@ locals {
 }
 
 data "aws_s3_object" "apps_inventory" {
-  count = var.apps_catalog == null && var.apps_inventory_s3_uri != null ? 1 : 0
+  count = local.apps_inventory_read ? 1 : 0
 
   bucket = local.apps_inventory_s3_uri_parts[0]
   key    = join("/", slice(local.apps_inventory_s3_uri_parts, 1, length(local.apps_inventory_s3_uri_parts)))
@@ -113,6 +127,10 @@ resource "terraform_data" "apps_catalog_contract_guard" {
   count = local.effective_apps_catalog != null || var.apps_inventory_s3_uri != null ? 1 : 0
 
   lifecycle {
+    precondition {
+      condition     = local.apps_catalog_shape_valid
+      error_message = "Every app needs area, enabled, role, host_group, infrastructure and dependencies; every dependency needs infrastructure, role and host_group."
+    }
     precondition {
       condition     = local.apps_catalog_version_valid
       error_message = "apps_catalog must use version 1."

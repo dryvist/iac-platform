@@ -507,3 +507,37 @@ run "generator_integration" {
     error_message = "The production generator must consume the catalog in the apps project, retain localhost, and enforce its override policy."
   }
 }
+
+run "published_catalog_missing_required_field_rejected" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = "s3://inventory/apps/example/compose/hosts.json"
+  }
+
+  override_data {
+    target = data.aws_s3_object.apps_inventory
+    values = {
+      body = <<-JSON
+        {
+          "apps_catalog": {
+            "version": 1,
+            "dependencies": {},
+            "apps": {
+              "sample": {
+                "area": "example",
+                "enabled": true,
+                "host_group": "sample_group",
+                "infrastructure": [],
+                "dependencies": []
+              }
+            }
+          }
+        }
+        JSON
+    }
+  }
+
+  expect_failures = [terraform_data.apps_catalog_contract_guard]
+}
