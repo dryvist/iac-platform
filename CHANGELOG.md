@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.1](https://github.com/dryvist/iac-platform/compare/v1.95.0...v1.95.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **semaphore:** stop a stalled requirements install with the task rail ([#1023](https://github.com/dryvist/iac-platform/issues/1023)) ([edf86e3](https://github.com/dryvist/iac-platform/commit/edf86e3417c9ef5aecc6df4b492c51462145b470))
+
 ## [1.95.0](https://github.com/dryvist/iac-platform/compare/v1.94.2...v1.95.0) (2026-12-19)
 
 
