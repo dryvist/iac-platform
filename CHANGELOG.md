@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.94.0](https://github.com/dryvist/iac-platform/compare/v1.93.0...v1.94.0) (2026-12-19)
+
+
+### Features
+
+* **agent:** opencode-qwen run j-91d9267481d74d6e ([246d7bf](https://github.com/dryvist/iac-platform/commit/246d7bf207fb50795b096130ba06a4fb75a473bb))
+
+
+### Bug Fixes
+
+* **semaphore:** give the router converge template the full run rail ([#1015](https://github.com/dryvist/iac-platform/issues/1015)) ([246d7bf](https://github.com/dryvist/iac-platform/commit/246d7bf207fb50795b096130ba06a4fb75a473bb))
+
 ## [1.93.0](https://github.com/dryvist/iac-platform/compare/v1.92.2...v1.93.0) (2026-12-19)
 
 
