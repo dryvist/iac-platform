@@ -10,10 +10,9 @@
 #             exists only once tofu/semaphore/ has applied, so a missing user
 #             is a clean skip here, not an error: the next deploy mints it.
 #   executor-ro / executor-run: delegated-executor tokens owned by the guest
-#             and task_runner users -> secret/apps/semaphore/executor/ro and
-#             secret/apps/semaphore/executor/run, both using
-#             SEMAPHORE_API_TOKEN. They are writable application leaves and
-#             may be read by the workstation AppRoles after ACLs are granted.
+#             and task_runner users -> platform/semaphore/main/ro and
+#             platform/semaphore/main/run, both using the `token` field.
+#             Keep these two paths as the only platform write destinations.
 #
 # tofu/semaphore/ declares Semaphore's object graph — project, repositories,
 # inventories, environments, templates, schedules — through Semaphore's REST
@@ -31,12 +30,9 @@
 # only when the field is empty or Semaphore rejects it. Nothing secret touches
 # disk, and the token value is never echoed.
 #
-# The default profile lives under secret/apps/ because it is an application
-# credential, not part of the IaC kernel. That is also what makes it writable at
-# all: the OpenBao access model grants a write leaf per entry in
-# openbao_ai_domains ([ai, apps]), while `platform` is listed in
-# openbao_ai_readonly_extra_subtrees and has no write leaf by design. Writing an
-# app token there would have meant widening the access model to fit one field.
+# The default profile remains under secret/apps/. Executor profiles use only
+# the two exact platform leaves below; keep the platform destination closed to
+# every other path.
 #
 # Read-merge-write rather than a blind put, so a field this script does not know
 # about (anything a role later publishes to the same path) survives. The path
@@ -73,15 +69,15 @@ case "${1:-}" in
     SKIP_MISSING_USER=true
     ;;
   executor-ro)
-    PATH_KV="secret/apps/semaphore/executor/ro"
-    FIELD="SEMAPHORE_API_TOKEN"
+    PATH_KV="platform/semaphore/main/ro"
+    FIELD="token"
     TOKEN_NAME="delegated-executor-ro"
     LOGIN="executor-ro"
     SKIP_MISSING_USER=true
     ;;
   executor-run)
-    PATH_KV="secret/apps/semaphore/executor/run"
-    FIELD="SEMAPHORE_API_TOKEN"
+    PATH_KV="platform/semaphore/main/run"
+    FIELD="token"
     TOKEN_NAME="delegated-executor-run"
     LOGIN="executor-run"
     SKIP_MISSING_USER=true
@@ -102,8 +98,9 @@ bao_token_config="${token//\\/\\\\}"
 bao_token_config="${bao_token_config//\"/\\\"}"
 
 # KV v2 read/write insert "/data/" after the mount (logical
-# secret/apps/semaphore -> /v1/secret/data/apps/semaphore; agent-tier is a KV v2
-# mount of its own, agent-tier/semaphore-write -> /v1/agent-tier/data/semaphore-write).
+# secret/apps/semaphore -> /v1/secret/data/apps/semaphore; platform/semaphore/main/ro
+# -> /v1/platform/data/semaphore/main/ro; agent-tier is a KV v2 mount of its
+# own, agent-tier/semaphore-write -> /v1/agent-tier/data/semaphore-write).
 mount="${PATH_KV%%/*}"
 subpath="${PATH_KV#*/}"
 data_url="${BAO_ADDR}/v1/${mount}/data/${subpath}"

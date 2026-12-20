@@ -104,7 +104,7 @@ export -f curl docker
 
 run_case() {
   local name="$1" expected_status="$2" expected_text="$3" output status
-  if output="$(bash "$PROVISIONER" $TEST_PROFILE 2>&1)"; then status=0; else status=$?; fi
+  if output="$(bash "$PROVISIONER" "$TEST_PROFILE" 2>&1)"; then status=0; else status=$?; fi
   if [[ "$status" != "$expected_status" ]] || [[ "$output" != *"$expected_text"* ]]; then
     echo "FAIL $name (exit $status; expected $expected_status and '$expected_text')" >&2
     printf '%s\n' "$output" >&2
@@ -192,8 +192,8 @@ run_case 'agent: rejected token with a missing user fails without minting' 1 \
   "user 'semaphore-agent' no longer exists"
 
 TEST_PROFILE=executor-ro
-TEST_KV_URL="$BAO_ADDR/v1/secret/data/apps/semaphore/executor/ro"
-TEST_FIELD=SEMAPHORE_API_TOKEN
+TEST_KV_URL="$BAO_ADDR/v1/platform/data/semaphore/main/ro"
+TEST_FIELD=token
 TEST_LOGIN=executor-ro
 TEST_CASE=executor-ro-first-run
 TEST_KV_JSON=''
@@ -204,20 +204,21 @@ TEST_API_STATUS=''
 TEST_MINT=allowed
 TEST_USER_EXISTS=yes
 run_case 'executor-ro: absent leaf mints for the read-only login' 0 \
-  'wrote SEMAPHORE_API_TOKEN to secret/apps/semaphore/executor/ro'
+  'wrote token to platform/semaphore/main/ro'
 
 TEST_CASE=valid
-TEST_KV_JSON='{"data":{"data":{"SEMAPHORE_API_TOKEN":"stored-executor-ro-token-123456"}}}'
+TEST_KV_JSON='{"data":{"data":{"token":"stored-executor-ro-token-123456"}}}'
 TEST_READ_STATUS=200
 TEST_STORED_TOKEN=stored-executor-ro-token-123456
 TEST_EXPECT_API=yes
 TEST_API_STATUS=200
 TEST_MINT=forbidden
 run_case 'executor-ro: valid stored token is reused' 0 \
-  'is valid at secret/apps/semaphore/executor/ro'
+  'is valid at platform/semaphore/main/ro'
 
 TEST_PROFILE=executor-run
-TEST_KV_URL="$BAO_ADDR/v1/secret/data/apps/semaphore/executor/run"
+TEST_KV_URL="$BAO_ADDR/v1/platform/data/semaphore/main/run"
+TEST_FIELD=token
 TEST_LOGIN=executor-run
 TEST_CASE=executor-run-first-run
 TEST_KV_JSON=''
@@ -228,20 +229,20 @@ TEST_API_STATUS=''
 TEST_MINT=allowed
 TEST_USER_EXISTS=yes
 run_case 'executor-run: absent leaf mints for the task-runner login' 0 \
-  'wrote SEMAPHORE_API_TOKEN to secret/apps/semaphore/executor/run'
+  'wrote token to platform/semaphore/main/run'
 
 TEST_CASE=valid
-TEST_KV_JSON='{"data":{"data":{"SEMAPHORE_API_TOKEN":"stored-executor-run-token-123456"}}}'
+TEST_KV_JSON='{"data":{"data":{"token":"stored-executor-run-token-123456"}}}'
 TEST_READ_STATUS=200
 TEST_STORED_TOKEN=stored-executor-run-token-123456
 TEST_EXPECT_API=yes
 TEST_API_STATUS=200
 TEST_MINT=forbidden
 run_case 'executor-run: valid stored token is reused' 0 \
-  'is valid at secret/apps/semaphore/executor/run'
+  'is valid at platform/semaphore/main/run'
 
-TEST_PROFILE=bogus
-run_case 'unknown profile is rejected' 2 \
+TEST_PROFILE=platform/semaphore/main/admin
+run_case 'non-allowlisted platform path is rejected' 2 \
   'usage: provision-semaphore-token.sh [agent|executor-ro|executor-run]'
 
 echo 'provision-semaphore-token: all checks passed'
