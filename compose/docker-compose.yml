@@ -7,16 +7,18 @@
 #     FQDN with the wildcard ACME cert (ingress rows live in tofu-proxmox
 #     ingress.tf). This stack only publishes plain-HTTP host ports for Traefik
 #     to back onto.
-#   - no bundled minio: state/output/module storage is the existing RustFS
-#     object store, reached ONLY by FQDN (S3 ingress row) — never an IP:port.
+#   - TK_OUTPUT_* selects the object store Terrakube uses for state, outputs
+#     and modules. terrakube-storage is this stack's private versioned store
+#     in a named volume on the guest's Docker data root, which is on the data
+#     disk; TK_OUTPUT_* can name it.
 #   - no openldap: Dex brokers human authentication through its GitHub and
 #     Authelia connectors (dex/config.yaml); the GitHub team claim is
 #     Terrakube's admin group.
 #
 # Secrets are NOT in this file or compose/.env — they interpolate from the
 # environment at deploy time, exported from OpenBao by
-# `scripts/openbao-exec-env.sh` (see scripts/deploy.sh). Every ${VAR} with no
-# default here is secret-sourced.
+# `scripts/openbao-exec-env.sh` (see scripts/deploy.sh). Interpolations without
+# defaults are required secrets or documented site values from compose/.env.
 #
 # The executor is deliberately unpublished: only the API reaches it, on the
 # compose-internal network.
@@ -287,6 +289,82 @@ services:
       - "${PORT_TERRAKUBE_DEX}:5556"
     mem_limit: 64m
     restart: unless-stopped
+
+  terrakube-storage:
+    logging: *logging
+    image: rustfs/rustfs:${TK_STORAGE_VERSION}
+    container_name: terrakube-storage
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${TK_STORAGE_ROOT_USER:?TK_STORAGE_ROOT_USER must come from OpenBao}
+      RUSTFS_SECRET_KEY: ${TK_STORAGE_ROOT_PASSWORD:?TK_STORAGE_ROOT_PASSWORD must come from OpenBao}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - terrakube-storage-data:/data
+    mem_limit: 1024m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  terrakube-storage-init:
+    logging: *logging
+    image: rustfs/rc:${TK_STORAGE_INIT_VERSION}
+    container_name: terrakube-storage-init
+    entrypoint: ["/bin/sh", "-ec"]
+    command: |
+      bucket="local/$${TK_OUTPUT_BUCKET_NAME}"
+      rc alias set local http://terrakube-storage:9000 \
+        "$${TK_STORAGE_ROOT_USER}" "$${TK_STORAGE_ROOT_PASSWORD}" \
+        --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
+      rc bucket create "$$bucket" --ignore-existing --with-versioning
+      rc bucket version enable "$$bucket"
+      if rc bucket lifecycle rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
+        rc bucket lifecycle rule edit "$$bucket" --id terrakube-noncurrent-retention \
+          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+          --expired-object-delete-marker true
+      else
+        rc bucket lifecycle rule add "$$bucket" --id terrakube-noncurrent-retention \
+          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+          --expired-object-delete-marker
+      fi
+      if [ -n "$${TK_STORAGE_REPLICA_ENDPOINT}" ]; then
+        : "$${TK_STORAGE_REPLICA_BUCKET:?TK_STORAGE_REPLICA_BUCKET is required when replication is enabled}"
+        : "$${TK_STORAGE_REPLICA_ACCESS_KEY:?TK_STORAGE_REPLICA_ACCESS_KEY is required when replication is enabled}"
+        : "$${TK_STORAGE_REPLICA_SECRET_KEY:?TK_STORAGE_REPLICA_SECRET_KEY is required when replication is enabled}"
+        rc alias set replica "$${TK_STORAGE_REPLICA_ENDPOINT}" \
+          "$${TK_STORAGE_REPLICA_ACCESS_KEY}" "$${TK_STORAGE_REPLICA_SECRET_KEY}" \
+          --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
+        if ! rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+          rc bucket replication add "$$bucket" \
+            --remote-bucket "replica/$${TK_STORAGE_REPLICA_BUCKET}" \
+            --id terrakube-offbox-replica --priority 1 \
+            --replicate existing-objects --healthcheck-seconds 60
+        fi
+      elif rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+        rc bucket replication remove "$$bucket" --id terrakube-offbox-replica
+      fi
+    environment:
+      TK_OUTPUT_BUCKET_NAME: ${TK_OUTPUT_BUCKET_NAME}
+      TK_OUTPUT_BUCKET_REGION: ${TK_OUTPUT_BUCKET_REGION}
+      TK_STORAGE_ROOT_USER: ${TK_STORAGE_ROOT_USER:?TK_STORAGE_ROOT_USER must come from OpenBao}
+      TK_STORAGE_ROOT_PASSWORD: ${TK_STORAGE_ROOT_PASSWORD:?TK_STORAGE_ROOT_PASSWORD must come from OpenBao}
+      TK_STORAGE_NONCURRENT_DAYS: ${TK_STORAGE_NONCURRENT_DAYS:-90}
+      TK_STORAGE_REPLICA_ENDPOINT: ${TK_STORAGE_REPLICA_ENDPOINT:-}
+      TK_STORAGE_REPLICA_BUCKET: ${TK_STORAGE_REPLICA_BUCKET:-}
+      TK_STORAGE_REPLICA_ACCESS_KEY: ${TK_STORAGE_REPLICA_ACCESS_KEY:-}
+      TK_STORAGE_REPLICA_SECRET_KEY: ${TK_STORAGE_REPLICA_SECRET_KEY:-}
+    depends_on:
+      terrakube-storage:
+        condition: service_healthy
+    tmpfs:
+      - /home/rc/.config/rc:mode=1777
+    mem_limit: 128m
+    restart: "no"
 
   redis-service:
     logging: *logging
@@ -673,6 +751,7 @@ volumes:
   semaphore_runner_data:
   executor_plugin_cache:
   dex_data:
+  terrakube-storage-data:
 
 # Docker Compose materializes these environment-sourced values as read-only
 # files under /run/secrets. The values are injected from OpenBao for deploy and
