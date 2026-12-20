@@ -107,6 +107,7 @@ RUN chmod +x /usr/local/bin/semaphore-run-ansible.sh /usr/local/bin/openbao-exec
 # consults it. The username is the App-token convention; the helper emits it
 # too, so a partial read still authenticates.
 RUN git config --system credential.https://github.com.helper openbao \
+    && git config --system credential.https://github.com.useHttpPath true \
     && git config --system credential.https://github.com.username x-access-token
 
 # Git 2.47+ runs `git maintenance run --auto` detached after a fetch. It

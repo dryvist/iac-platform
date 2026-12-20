@@ -106,12 +106,13 @@ on exit). `compose/semaphore/Dockerfile` adds the tools that script needs
 
 **Repository checkouts hold no stored git credential.** The image installs
 `scripts/git-credential-openbao.sh` as a git credential helper, scoped to
-github.com in system git config, so every clone and submodule update mints an
-ephemeral GitHub App installation token from OpenBao's GitHub secrets engine
-under the execution plane's own AppRole. Nothing is written to disk, and the
-token comes from the all-repo read permission set, so a checkout can read a
-private repository and can never write one. That AppRole's policy has to grant
-the read permission-set token path or every clone fails authenticating.
+github.com in system git config with path-aware requests, so every clone and
+submodule update mints an ephemeral GitHub App installation token from
+OpenBao's GitHub secrets engine for the repository owner's organization. The
+helper requests only contents and metadata read, so a checkout can read a
+private repository and cannot write one. Nothing is written to disk. The
+AppRole policy grants access to the raw token path, and the helper uses the
+named read permission set when Git does not provide a repository path.
 `tests/git-credential-openbao.test.sh` covers the helper's offline behaviour.
 
 The helper reads its address and AppRole pair from the environment, and a

@@ -29,13 +29,26 @@ bao_approle() {
 # The credential request: key=value lines terminated by a blank line. Consume
 # it whatever the outcome — git expects the pipe drained.
 host=""
+request_path=""
+has_path=false
 while IFS= read -r line; do
   [ -z "${line}" ] && break
-  case "${line}" in host=*) host="${line#host=}" ;; esac
+  case "${line}" in
+    host=*) host="${line#host=}" ;;
+    path=*) request_path="${line#path=}"; has_path=true ;;
+  esac
 done
 # Configured per-host, but a mis-scoped config must not hand a github token to
 # another forge.
 case "${host}" in github.com|gist.github.com) : ;; *) exit 0 ;; esac
+
+if [ "$has_path" = true ]; then
+  owner="${request_path%%/*}"
+  if [[ ! "$owner" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$ ]]; then
+    echo "git-credential-openbao: invalid repository owner in path" >&2
+    exit 0
+  fi
+fi
 
 bao_addr="${BAO_ADDR:-${VAULT_ADDR:-}}"
 [ -n "${bao_addr}" ] || die "BAO_ADDR is not set in the container environment"
@@ -54,15 +67,38 @@ if ! bao_token="$(BAO_ADDR="$bao_addr" \
 fi
 [ -n "${bao_token}" ] || die "AppRole login failed"
 
-# The all-repo READ permission set: its permission map is stored server-side
-# and the endpoint ignores request bodies, so this helper cannot widen what it
-# gets. A push with it fails at GitHub, which is the intended boundary — the
-# execution plane reads repositories, it does not write them.
-if ! gh_token="$(BAO_ADDR="$bao_addr" BAO_TOKEN="$bao_token" \
-  BAO_APPROLE_API_MAX_TIME=10 bao_approle gh-token github read-dryvist-all)"; then
-  die "minting a GitHub installation token failed"
+if [ "$has_path" = true ]; then
+  # This map must equal openbao_semaphore_github_raw_read_permissions; the execution plane's OpenBao policy accepts only that exact map on github/token.
+  permissions='{"contents":"read","metadata":"read"}'
+  request_body="$(jq -cn --arg org "$owner" --argjson permissions "$permissions" \
+    '{org_name: $org, permissions: $permissions}')"
+  bao_token_config="${bao_token//\\/\\\\}"
+  bao_token_config="${bao_token_config//\"/\\\"}"
+
+  if ! response="$(printf '%s' "$request_body" | curl -fsS --max-time 10 -X POST \
+    --config <(printf 'header = "X-Vault-Token: %s"\n' "$bao_token_config") \
+    -H 'Content-Type: application/json' --data-binary @- "${bao_addr%/}/v1/github/token" 2>/dev/null)"; then
+    echo "git-credential-openbao: minting a GitHub installation token failed" >&2
+    exit 0
+  fi
+  if ! gh_token="$(printf '%s' "$response" | jq -er '.data.token | select(type == "string" and length > 0)' 2>/dev/null)"; then
+    echo "git-credential-openbao: minting a GitHub installation token failed" >&2
+    exit 0
+  fi
+  case "$gh_token" in
+    *$'\n'*|*$'\r'*)
+      echo "git-credential-openbao: minting a GitHub installation token failed" >&2
+      exit 0
+      ;;
+  esac
+else
+  # With no repository path, preserve the named read set for older callers.
+  if ! gh_token="$(BAO_ADDR="$bao_addr" BAO_TOKEN="$bao_token" \
+    BAO_APPROLE_API_MAX_TIME=10 bao_approle gh-token github read-dryvist-all)"; then
+    die "minting a GitHub installation token failed"
+  fi
+  [ -n "${gh_token}" ] || die "minting a GitHub installation token failed"
 fi
-[ -n "${gh_token}" ] || die "minting a GitHub installation token failed"
 
 # The one and only place the token is emitted.
 printf 'username=x-access-token\npassword=%s\n' "${gh_token}"
