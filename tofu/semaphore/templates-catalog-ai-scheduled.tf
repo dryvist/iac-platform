@@ -23,7 +23,22 @@ locals {
       limit            = "localhost"
       mutating         = true
       schedule_enabled = true
-      description      = "Runs the nightly agent eval matrix and the Sunday acceptance bar; results go to Splunk."
+      rail_sec         = 3300
+      description      = "Runs the nightly agent eval matrix; results go to Splunk."
+    }
+
+    agent-evals-weekly = {
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/agent-evals-nightly.yml"
+      limit            = "localhost"
+      mutating         = true
+      schedule_enabled = true
+      rail_sec         = 3300
+      extra_args = [
+        "--extra-vars",
+        "agent_evals_mode=weekly",
+      ]
+      description = "Runs the weekly agent eval pass (4 runs on the production model); results go to Splunk. The 10-run acceptance proof is a manual campaign."
     }
 
     # Fixed inputs keep the unattended run to one recipe on the medium llama.cpp

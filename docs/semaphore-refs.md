@@ -56,7 +56,7 @@ Semaphore's `max_task_duration_sec` is one server-wide value, the 3600-second
 ceiling in `compose/docker-compose.yml`, so a single template cannot be given
 more time through it. A catalog entry requests more with `rail_sec`, which
 templates.tf turns into `--rail-sec=N` as the first argument, the only position
-the wrapper honours. Forty-one entries do. Examples:
+the wrapper honours. Fifty-seven entries do. Examples:
 
 - `ai-site-promotion @ develop`, the develop-to-main promotion check, at 3600
   seconds and only from the develop ref (`only_branch`).

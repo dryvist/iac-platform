@@ -6,28 +6,73 @@ run "agent_evals_nightly_schedule_contract" {
   }
 
   assert {
-    condition = can(regex(
-      "agent-evals-nightly = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/agent-evals-nightly.yml\"[\\s\\S]*?limit\\s*=\\s*\"localhost\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true",
-      file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
-      )) && strcontains(
-      file("${path.module}/../../../templates-catalog-ai-scheduled.tf"),
-      "Runs the nightly agent eval matrix and the Sunday acceptance bar; results go to Splunk."
-      ) && strcontains(
-      file("${path.module}/../../../templates-catalog.tf"),
-      "local.ansible_templates_ai_scheduled"
-    )
-    error_message = "The scheduled agent eval template must run its released AI repository playbook on localhost under the repository inventory."
+    condition = alltrue([
+      can(regex(
+        "agent-evals-nightly = \\{[^}]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[^}]*?playbook\\s*=\\s*\"playbooks/agent-evals-nightly.yml\"[^}]*?limit\\s*=\\s*\"localhost\"[^}]*?mutating\\s*=\\s*true[^}]*?schedule_enabled\\s*=\\s*true",
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
+      )),
+      can(regex(
+        "agent-evals-weekly = \\{[^}]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[^}]*?playbook\\s*=\\s*\"playbooks/agent-evals-nightly.yml\"[^}]*?limit\\s*=\\s*\"localhost\"[^}]*?mutating\\s*=\\s*true[^}]*?schedule_enabled\\s*=\\s*true",
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
+      )),
+      can(regex(
+        "ansible-proxmox-ai\\s*=\\s*\"ai\"",
+        file("${path.module}/../../../project.tf")
+      )),
+      strcontains(
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf"),
+        "Runs the nightly agent eval matrix; results go to Splunk."
+      ),
+      strcontains(
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf"),
+        "Runs the weekly agent eval pass (4 runs on the production model); results go to Splunk. The 10-run acceptance proof is a manual campaign."
+      ),
+      strcontains(
+        file("${path.module}/../../../templates-catalog.tf"),
+        "local.ansible_templates_ai_scheduled"
+      ),
+    ])
+    error_message = "The nightly and weekly agent eval templates must use the same AI repository and project; the weekly template must preserve the local-only run settings."
   }
 
   assert {
-    condition = can(regex(
-      "agent-evals-nightly\\s*=\\s*\"19 4 \\* \\* \\*\"",
-      file("${path.module}/../../../schedules.tf")
-      )) && can(regex(
-      "scheduled_mutating_templates = \\[[^\\]]*\"agent-evals-nightly\"",
-      file("${path.module}/../../../schedules.tf")
-    ))
-    error_message = "The nightly agent eval schedule must use its UTC cron and appear in the mutating schedule allowlist."
+    condition = alltrue([
+      can(regex(
+        "agent-evals-nightly\\s*=\\s*\"19 4 \\* \\* \\*\"",
+        file("${path.module}/../../../schedules.tf")
+      )),
+      can(regex(
+        "agent-evals-weekly\\s*=\\s*\"23 5 \\* \\* 0\"",
+        file("${path.module}/../../../schedules.tf")
+      )),
+      can(regex(
+        "scheduled_mutating_templates = \\[[^\\]]*\"agent-evals-nightly\"",
+        file("${path.module}/../../../schedules.tf")
+      )),
+      can(regex(
+        "scheduled_mutating_templates = \\[[^\\]]*\"agent-evals-weekly\"",
+        file("${path.module}/../../../schedules.tf")
+      )),
+    ])
+    error_message = "The nightly and weekly agent eval schedules must use their UTC crons and appear in the mutating schedule allowlist."
+  }
+
+  assert {
+    condition = alltrue([
+      can(regex(
+        "agent-evals-nightly = \\{[^}]*?rail_sec\\s*=\\s*3300",
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
+      )),
+      can(regex(
+        "agent-evals-weekly = \\{[^}]*?rail_sec\\s*=\\s*3300",
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
+      )),
+      can(regex(
+        "agent-evals-weekly = \\{[^}]*?extra_args\\s*=\\s*\\[\\s*\"--extra-vars\"\\s*,\\s*\"agent_evals_mode=weekly\"\\s*,?\\s*\\]",
+        file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
+      )),
+    ])
+    error_message = "Both agent eval templates must request a 3300-second rail and the weekly template must pass agent_evals_mode=weekly."
   }
 
   assert {
