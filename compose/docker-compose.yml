@@ -324,38 +324,39 @@ services:
     image: rustfs/rc:${TK_STORAGE_INIT_VERSION}
     container_name: terrakube-storage-init
     entrypoint: ["/bin/sh", "-ec"]
-    command: |
-      bucket="local/$${TK_OUTPUT_BUCKET_NAME}"
-      rc alias set local http://terrakube-storage:9000 \
-        "$${TK_STORAGE_ROOT_USER}" "$${TK_STORAGE_ROOT_PASSWORD}" \
-        --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
-      rc bucket create "$$bucket" --ignore-existing --with-versioning
-      rc bucket version enable "$$bucket"
-      if rc bucket lifecycle rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
-        rc bucket lifecycle rule edit "$$bucket" --id terrakube-noncurrent-retention \
-          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
-          --expired-object-delete-marker true
-      else
-        rc bucket lifecycle rule add "$$bucket" --id terrakube-noncurrent-retention \
-          --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
-          --expired-object-delete-marker
-      fi
-      if [ -n "$${TK_STORAGE_REPLICA_ENDPOINT}" ]; then
-        : "$${TK_STORAGE_REPLICA_BUCKET:?TK_STORAGE_REPLICA_BUCKET is required when replication is enabled}"
-        : "$${TK_STORAGE_REPLICA_ACCESS_KEY:?TK_STORAGE_REPLICA_ACCESS_KEY is required when replication is enabled}"
-        : "$${TK_STORAGE_REPLICA_SECRET_KEY:?TK_STORAGE_REPLICA_SECRET_KEY is required when replication is enabled}"
-        rc alias set replica "$${TK_STORAGE_REPLICA_ENDPOINT}" \
-          "$${TK_STORAGE_REPLICA_ACCESS_KEY}" "$${TK_STORAGE_REPLICA_SECRET_KEY}" \
+    command:
+      - |
+        bucket="local/$${TK_OUTPUT_BUCKET_NAME}"
+        rc alias set local http://terrakube-storage:9000 \
+          "$${TK_STORAGE_ROOT_USER}" "$${TK_STORAGE_ROOT_PASSWORD}" \
           --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
-        if ! rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
-          rc bucket replication add "$$bucket" \
-            --remote-bucket "replica/$${TK_STORAGE_REPLICA_BUCKET}" \
-            --id terrakube-offbox-replica --priority 1 \
-            --replicate existing-objects --healthcheck-seconds 60
+        rc bucket create "$$bucket" --ignore-existing --with-versioning
+        rc bucket version enable "$$bucket"
+        if rc bucket lifecycle rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
+          rc bucket lifecycle rule edit "$$bucket" --id terrakube-noncurrent-retention \
+            --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+            --expired-object-delete-marker true
+        else
+          rc bucket lifecycle rule add "$$bucket" --id terrakube-noncurrent-retention \
+            --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
+            --expired-object-delete-marker
         fi
-      elif rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
-        rc bucket replication remove "$$bucket" --id terrakube-offbox-replica
-      fi
+        if [ -n "$${TK_STORAGE_REPLICA_ENDPOINT}" ]; then
+          : "$${TK_STORAGE_REPLICA_BUCKET:?TK_STORAGE_REPLICA_BUCKET is required when replication is enabled}"
+          : "$${TK_STORAGE_REPLICA_ACCESS_KEY:?TK_STORAGE_REPLICA_ACCESS_KEY is required when replication is enabled}"
+          : "$${TK_STORAGE_REPLICA_SECRET_KEY:?TK_STORAGE_REPLICA_SECRET_KEY is required when replication is enabled}"
+          rc alias set replica "$${TK_STORAGE_REPLICA_ENDPOINT}" \
+            "$${TK_STORAGE_REPLICA_ACCESS_KEY}" "$${TK_STORAGE_REPLICA_SECRET_KEY}" \
+            --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
+          if ! rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+            rc bucket replication add "$$bucket" \
+              --remote-bucket "replica/$${TK_STORAGE_REPLICA_BUCKET}" \
+              --id terrakube-offbox-replica --priority 1 \
+              --replicate existing-objects --healthcheck-seconds 60
+          fi
+        elif rc bucket replication list "$$bucket" | grep -Fq terrakube-offbox-replica; then
+          rc bucket replication remove "$$bucket" --id terrakube-offbox-replica
+        fi
     environment:
       TK_OUTPUT_BUCKET_NAME: ${TK_OUTPUT_BUCKET_NAME}
       TK_OUTPUT_BUCKET_REGION: ${TK_OUTPUT_BUCKET_REGION}
