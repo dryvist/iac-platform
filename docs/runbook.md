@@ -57,12 +57,11 @@ inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → workspaces re-appl
 - **PAT_SECRET / INTERNAL_SECRET rotation invalidates every issued Terrakube
   token** (user PATs) — plan for re-login on every machine.
 
-## Executor provider cache
+## Executor pool
 
-Providers persist in the `executor_plugin_cache` volume (`TF_PLUGIN_CACHE_DIR`).
-`terrakube-executor-cache-init` sets its owner on a full `deploy.sh` (not
-`--restart`). `TF_REGISTRY_CLIENT_TIMEOUT`, `TF_REGISTRY_DISCOVERY_RETRY` and
-`TF_PROVIDER_DOWNLOAD_RETRY` retry through brief WAN loss.
+The static pool defaults to three replicas, with one job per executor and
+workspace queueing preserved. See [Executor pool and cache](executor-pool.md)
+for tuning and provider-cache ownership.
 
 ## Upgrades
 
