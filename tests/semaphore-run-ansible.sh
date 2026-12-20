@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Covers the PLAY RECAP rules in scripts/semaphore-run-ansible.sh with a stub
-# runner that prints whatever recap a case hands it. No network: BAO_ADDR is
-# unset so the run-environment re-exec is skipped, and the stub cwd carries no
-# requirements.yml.
+# Covers the runtime argument, PLAY RECAP, collection isolation and task rail
+# rules in scripts/semaphore-run-ansible.sh with a stub runner. No network:
+# BAO_ADDR is unset so the run-environment re-exec is skipped, and the stub cwd
+# carries no requirements.yml.
 #
 # Usage: tests/semaphore-run-ansible.sh   (exit 0 = all cases pass)
 set -uo pipefail
@@ -122,138 +122,34 @@ check "long option equals arguments pass through untouched" 0 "$real" playbooks/
 expect_args "long option equals arguments stay positional" playbooks/site.yml --tags=site,guest
 check "invalid profile survey value fails" 2 "$real" playbooks/site.yml --limit web_group,localhost llm_active_profile=unknown
 
-# The ai-llm-profile template keeps its serving and router tags. Both profile
-# templates share one survey definition so their choices cannot drift.
-profile_block="$(awk '/^    ai-llm-profile = \{/,/description = "Select the active LLM GPU serving profile and/' "$REPO_ROOT/tofu/semaphore/templates-catalog-ai.tf")"
-profile_tags="$(sed -n 's/^ *tags *= *"\(.*\)"$/\1/p' <<<"$profile_block")"
-profile_limit="$(sed -n 's/^ *limit *= *"\(.*\)"$/\1/p' <<<"$profile_block")"
-profile_survey_block="$(awk '/^  llm_profile_survey_vars = \[/,/^  \]/' "$REPO_ROOT/tofu/semaphore/templates-catalog-ai.tf")"
-if [ "$profile_tags" = "llm_gpu_serving,llm_router" ]; then
-  echo "ok   ai-llm-profile template runs both the serving role and the router tags"
-else
-  echo "FAIL ai-llm-profile template tags are '$profile_tags'"
-  FAIL=1
-fi
-for group in llm_gpu_group llm_router_group; do
-  if [[ ",$profile_limit," == *",$group,"* ]]; then
-    echo "ok   ai-llm-profile template limit covers $group"
-  else
-    echo "FAIL ai-llm-profile template limit '$profile_limit' misses $group"
-    FAIL=1
-  fi
-done
-if [[ "$profile_limit" == *localhost* ]]; then
-  echo "FAIL ai-llm-profile template limit names localhost; the argument list appends it"
-  FAIL=1
-fi
-if grep -q '^ *survey_vars *= *local\.llm_profile_survey_vars$' <<<"$profile_block"; then
-  echo "ok   ai-llm-profile template uses the shared profile survey"
-else
-  echo "FAIL ai-llm-profile template does not use the shared profile survey"
-  FAIL=1
-fi
-profile_count=0
-while IFS= read -r profile; do
-  profile_count=$((profile_count + 1))
-  check "profile $profile from the dropdown is accepted with the template's tags and limit" 0 "$real" \
-    playbooks/site.yml --tags "$profile_tags" --limit "$profile_limit,localhost" --diff "llm_active_profile=$profile"
-  printf '%s\n' playbooks/site.yml --tags "$profile_tags" --limit "$profile_limit,localhost" --diff \
-    --extra-vars "llm_active_profile=$profile" >"$STUB_DIR/expected-args"
-  if diff -u "$STUB_DIR/expected-args" "$STUB_ARGS" >/dev/null; then
-    echo "ok   profile $profile reaches Ansible as an extra var beside the tags and limit"
-  else
-    echo "FAIL profile $profile reaches Ansible as an extra var beside the tags and limit"
-    diff -u "$STUB_DIR/expected-args" "$STUB_ARGS"
-    FAIL=1
-  fi
-done < <(sed -n 's/^ *"\{0,1\}\([a-z0-9-]*\)"\{0,1\} *= *"\([a-z0-9-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
-if [ "$profile_count" -ne 3 ]; then
-  echo "FAIL the profile dropdown offers $profile_count profiles, wanted 3"
-  FAIL=1
-fi
+# The catalog in jpe-opentofu/tf-semaphore tests its survey definitions against
+# the wrapper. Exercise the runtime selectors here with independent test values.
+for profile in small qwen4-35b-a3b-ud-q6-k-xl max; do
+  check "profile $profile is accepted with the serving and router tags and limit" 0 "$real" \
+    playbooks/site.yml --tags llm_gpu_serving,llm_router --limit llm_gpu_group,llm_router_group,localhost --diff "llm_active_profile=$profile"
+  expect_args "profile $profile reaches Ansible as an extra var beside the tags and limit" \
+    playbooks/site.yml --tags llm_gpu_serving,llm_router --limit llm_gpu_group,llm_router_group,localhost --diff \
+    --extra-vars "llm_active_profile=$profile"
 
-gpu_profile_block="$(awk '/^    ai-llm-gpu-profile = \{/,/description = "Select an LLM GPU serving profile and/' "$REPO_ROOT/tofu/semaphore/templates-catalog-ai.tf")"
-gpu_profile_tags="$(sed -n 's/^ *tags *= *"\(.*\)"$/\1/p' <<<"$gpu_profile_block")"
-gpu_profile_limit="$(sed -n 's/^ *limit *= *"\(.*\)"$/\1/p' <<<"$gpu_profile_block")"
-if [ "$gpu_profile_tags" = "llm_gpu_serving" ]; then
-  echo "ok   ai-llm-gpu-profile template selects the GPU serving tag"
-else
-  echo "FAIL ai-llm-gpu-profile template tags are '$gpu_profile_tags'"
-  FAIL=1
-fi
-if [ "$gpu_profile_limit" = "llm_gpu_group" ]; then
-  echo "ok   ai-llm-gpu-profile template limits the run to the GPU group"
-else
-  echo "FAIL ai-llm-gpu-profile template limit is '$gpu_profile_limit'"
-  FAIL=1
-fi
-if grep -q '^ *survey_vars *= *local\.llm_profile_survey_vars$' <<<"$gpu_profile_block"; then
-  echo "ok   ai-llm-gpu-profile template uses the shared profile survey"
-else
-  echo "FAIL ai-llm-gpu-profile template does not use the shared profile survey"
-  FAIL=1
-fi
-gpu_profile_count=0
-while IFS= read -r profile; do
-  gpu_profile_count=$((gpu_profile_count + 1))
   check "GPU profile $profile is accepted with the GPU serving tag and limit" 0 "$real" \
-    playbooks/site.yml --tags "$gpu_profile_tags" --limit "$gpu_profile_limit,localhost" --diff "llm_active_profile=$profile"
-  printf '%s\n' playbooks/site.yml --tags "$gpu_profile_tags" --limit "$gpu_profile_limit,localhost" --diff \
-    --extra-vars "llm_active_profile=$profile" >"$STUB_DIR/expected-args"
-  if diff -u "$STUB_DIR/expected-args" "$STUB_ARGS" >/dev/null; then
-    echo "ok   GPU profile $profile reaches Ansible with the GPU tag and limit"
-  else
-    echo "FAIL GPU profile $profile reaches Ansible with the GPU tag and limit"
-    diff -u "$STUB_DIR/expected-args" "$STUB_ARGS"
-    FAIL=1
-  fi
-done < <(sed -n 's/^ *"\{0,1\}\([a-z0-9-]*\)"\{0,1\} *= *"\([a-z0-9-]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$profile_survey_block")")
-if [ "$gpu_profile_count" -ne 3 ]; then
-  echo "FAIL the GPU profile dropdown offers $gpu_profile_count profiles, wanted 3"
-  FAIL=1
-fi
+    playbooks/site.yml --tags llm_gpu_serving --limit llm_gpu_group,localhost --diff "llm_active_profile=$profile"
+  expect_args "GPU profile $profile reaches Ansible with the GPU tag and limit" \
+    playbooks/site.yml --tags llm_gpu_serving --limit llm_gpu_group,localhost --diff --extra-vars "llm_active_profile=$profile"
+done
 
-# The specialist-eval template offers exactly the three instance tags the wrapper
-# accepts, and its limit names only the three eval groups those tags select between.
-specialist_block="$(awk '/^    ai-specialist-eval = \{/{f=1} f{print} f && /^    \}$/{exit}' "$REPO_ROOT/tofu/semaphore/templates-catalog-ai.tf")"
-specialist_limit="$(sed -n 's/^ *limit *= *"\(.*\)"$/\1/p' <<<"$specialist_block")"
-if [ "$specialist_limit" = "sim_eval_group,langflow_eval_group,dify_eval_group" ]; then
-  echo "ok   ai-specialist-eval template limits the run to the Sim, LangFlow and Dify eval groups"
-else
-  echo "FAIL ai-specialist-eval template limit is '$specialist_limit'"
-  FAIL=1
-fi
-if grep -q '^ *only_branch *= *"develop"$' <<<"$specialist_block"; then
-  echo "ok   ai-specialist-eval template builds only from the develop ref"
-else
-  echo "FAIL ai-specialist-eval template does not pin only_branch = \"develop\""
-  FAIL=1
-fi
-specialist_count=0
-while IFS= read -r tag; do
-  specialist_count=$((specialist_count + 1))
-  check "specialist tag $tag from the dropdown is accepted" 0 "$real" \
-    playbooks/specialist-eval.yml --limit "$specialist_limit,localhost" --diff "specialist_eval_tag=$tag"
-  printf '%s\n' playbooks/specialist-eval.yml --limit "$specialist_limit,localhost" --diff --tags "$tag" \
-    >"$STUB_DIR/expected-args"
-  if diff -u "$STUB_DIR/expected-args" "$STUB_ARGS" >/dev/null; then
-    echo "ok   specialist tag $tag reaches Ansible as --tags beside the limit"
-  else
-    echo "FAIL specialist tag $tag reaches Ansible as --tags beside the limit"
-    diff -u "$STUB_DIR/expected-args" "$STUB_ARGS"
-    FAIL=1
-  fi
-done < <(sed -n 's/^ *\([a-z_]*\) *= *"\([a-z_]*\)"$/\2/p' <<<"$(sed -n '/enum_values = {/,/}/p' <<<"$specialist_block")")
-if [ "$specialist_count" -ne 3 ]; then
-  echo "FAIL the specialist-eval dropdown offers $specialist_count tags, wanted 3"
-  FAIL=1
-fi
-check "a specialist tag outside the dropdown is rejected" 2 "$real" playbooks/specialist-eval.yml \
-  --limit "$specialist_limit,localhost" --diff specialist_eval_tag=n8n_docker
+specialist_limit="sim_eval_group,langflow_eval_group,dify_eval_group,localhost"
+for tag in sim_docker langflow_docker dify_docker; do
+  check "specialist tag $tag is accepted" 0 "$real" \
+    playbooks/specialist-eval.yml --limit "$specialist_limit" --diff "specialist_eval_tag=$tag"
+  expect_args "specialist tag $tag reaches Ansible as --tags beside the limit" \
+    playbooks/specialist-eval.yml --limit "$specialist_limit" --diff --tags "$tag"
+done
+check "an unsupported specialist tag is rejected" 2 "$real" playbooks/specialist-eval.yml \
+  --limit "$specialist_limit" --diff specialist_eval_tag=n8n_docker
 check "a blank specialist tag is rejected" 2 "$real" playbooks/specialist-eval.yml \
-  --limit "$specialist_limit,localhost" --diff specialist_eval_tag=
+  --limit "$specialist_limit" --diff specialist_eval_tag=
 check "a repeated specialist tag is rejected" 2 "$real" playbooks/specialist-eval.yml \
-  --limit "$specialist_limit,localhost" --diff specialist_eval_tag=sim_docker specialist_eval_tag=langflow_docker
+  --limit "$specialist_limit" --diff specialist_eval_tag=sim_docker specialist_eval_tag=langflow_docker
 
 check "benchmark survey parameters are accepted" 0 "$real" playbooks/llm-model-campaign.yml \
   config_name=mlx/cross-card machine=benchmark_target engine=mlx_lm model_size=small \
@@ -273,21 +169,16 @@ check "benchmark survey requires an endpoint and cache parameter" 2 "$real" \
   playbooks/llm-model-campaign.yml config_name=mlx/cross-card machine=benchmark_target \
   engine=mlx_lm model_size=small concurrency_list=1 context_list=8192 power_cap_w=0
 
-# Every config the template offers must pass the wrapper's allow-list. The names are
-# read from the template catalog so the survey enum and the allow-list cannot drift.
-catalog_count=0
-while IFS= read -r config; do
-  catalog_count=$((catalog_count + 1))
-  check "benchmark config $config from the catalog is accepted" 0 "$real" playbooks/llm-model-campaign.yml \
+# Exercise every supported benchmark selector against the runtime wrapper.
+for config in llama-cpp/cross-card vllm/cross-card mlx/cross-card \
+  lm-eval/quick-intelligence lm-eval/gpqa-diamond evalscope/livecodebench \
+  gbench/golden-smoke gbench/stress-agentic gbench/capability-unsat; do
+  check "benchmark config $config is accepted" 0 "$real" playbooks/llm-model-campaign.yml \
     config_name="$config" machine=benchmark_target engine=vllm model_size=small \
     concurrency_list=1,2,4,8 context_list=65536 power_cap_w=0 \
     benchmark_endpoint_root=https://benchmark-target.invalid benchmark_cache_path=/MODEL_CACHE
-done < <(grep -oE '"[a-z-]+/[a-z0-9-]+" += "[a-z-]+/[a-z0-9-]+"' "$REPO_ROOT/tofu/semaphore/templates-catalog-ai.tf" | cut -d'"' -f2)
-if [ "$catalog_count" -lt 1 ]; then
-  echo "FAIL the template catalog lists no benchmark configs"
-  FAIL=1
-fi
-check "a benchmark config outside the catalog is rejected" 2 "$real" playbooks/llm-model-campaign.yml \
+done
+check "an unsupported benchmark config is rejected" 2 "$real" playbooks/llm-model-campaign.yml \
   config_name=lm-eval/unlisted machine=benchmark_target engine=vllm model_size=small \
   concurrency_list=1 context_list=8192 power_cap_w=0 \
   benchmark_endpoint_root=https://benchmark-target.invalid benchmark_cache_path=/MODEL_CACHE
