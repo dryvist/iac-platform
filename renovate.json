@@ -88,6 +88,19 @@
       "dependencyDashboardApproval": false,
       "automerge": true,
       "automergeType": "pr"
+    },
+    {
+      "description": "Keep PostgreSQL major upgrades disabled because the data directory requires a planned migration.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
