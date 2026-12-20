@@ -9,6 +9,11 @@
 #             the exact leaf the router's semaphore-write tier reads. That user
 #             exists only once tofu/semaphore/ has applied, so a missing user
 #             is a clean skip here, not an error: the next deploy mints it.
+#   executor-ro / executor-run: delegated-executor tokens owned by the guest
+#             and task_runner users -> secret/apps/semaphore/executor/ro and
+#             secret/apps/semaphore/executor/run, both using
+#             SEMAPHORE_API_TOKEN. They are writable application leaves and
+#             may be read by the workstation AppRoles after ACLs are granted.
 #
 # tofu/semaphore/ declares Semaphore's object graph — project, repositories,
 # inventories, environments, templates, schedules — through Semaphore's REST
@@ -67,7 +72,21 @@ case "${1:-}" in
     LOGIN="semaphore-agent"
     SKIP_MISSING_USER=true
     ;;
-  *) echo "usage: provision-semaphore-token.sh [agent]" >&2; exit 2 ;;
+  executor-ro)
+    PATH_KV="secret/apps/semaphore/executor/ro"
+    FIELD="SEMAPHORE_API_TOKEN"
+    TOKEN_NAME="delegated-executor-ro"
+    LOGIN="executor-ro"
+    SKIP_MISSING_USER=true
+    ;;
+  executor-run)
+    PATH_KV="secret/apps/semaphore/executor/run"
+    FIELD="SEMAPHORE_API_TOKEN"
+    TOKEN_NAME="delegated-executor-run"
+    LOGIN="executor-run"
+    SKIP_MISSING_USER=true
+    ;;
+  *) echo "usage: provision-semaphore-token.sh [agent|executor-ro|executor-run]" >&2; exit 2 ;;
 esac
 
 for bin in curl jq docker; do

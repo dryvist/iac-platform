@@ -57,3 +57,48 @@ resource "semaphoreui_project_user" "agent" {
   user_id    = semaphoreui_user.agent.id
   role       = "task_runner"
 }
+
+# The delegated executor has two separate identities so ordinary jobs can
+# inspect projects while template execution uses a token with task-runner
+# privileges only.
+resource "semaphoreui_user" "executor_ro" {
+  username = "executor-ro"
+  name     = "Delegated executor read-only"
+  email    = "executor-ro@${local.base_domain}"
+
+  admin    = false
+  alert    = false
+  external = false
+
+  password_wo         = "${uuid()}${uuid()}"
+  password_wo_version = 1
+}
+
+resource "semaphoreui_user" "executor_run" {
+  username = "executor-run"
+  name     = "Delegated executor task runner"
+  email    = "executor-run@${local.base_domain}"
+
+  admin    = false
+  alert    = false
+  external = false
+
+  password_wo         = "${uuid()}${uuid()}"
+  password_wo_version = 1
+}
+
+resource "semaphoreui_project_user" "executor_ro" {
+  for_each = semaphoreui_project.each
+
+  project_id = each.value.id
+  user_id    = semaphoreui_user.executor_ro.id
+  role       = "guest"
+}
+
+resource "semaphoreui_project_user" "executor_run" {
+  for_each = semaphoreui_project.each
+
+  project_id = each.value.id
+  user_id    = semaphoreui_user.executor_run.id
+  role       = "task_runner"
+}

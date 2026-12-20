@@ -220,6 +220,14 @@ SEMAPHORE_ADMIN_EMAIL"
   DEPLOY_HOST="$host" "$REPO_ROOT/scripts/provision-semaphore-token.sh" agent \
     || echo "WARN: the Semaphore converge agent's token was not provisioned; the agent stays unusable until a later deploy succeeds." >&2
 
+  # Delegated executor identities are optional until their users and OpenBao
+  # ACLs are present. Missing users skip cleanly; a failed write warns so the
+  # platform deploy can complete while the relevant AppRole is still pending.
+  for profile in executor-ro executor-run; do
+    DEPLOY_HOST="$host" "$REPO_ROOT/scripts/provision-semaphore-token.sh" "$profile" \
+      || echo "WARN: Semaphore $profile token was not provisioned; its workstation AppRole stays without a token until a later deploy succeeds." >&2
+  done
+
   # Inject runtime credentials into each project's "homelab" environment so
   # task worker processes inherit them (Semaphore LocalJob does not inherit
   # container os.Environ unless mapped in the project environment template).
