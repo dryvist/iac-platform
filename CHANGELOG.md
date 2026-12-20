@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.2](https://github.com/dryvist/iac-platform/compare/v1.98.1...v1.98.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **compose:** pass the storage init script as one argument ([#1042](https://github.com/dryvist/iac-platform/issues/1042)) ([0115262](https://github.com/dryvist/iac-platform/commit/011526278181bd437095d4d68021f8ff0a896c95))
+
 ## [1.98.1](https://github.com/dryvist/iac-platform/compare/v1.98.0...v1.98.1) (2026-12-20)
 
 
