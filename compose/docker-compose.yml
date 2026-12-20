@@ -7,9 +7,9 @@
 #     FQDN with the wildcard ACME cert (ingress rows live in tofu-proxmox
 #     ingress.tf). This stack only publishes plain-HTTP host ports for Traefik
 #     to back onto.
-#   - Terrakube state/output/module storage remains on the existing RustFS
-#     object store through TK_OUTPUT_*; terrakube-storage is private and is not
-#     consumed by Terrakube services.
+#   - TK_OUTPUT_* selects the object store Terrakube uses for state, outputs
+#     and modules. terrakube-storage is this stack's private versioned store
+#     on the guest data disk; TK_OUTPUT_* can name it.
 #   - no openldap: Dex brokers human authentication through its GitHub and
 #     Authelia connectors (dex/config.yaml); the GitHub team claim is
 #     Terrakube's admin group.
@@ -321,12 +321,13 @@ services:
         "$${TK_STORAGE_ROOT_USER}" "$${TK_STORAGE_ROOT_PASSWORD}" \
         --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
       rc bucket create "$$bucket" --ignore-existing --with-versioning
-      if rc ilm rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
-        rc ilm rule edit "$$bucket" --id terrakube-noncurrent-retention \
+      rc bucket version enable "$$bucket"
+      if rc bucket lifecycle rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
+        rc bucket lifecycle rule edit "$$bucket" --id terrakube-noncurrent-retention \
           --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
-          --expired-object-delete-marker
+          --expired-object-delete-marker true
       else
-        rc ilm rule add "$$bucket" --id terrakube-noncurrent-retention \
+        rc bucket lifecycle rule add "$$bucket" --id terrakube-noncurrent-retention \
           --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
           --expired-object-delete-marker
       fi
