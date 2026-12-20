@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.100.1](https://github.com/dryvist/iac-platform/compare/v1.100.0...v1.100.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **terrakube:** remove duplicate organization root ([#1052](https://github.com/dryvist/iac-platform/issues/1052)) ([da07785](https://github.com/dryvist/iac-platform/commit/da077853a817c047ffd3f3bb24d8410fe2fc65ce))
+
 ## [1.100.0](https://github.com/dryvist/iac-platform/compare/v1.99.3...v1.100.0) (2026-12-20)
 
 
