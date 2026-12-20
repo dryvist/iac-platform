@@ -28,7 +28,7 @@ machine path.
 
 ## Break-glass recovery (Terrakube or the platform is down)
 
-Terrakube, its Postgres lock store, RustFS (state + `deployment.json`), and
+Terrakube, its Postgres lock store, its private object-store service, and
 OpenBao all run on guests that `tofu-proxmox` itself provisions. A dead control
 plane therefore cannot be repaired through Terrakube — the tool that would fix
 it depends on the thing that is broken. Two escape hatches exist. Both are
@@ -43,7 +43,9 @@ pool are placeholders):
 
 ```bash
 # on a surviving Proxmox node (proxmox-N)
-pct restore <VMID> /var/lib/vz/dump/vzdump-lxc-<VMID>-<timestamp>.tar.zst --storage <pool>
+pct restore <VMID> \
+  /var/lib/vz/dump/vzdump-lxc-<VMID>-<timestamp>.tar.zst \
+  --storage <pool>
 pct start <VMID>
 ```
 

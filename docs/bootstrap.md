@@ -42,14 +42,15 @@ One-time sequence from zero to a working platform. Ongoing operations live in
    environment-sourced Docker secrets; neither key is committed. Without them
    the API's `/.well-known/jwks` returns `{"keys":null}` and no run can sign a
    workload-identity JWT.
-4. **RustFS bucket + access key**: create bucket `terrakube` and an access
-   key pair matching `TK_OUTPUT_ACCESS_KEY`/`TK_OUTPUT_SECRET_KEY` in OpenBao
-   (`secret/platform/terrakube/main`; RustFS console at
-   `https://object-storage.<domain>`).
-   When using `aws --endpoint-url https://s3.<domain>`, ensure an unrelated
-   `AWS_SESSION_TOKEN` is unset — RustFS
-   rejects requests carrying an STS session token ("check claims failed /
-   invalid token2").
+4. **Terrakube object-store access key**: configure the access key pair as
+   `TK_OUTPUT_ACCESS_KEY` and `TK_OUTPUT_SECRET_KEY` in OpenBao at
+   `secret/platform/terrakube/main`. When the Compose stack starts,
+   `terrakube-storage-init` creates the versioned bucket named by
+   `TK_OUTPUT_BUCKET_NAME`. Terrakube uses the private endpoint
+   `http://terrakube-storage:9000` inside the stack. When using an AWS client
+   against the store, ensure an unrelated `AWS_SESSION_TOKEN` is unset —
+   RustFS rejects requests carrying an STS session token ("check claims failed
+   / invalid token2").
 5. **Docker engine on the VM**: Docker CE + compose plugin from the official
    Docker apt repo (Debian bookworm's own `docker-compose` is v1 — too old for
    this compose file); deploy user in the `docker` group.
@@ -66,7 +67,9 @@ via the Proxmox API for the one clone).
 ## Bring-up
 
 ```bash
-# Set OPENBAO_TERRAKUBE_NETWORK_WORKSPACE and OPENBAO_TERRAKUBE_AWS_WORKSPACE to declared workspace names first.
+# Set these first:
+# OPENBAO_TERRAKUBE_NETWORK_WORKSPACE and
+# OPENBAO_TERRAKUBE_AWS_WORKSPACE to declared workspace names.
 # Set MEDIA_STACK_REPO_URL to the media-stack repository clone URL first.
 ./scripts/deploy.sh   # compose up (by FQDN)
 ./scripts/openbao-exec-env.sh secret/platform/terrakube/main -- \

@@ -5,8 +5,9 @@
 The platform VM's node now runs 24/7 — its former nightly
 power-off (~22:00) was removed (ansible-proxmox#354). Notes that still apply:
 
-- **State is off-node.** State objects live in RustFS on a different node,
-  independent of the platform VM. A run killed mid-flight leaves the workspace
+- **Terrakube storage is private to the stack.** Terrakube's state, plans, and
+  registry use the versioned RustFS service at
+  `http://terrakube-storage:9000`. A run killed mid-flight leaves the workspace
   lock held — see "Stuck workspace lock" below.
 - **No CI plan/apply**: plan/apply run from a local CLI or the UI, never CI —
   this is the security model, not a power constraint. Static repository checks
@@ -28,21 +29,24 @@ Then re-run the plan; remote runs are idempotent up to the apply boundary.
 
 ## RustFS compatibility (top MVP risk)
 
-Terrakube's Java AWS SDK talks to RustFS through `https://s3.<domain>`
-(path-style). If state writes fail with checksum/XML errors after an image
-bump, suspect SDK flexible-checksums vs RustFS. Contained fallback: re-add the
-upstream reference's bundled minio service to the compose file temporarily and
-point `TK_OUTPUT_ENDPOINT` at it while investigating.
+Terrakube's Java AWS SDK talks to the stack's private RustFS service through
+`http://terrakube-storage:9000` (path-style). If state writes fail with
+checksum/XML errors after an image bump, suspect SDK flexible-checksums vs
+RustFS. Contained fallback: re-add the upstream reference's bundled minio
+service to the compose file temporarily and point `TK_OUTPUT_ENDPOINT` at it
+while investigating.
 
 ## Backups / restore
 
 Precious state = postgres volume (Terrakube org/workspace/lock DB + Semaphore)
-and the RustFS `terrakube` bucket (tfstate/outputs). Layers:
+and the versioned `terrakube-storage` bucket (Terrakube state, plans, and
+registry). Layers:
 
 1. `postgres-backup` sidecar: daily gzipped `pg_dumpall` ~12:00 into
    `/var/lib/platform/backups` on the VM disk (keeps 14).
 2. vzdump of the whole VM (schedule inside the node's on-window).
-3. The RustFS LXC is on another node under the existing snapshot/replication layers.
+3. The `terrakube-storage-data` volume resides on the guest's data disk; include
+   that disk in snapshot and restore coverage.
 4. Everything else is rebuildable from **git + the age key alone**:
    `deploy.sh` is deliberately imperative and never depends on Terrakube.
 
@@ -67,8 +71,9 @@ for tuning and provider-cache ownership.
 
 ## Upgrades
 
-Renovate pins live in `compose/.env.example`; `deploy.sh` loads it before overrides. Smoke-test image bumps.
-Postgres stays on major 17; major upgrades use planned dump/restore or `pg_upgrade`, never pin bumps.
+Renovate pins live in `compose/.env.example`; `deploy.sh` loads it before
+overrides. Smoke-test image bumps. Postgres stays on major 17; major upgrades
+use planned dump/restore or `pg_upgrade`, never pin bumps.
 
 ## Semaphore SSO
 
@@ -192,14 +197,13 @@ repository's `ansible.cfg` turns on the native
 
 | Key | Value |
 | --- | --- |
-| `ANSIBLE_OPENTELEMETRY_ENABLED` | `true`. The callback runs only when this is set. |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Base OTLP/HTTP URL of the trace receiver (FQDN, no path) |
+| `ANSIBLE_OPENTELEMETRY_ENABLED` | `true`; callback runs only when enabled. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Receiver base OTLP/HTTP URL (FQDN, no path). |
 
-The ansible-converge AppRole reads all three documents. A converge of the OpenBao nodes
-themselves is the one run that does not go through Semaphore: its inputs are
-the seal key and the provisioning identities, which cannot be served by the
-store they unseal, so that play runs from a workstation under the run wrapper
-for secret zero.
+The ansible-converge AppRole reads all three documents. A converge of the
+OpenBao nodes is the one run that does not go through Semaphore. Its inputs are
+the seal key and provisioning identities, which the store they unseal cannot
+serve. That play runs from a workstation under the run wrapper for secret zero.
 
 Two non-negotiable details, both burned this estate before:
 
