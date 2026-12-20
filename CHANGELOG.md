@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.0](https://github.com/dryvist/iac-platform/compare/v1.100.1...v1.101.0) (2026-12-20)
+
+
+### Features
+
+* **semaphore:** add the apps-log-policy converge template ([#1056](https://github.com/dryvist/iac-platform/issues/1056)) ([ce25a87](https://github.com/dryvist/iac-platform/commit/ce25a87af4bd4e6758cf89b9d451c15b23d97c37))
+
 ## [1.100.1](https://github.com/dryvist/iac-platform/compare/v1.100.0...v1.100.1) (2026-12-20)
 
 
