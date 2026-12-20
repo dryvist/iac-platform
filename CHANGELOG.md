@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.100.0](https://github.com/dryvist/iac-platform/compare/v1.99.3...v1.100.0) (2026-12-20)
+
+
+### Features
+
+* **semaphore:** schedule the nightly agent eval run ([#1053](https://github.com/dryvist/iac-platform/issues/1053)) ([7390be1](https://github.com/dryvist/iac-platform/commit/7390be1b3e6b075b645a3b50846fbee28c1715c0))
+
 ## [1.99.3](https://github.com/dryvist/iac-platform/compare/v1.99.2...v1.99.3) (2026-12-20)
 
 
