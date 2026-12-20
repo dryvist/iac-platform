@@ -47,7 +47,7 @@ x-logging: &logging
     # Without this, journald's syslog identifier for every service here is
     # the container's short hash — indistinguishable from any other
     # container in a downstream search or alert, and different on every
-    # recreate. {{.Name}} resolves to each service's own container_name.
+    # recreate. {{.Name}} resolves to each container's runtime name.
     tag: "{{.Name}}"
 
 x-api: &api_env
@@ -70,7 +70,7 @@ x-api: &api_env
   UserValidationType: DEX
   AuthenticationValidationType: DEX
   TerrakubeHostname: terrakube-api.${DOMAIN}
-  AzBuilderExecutorUrl: http://terrakube-executor:8090/api/v1/terraform-rs
+  AzBuilderExecutorUrl: http://terrakube-executor-1:8090/api/v1/terraform-rs
   # The executor is reached on the compose network's private address; the agent
   # URL guard (2.34.0+) blocks private destinations unless this is false.
   # Link-local and metadata addresses stay blocked either way.
@@ -155,6 +155,21 @@ x-executor: &executor_env
   TF_REGISTRY_DISCOVERY_RETRY: "5"
   TF_PROVIDER_DOWNLOAD_RETRY: "5"
 
+x-terrakube-executor-service: &terrakube_executor_service
+  logging: *logging
+  image: azbuilder/executor:${TK_VERSION}
+  environment:
+    <<: [*executor_env]
+  volumes:
+    - executor_plugin_cache:/home/cnb/.terraform.d/plugin-cache
+  depends_on:
+    terrakube-executor-cache-init:
+      condition: service_completed_successfully
+  # Terrakube reaches each executor over the Compose network; do not publish it.
+  # 1g crashed at launch (Paketo fixed regions ~824M + -Xmx512m heap > 1g).
+  mem_limit: 1536m
+  restart: unless-stopped
+
 x-registry: &registry_env
   AzBuilderRegistry: https://terrakube-registry.${DOMAIN}
   AzBuilderApiUrl: https://terrakube-api.${DOMAIN}
@@ -234,24 +249,15 @@ services:
       - executor_plugin_cache:/cache
     restart: "no"
 
-  terrakube-executor:
-    logging: *logging
-    image: azbuilder/executor:${TK_VERSION}
-    environment:
-      <<: [*executor_env]
-    volumes:
-      - executor_plugin_cache:/home/cnb/.terraform.d/plugin-cache
-    depends_on:
-      terrakube-executor-cache-init:
-        condition: service_completed_successfully
-    deploy:
-      replicas: ${TK_EXECUTOR_REPLICAS:-3}
-    # No published ports: executor is compose-internal only (API dials
-    # http://terrakube-executor:8090). The stable service address fans out to
-    # the replicas; each executor accepts one job at a time. Never front it.
-    # 1g crashed at launch (Paketo fixed regions ~824M + -Xmx512m heap > 1g).
-    mem_limit: 1536m
-    restart: unless-stopped
+  # Each service is a distinct Terrakube agent target. Workspaces select one
+  # agent URL in tf-terrakube, so dispatch does not depend on DNS rotation or
+  # keep-alive connection reuse across replicas.
+  terrakube-executor-1:
+    <<: *terrakube_executor_service
+  terrakube-executor-2:
+    <<: *terrakube_executor_service
+  terrakube-executor-3:
+    <<: *terrakube_executor_service
 
   terrakube-registry:
     logging: *logging
