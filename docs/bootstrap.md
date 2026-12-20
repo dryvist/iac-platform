@@ -23,9 +23,11 @@ One-time sequence from zero to a working platform. Ongoing operations live in
    Those two are the only place admin membership is written. The Dex
    connector grants exactly that team, docker-compose composes
    `TERRAKUBE_ADMIN_GROUP` as `${DEX_GITHUB_ORG}:${DEX_GITHUB_TEAM}`, and the
-   `terrakube_team` resource in `tofu/terrakube` builds the same org-qualified
-   name. All three must agree or login succeeds while granting nothing — so
-   they are derived, never written out separately.
+   `terrakube_team` resource in the
+   [`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+   repository builds the same org-qualified name. All three must agree or
+   login succeeds while granting nothing, so they are derived and never
+   written out separately.
 
    A GitHub connector emits an org-qualified group; an OIDC connector emits a
    bare one. Moving off GitHub therefore means changing the team name shape
@@ -40,14 +42,15 @@ One-time sequence from zero to a working platform. Ongoing operations live in
    environment-sourced Docker secrets; neither key is committed. Without them
    the API's `/.well-known/jwks` returns `{"keys":null}` and no run can sign a
    workload-identity JWT.
-4. **RustFS bucket + access key**: create bucket `terrakube` and an access
-   key pair matching `TK_OUTPUT_ACCESS_KEY`/`TK_OUTPUT_SECRET_KEY` in OpenBao
-   (`secret/platform/terrakube/main`; RustFS console at
-   `https://object-storage.<domain>`).
-   When using `aws --endpoint-url https://s3.<domain>`, ensure an unrelated
-   `AWS_SESSION_TOKEN` is unset — RustFS
-   rejects requests carrying an STS session token ("check claims failed /
-   invalid token2").
+4. **Terrakube object-store access key**: configure the access key pair as
+   `TK_OUTPUT_ACCESS_KEY` and `TK_OUTPUT_SECRET_KEY` in OpenBao at
+   `secret/platform/terrakube/main`. When the Compose stack starts,
+   `terrakube-storage-init` creates the versioned bucket named by
+   `TK_OUTPUT_BUCKET_NAME`. Terrakube uses the private endpoint
+   `http://terrakube-storage:9000` inside the stack. When using an AWS client
+   against the store, ensure an unrelated `AWS_SESSION_TOKEN` is unset —
+   RustFS rejects requests carrying an STS session token ("check claims failed
+   / invalid token2").
 5. **Docker engine on the VM**: Docker CE + compose plugin from the official
    Docker apt repo (Debian bookworm's own `docker-compose` is v1 — too old for
    this compose file); deploy user in the `docker` group.
@@ -64,7 +67,9 @@ via the Proxmox API for the one clone).
 ## Bring-up
 
 ```bash
-# Set OPENBAO_TERRAKUBE_NETWORK_WORKSPACE and OPENBAO_TERRAKUBE_AWS_WORKSPACE to declared workspace names first.
+# Set these first:
+# OPENBAO_TERRAKUBE_NETWORK_WORKSPACE and
+# OPENBAO_TERRAKUBE_AWS_WORKSPACE to declared workspace names.
 # Set MEDIA_STACK_REPO_URL to the media-stack repository clone URL first.
 ./scripts/deploy.sh   # compose up (by FQDN)
 ./scripts/openbao-exec-env.sh secret/platform/terrakube/main -- \
@@ -80,20 +85,13 @@ team with no organization-wide permissions. It grants `manage_job` only on the
 listed workspaces. The `clerk_plan_apply` template runs a plan, waits for
 approval by the clerk team, then applies.
 
-## Workspaces-as-code (local state first)
+## Terrakube configuration
 
-```bash
-cd tofu/terrakube
-export TERRAKUBE_ENDPOINT=https://terrakube-api.<domain>
-export TERRAKUBE_TOKEN=<PAT from UI: user settings → API tokens>
-export TF_VAR_openbao_address=https://openbao.<domain>
-tofu init && tofu apply
-```
-
-Then migrate this stack's own state into the instance it just configured:
-uncomment the `cloud {}` block in `providers.tf`, run `tofu login
-terrakube-api.<domain>` once, then `tofu init` and approve the
-state migration.
+The organization, teams, templates, and workspaces are managed in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository. Its `iac-platform` workspace holds the manager's state in
+Terrakube. Workspace configuration is applied from that repository after the
+platform services are available.
 
 ## OpenBao workload roles
 
@@ -111,7 +109,7 @@ secret paths. The workspace receives only these non-secret environment values:
 - `WORKLOAD_IDENTITY_VAULT_ROLE=terrakube-<workspace-name>`
 
 These four `WORKLOAD_IDENTITY_*` / `ENABLE_*` values are set on every workspace
-by `tofu/terrakube/workspaces.tf`, not by hand.
+by the Terrakube configuration repository, not by hand.
 
 `VAULT_ADDR` is the variable name required by Terrakube's native integration;
 the endpoint and implementation are OpenBao. Validate the unauthenticated

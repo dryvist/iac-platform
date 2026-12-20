@@ -107,7 +107,8 @@ task carries, so only the tags you name at launch run:
 
 ```sh
 semaphore-run start --project <project> ai-tags -- --tags hermes_cron_doctor
-semaphore-run start --project <project> apps-tags -- --tags vikunja_webhook_status --limit vikunja_group,localhost
+semaphore-run start --project <project> apps-tags -- \
+  --tags vikunja_webhook_status --limit vikunja_group,localhost
 ```
 
 A launch that names no tags fails in the playbook's first play, before anything

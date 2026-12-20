@@ -1,7 +1,9 @@
 # Fleet State Migration
 
-All eight workspace configurations are declared in `tofu/terrakube`. Code
-conversion does not authorize state or infrastructure changes.
+All eight workspace configurations are declared in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository. Code conversion does not authorize state or infrastructure
+changes.
 
 For each workspace, in an approved production window:
 
@@ -26,7 +28,7 @@ machine path.
 
 ## Break-glass recovery (Terrakube or the platform is down)
 
-Terrakube, its Postgres lock store, RustFS (state + `deployment.json`), and
+Terrakube, its Postgres lock store, its private object-store service, and
 OpenBao all run on guests that `tofu-proxmox` itself provisions. A dead control
 plane therefore cannot be repaired through Terrakube — the tool that would fix
 it depends on the thing that is broken. Two escape hatches exist. Both are
@@ -41,7 +43,9 @@ pool are placeholders):
 
 ```bash
 # on a surviving Proxmox node (proxmox-N)
-pct restore <VMID> /var/lib/vz/dump/vzdump-lxc-<VMID>-<timestamp>.tar.zst --storage <pool>
+pct restore <VMID> \
+  /var/lib/vz/dump/vzdump-lxc-<VMID>-<timestamp>.tar.zst \
+  --storage <pool>
 pct start <VMID>
 ```
 

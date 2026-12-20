@@ -6,8 +6,9 @@ disabled. `terrakube-storage-init` creates a versioned bucket named by the
 existing `TK_OUTPUT_BUCKET_NAME` value and applies the noncurrent-version
 retention rule.
 
-Terrakube's current services continue to use the existing `TK_OUTPUT_*`
-settings. This store is separate and is not wired into their storage settings.
+Terrakube's state, plans, and registry use this private store through the
+`TK_OUTPUT_*` settings. The configured endpoint inside the Compose stack is
+`http://terrakube-storage:9000`.
 
 ## Data location
 
@@ -63,8 +64,8 @@ leaves replica data in place.
    present. Re-establish replication by setting `TK_STORAGE_REPLICA_ENDPOINT`
    and running the Compose deployment again.
 
-Restoring this bucket does not change Terrakube's current storage endpoint;
-the existing `TK_OUTPUT_*` values remain in effect.
+Restoring this bucket leaves Terrakube configured to use the same private
+storage endpoint; the existing `TK_OUTPUT_*` values remain in effect.
 
 ## Variables and secrets
 

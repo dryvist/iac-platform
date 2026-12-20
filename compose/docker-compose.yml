@@ -85,9 +85,8 @@ x-api: &api_env
   # Admin group forwarded by Dex's GitHub connector.
   # Composed, never written out: this must equal the group claim Dex's GitHub
   # connector emits (org-qualified "org:team-slug") and the terrakube_team
-  # resource in tofu/terrakube. Deriving it from the same two variables the
-  # connector uses is what keeps those three in step — a hand-written copy is
-  # how they drifted before.
+  # resource in jpe-opentofu/tf-terrakube. Deriving it from the same two
+  # variables the connector uses keeps the values in step.
   TERRAKUBE_ADMIN_GROUP: ${DEX_GITHUB_ORG}:${DEX_GITHUB_TEAM}
   # Per-job JWTs let executors authenticate to OpenBao without a stored token.
   # The signing key pair is sourced from OpenBao through native compose secrets.

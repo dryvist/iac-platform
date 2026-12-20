@@ -44,15 +44,15 @@ here; all fleet roots use native OpenTofu through Terrakube.
   carries site-specific values and optional overrides.
 - **The compose layer stays imperative** (`scripts/deploy.sh`): it must be
   rebuildable from git + native OpenBao authentication + a vzdump restore even
-  when Terrakube is down. Only `tofu/terrakube/` (workspaces-as-code) uses
-  tofu —
-  and its state self-hosts in Terrakube after bootstrap (see providers.tf).
+  when Terrakube is down. Terrakube organization and workspace configuration
+  is managed in the `jpe-opentofu/tf-terrakube` repository.
 
 ## Layout
 
 - `compose/`: pinned Terrakube, Dex, Valkey, PostgreSQL, and Semaphore stack.
-- `tofu/terrakube/`: organization, team, workspaces, and non-secret OpenBao
-  workload-identity controls.
+- Terrakube organization, teams, workspaces, and non-secret OpenBao
+  workload-identity controls are managed in the `jpe-opentofu/tf-terrakube`
+  repository.
 - `scripts/`: OpenBao environment, deploy, and smoke-test entry points.
 - `docs/`: bootstrap, migration, and operations runbooks.
 
@@ -67,15 +67,16 @@ here; all fleet roots use native OpenTofu through Terrakube.
   site-specific values and optional overrides. Redeploy + smoke test after
   every bump. Manual `pg_dumpall` before major bumps.
 - Conventional commits; GPG-signed; never commit secrets — store references.
-- Onboarding a new consumer root = one `terrakube_workspace_cli` in
-  `workspaces.tf`, an exact-claim OpenBao JWT role in the OpenBao-owning repo,
-  then the consumer's own cloud block. Provider secrets stay in OpenBao.
+- Onboarding a new consumer root = one `terrakube_workspace_cli` in the
+  `jpe-opentofu/tf-terrakube` repository, an exact-claim OpenBao JWT role in
+  the OpenBao-owning repo, then the consumer's own cloud block. Provider
+  secrets stay in OpenBao.
 
 ## Applying
 
-- `tofu/terrakube/` authenticates via `TERRAKUBE_ENDPOINT` + `TERRAKUBE_TOKEN`
-  env vars (PAT from the UI). `TF_VAR_openbao_address` supplies the non-secret
-  internal OpenBao HTTPS endpoint; provider credentials never pass through this
-  configuration.
+- Terrakube configuration authenticates via `TERRAKUBE_ENDPOINT` and
+  `TERRAKUBE_TOKEN` environment variables (PAT from the UI).
+  `TF_VAR_openbao_address` supplies the non-secret internal OpenBao HTTPS
+  endpoint; provider credentials never pass through the configuration.
 - `deploy.sh` needs: OpenBao access for `scripts/openbao-exec-env.sh`, and SSH
   to `<vm-fqdn>`.
