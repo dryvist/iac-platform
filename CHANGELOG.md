@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.99.0](https://github.com/dryvist/iac-platform/compare/v1.98.2...v1.99.0) (2026-12-20)
+
+
+### Features
+
+* run three Terrakube executors ([#1044](https://github.com/dryvist/iac-platform/issues/1044)) ([8a5e6b7](https://github.com/dryvist/iac-platform/commit/8a5e6b7cbadf78032186aef9db25fc4d3d1683df))
+* run three Terrakube executors with static workspace routing ([8a5e6b7](https://github.com/dryvist/iac-platform/commit/8a5e6b7cbadf78032186aef9db25fc4d3d1683df))
+
 ## [1.98.2](https://github.com/dryvist/iac-platform/compare/v1.98.1...v1.98.2) (2026-12-20)
 
 
