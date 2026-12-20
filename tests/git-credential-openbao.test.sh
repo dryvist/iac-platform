@@ -58,7 +58,7 @@ out="$(printf 'protocol=https\nhost=github.com\n\n' | env PATH="$STUB_DIR:$PATH"
 
 # A path-scoped request mints for its organization, passes the read map as
 # JSON on stdin, and keeps both OpenBao and GitHub tokens out of curl argv.
-read_permissions='{"contents":"read","metadata":"read","pull_requests":"read","issues":"read","actions":"read","checks":"read","statuses":"read","security_events":"read","vulnerability_alerts":"read"}'
+read_permissions='{"contents":"read","metadata":"read"}'
 CURL_ARGS_FILE="$STUB_DIR/curl-args"
 CURL_BODY_FILE="$STUB_DIR/curl-body"
 out="$(printf 'protocol=https\nhost=github.com\npath=jpe-ansible/some-repo.git\n\n' | env PATH="$STUB_DIR:$PATH" \

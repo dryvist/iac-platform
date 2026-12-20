@@ -68,9 +68,8 @@ fi
 [ -n "${bao_token}" ] || die "AppRole login failed"
 
 if [ "$has_path" = true ]; then
-  # Keep this map aligned with openbao_github_read_permissions. The raw token
-  # endpoint accepts the owner from Git's path while granting read access only.
-  permissions='{"contents":"read","metadata":"read","pull_requests":"read","issues":"read","actions":"read","checks":"read","statuses":"read","security_events":"read","vulnerability_alerts":"read"}'
+  # This map must equal openbao_semaphore_github_raw_read_permissions; the execution plane's OpenBao policy accepts only that exact map on github/token.
+  permissions='{"contents":"read","metadata":"read"}'
   request_body="$(jq -cn --arg org "$owner" --argjson permissions "$permissions" \
     '{org_name: $org, permissions: $permissions}')"
   bao_token_config="${bao_token//\\/\\\\}"

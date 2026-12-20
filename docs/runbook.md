@@ -109,7 +109,7 @@ on exit). `compose/semaphore/Dockerfile` adds the tools that script needs
 github.com in system git config with path-aware requests, so every clone and
 submodule update mints an ephemeral GitHub App installation token from
 OpenBao's GitHub secrets engine for the repository owner's organization. The
-helper grants the all-repository read permissions, so a checkout can read a
+helper requests only contents and metadata read, so a checkout can read a
 private repository and cannot write one. Nothing is written to disk. The
 AppRole policy grants access to the raw token path, and the helper uses the
 named read permission set when Git does not provide a repository path.
