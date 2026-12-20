@@ -68,7 +68,8 @@ Providers persist in the `executor_plugin_cache` volume (`TF_PLUGIN_CACHE_DIR`).
 
 Renovate tracks pin defaults in `compose/.env.example`. `deploy.sh` loads
 it before site values and overrides in gitignored `compose/.env`. Smoke-test
-after bumps; take `pg_dumpall` before major-version bumps.
+after image bumps; take `pg_dumpall` before any planned major-version migration.
+Postgres stays on major 17; a major upgrade is a planned migration (dump and restore, or `pg_upgrade`), never a pin bump.
 
 ## Semaphore SSO
 
