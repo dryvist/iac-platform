@@ -3,7 +3,7 @@
 # Every Ansible template is a `bash` template invoking the recap wrapper, never
 # `ansible-playbook` and never run-ansible.sh directly:
 #
-#   semaphore-run-ansible.sh ./scripts/run-ansible.sh <playbook> --limit <hosts>,localhost --diff
+#   semaphore-run-ansible.sh ./scripts/run-ansible.sh <playbook> --limit <hosts>[,localhost] --diff
 #
 # The wrapper is baked into the image at /usr/local/bin by
 # compose/semaphore/Dockerfile, so it is named without a path: `bash <name>`
@@ -73,17 +73,16 @@ locals {
   }
 }
 
-# A limit that already names localhost would produce `localhost,localhost`, and
-# an empty one would drop the real hosts entirely — the exact footgun the
-# wrapper's third rule exists to catch. Fail at plan time instead.
+# The wrapper appends localhost to host limits. A local-only limit already
+# names it and stays single; an empty limit would drop the real hosts entirely.
 resource "terraform_data" "limit_guard" {
   lifecycle {
     precondition {
       condition = alltrue([
         for k, t in local.ansible_templates :
-        length(trimspace(t.limit)) > 0 && !strcontains(t.limit, "localhost")
+        length(trimspace(t.limit)) > 0 && (!strcontains(t.limit, "localhost") || t.limit == "localhost")
       ])
-      error_message = "Every ansible_templates entry needs a non-empty limit that does not itself name localhost; the argument list appends it."
+      error_message = "Every ansible_templates entry needs a non-empty host limit without localhost, except for the local-only limit \"localhost\"."
     }
     # `secrets`: openbao*-tagged apps runs only.
     precondition {
@@ -133,7 +132,7 @@ resource "semaphoreui_project_template" "ansible" {
     try(each.value.runner, ["./scripts/run-ansible.sh"]),
     [each.value.playbook],
     try(each.value.tags, null) != null ? ["--tags", each.value.tags] : [],
-    ["--limit", "${each.value.limit},localhost"],
+    ["--limit", each.value.limit == "localhost" ? "localhost" : "${each.value.limit},localhost"],
     try(each.value.diff, true) ? ["--diff"] : [],
     try(each.value.extra_args, []),
   )
