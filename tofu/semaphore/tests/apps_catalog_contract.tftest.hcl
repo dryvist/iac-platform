@@ -500,7 +500,7 @@ run "generator_integration" {
     condition = (
       strcontains(file("${path.module}/../../../templates-catalog.tf"), "local.ansible_templates_homelab_apps,") &&
       can(regex("ansible-homelab-apps\\s*=\\s*\"apps\"", file("${path.module}/../../../project.tf"))) &&
-      strcontains(file("${path.module}/../../../templates.tf"), "[\"--limit\", \"$${each.value.limit},localhost\"]") &&
+      strcontains(file("${path.module}/../../../templates.tf"), "[\"--limit\", each.value.limit == \"localhost\" ? \"localhost\" : \"$${each.value.limit},localhost\"]") &&
       strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.allow_override_args_in_task, true)")
       && strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.runner, [\"./scripts/run-ansible.sh\"])")
     )

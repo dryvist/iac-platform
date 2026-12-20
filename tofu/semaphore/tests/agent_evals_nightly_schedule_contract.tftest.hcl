@@ -9,10 +9,10 @@ run "agent_evals_nightly_schedule_contract" {
     condition = can(regex(
       "agent-evals-nightly = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/agent-evals-nightly.yml\"[\\s\\S]*?limit\\s*=\\s*\"localhost\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true",
       file("${path.module}/../../../templates-catalog-ai-scheduled.tf")
-    )) && strcontains(
+      )) && strcontains(
       file("${path.module}/../../../templates-catalog-ai-scheduled.tf"),
       "Runs the nightly agent eval matrix and the Sunday acceptance bar; results go to Splunk."
-    ) && strcontains(
+      ) && strcontains(
       file("${path.module}/../../../templates-catalog.tf"),
       "local.ansible_templates_ai_scheduled"
     )
@@ -23,7 +23,7 @@ run "agent_evals_nightly_schedule_contract" {
     condition = can(regex(
       "agent-evals-nightly\\s*=\\s*\"19 4 \\* \\* \\*\"",
       file("${path.module}/../../../schedules.tf")
-    )) && can(regex(
+      )) && can(regex(
       "scheduled_mutating_templates = \\[[^\\]]*\"agent-evals-nightly\"",
       file("${path.module}/../../../schedules.tf")
     ))
@@ -56,7 +56,7 @@ run "agent_evals_nightly_schedule_contract" {
     condition = strcontains(
       file("${path.module}/../../../templates.tf"),
       "each.value.limit == \"localhost\" ? \"localhost\" : \"$${each.value.limit},localhost\""
-    ) && strcontains(
+      ) && strcontains(
       file("${path.module}/../../../templates.tf"),
       "t.limit == \"localhost\""
     )
