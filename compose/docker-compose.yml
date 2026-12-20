@@ -9,7 +9,8 @@
 #     to back onto.
 #   - TK_OUTPUT_* selects the object store Terrakube uses for state, outputs
 #     and modules. terrakube-storage is this stack's private versioned store
-#     on the guest data disk; TK_OUTPUT_* can name it.
+#     in a named volume on the guest's Docker data root, which is on the data
+#     disk; TK_OUTPUT_* can name it.
 #   - no openldap: Dex brokers human authentication through its GitHub and
 #     Authelia connectors (dex/config.yaml); the GitHub team claim is
 #     Terrakube's admin group.
@@ -300,7 +301,7 @@ services:
       RUSTFS_ADDRESS: ":9000"
       RUSTFS_CONSOLE_ENABLE: "false"
     volumes:
-      - ${TK_STORAGE_DATA_DIR:?TK_STORAGE_DATA_DIR must point to the mounted VM data disk}:/data
+      - terrakube-storage-data:/data
     mem_limit: 1024m
     restart: unless-stopped
     healthcheck:
@@ -750,6 +751,7 @@ volumes:
   semaphore_runner_data:
   executor_plugin_cache:
   dex_data:
+  terrakube-storage-data:
 
 # Docker Compose materializes these environment-sourced values as read-only
 # files under /run/secrets. The values are injected from OpenBao for deploy and

@@ -11,11 +11,9 @@ settings. This store is separate and is not wired into their storage settings.
 
 ## Data location
 
-Set `TK_STORAGE_DATA_DIR` in the ignored `compose/.env` to a directory on the
-VM's mounted data disk. Mount that disk before deploying the stack, create the
-directory, and set its owner to UID and GID `10001`, which RustFS uses inside
-the container. The Compose file has no default for this path and refuses to
-render when it is unset.
+The service stores data in the named Docker volume `terrakube-storage-data`.
+Docker keeps named volumes under its data root, which resides on the guest's
+data disk. The store has no host directory path to configure.
 
 ## Versioning and retention
 
@@ -46,9 +44,8 @@ leaves replica data in place.
 
 ## Restore
 
-1. Mount the VM data disk at `TK_STORAGE_DATA_DIR` and restore its data when a
-   disk snapshot is available. Start the Compose stack so RustFS and its bucket
-   initializer become ready.
+1. Restore the guest's data disk from a snapshot when one is available. Start
+   the Compose stack so RustFS and its bucket initializer become ready.
 2. When the local data is unavailable, configure RustFS client aliases named
    `local` and `replica` using the values listed below. List versions for each
    required object in the replica and choose the version to restore.
@@ -77,15 +74,14 @@ there; no secret values belong in this repository.
 
 - `TK_STORAGE_VERSION` and `TK_STORAGE_INIT_VERSION`: image pins in
   `compose/.env.example`.
-- `TK_STORAGE_DATA_DIR`: required path in ignored `compose/.env`; it has no
-  default.
 - `TK_STORAGE_ROOT_USER` and `TK_STORAGE_ROOT_PASSWORD`: OpenBao keys with the
   same names.
-- `TK_STORAGE_NONCURRENT_DAYS`: optional Compose value; it defaults to `90`.
-- `TK_STORAGE_REPLICA_ENDPOINT`: optional value in ignored `compose/.env`; an
-  empty value disables replication.
+- `TK_STORAGE_NONCURRENT_DAYS`: nonsecret example value `90` in
+  `compose/.env.example`.
+- `TK_STORAGE_REPLICA_ENDPOINT`: nonsecret example value is empty in
+  `compose/.env.example`; an empty value disables replication.
 - `TK_STORAGE_REPLICA_BUCKET`: required in `compose/.env` when replication is
-  enabled.
+  enabled; the nonsecret example value is empty in `compose/.env.example`.
 - `TK_STORAGE_REPLICA_ACCESS_KEY` and `TK_STORAGE_REPLICA_SECRET_KEY`: OpenBao
   keys with the same names. The target credential needs write access for
   replication and version-list/read access for recovery.
