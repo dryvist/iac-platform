@@ -141,7 +141,7 @@ check "--restart requires a service name" 2 "usage: deploy.sh" \
 check "--restart passes the same guards before recreating" 1 "DEPLOY_HOST missing" \
   env -u DEPLOY_HOST "${prereqs[@]}" \
   OPENBAO_APPROLE_SEMAPHORE_ROLE_ID=plane-role OPENBAO_APPROLE_SEMAPHORE_SECRET_ID=plane-secret \
-  bash "$REPO_ROOT/scripts/deploy.sh" --inner terrakube-executor
+  bash "$REPO_ROOT/scripts/deploy.sh" --inner terrakube-executor-1
 
 # The deploy reads the stack's own two paths and nothing else: no
 # run-environment document is in its exec chain.
