@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Post-deploy smoke test. Everything by FQDN behind the wildcard cert — if a
-# check fails on TLS or DNS, the tofu-proxmox ingress rows/apply are the
-# first suspects; if only the S3 checks fail, RustFS compatibility is (see
-# runbook.md "RustFS compatibility" — the #1 MVP risk). OpenBao OIDC and
-# Terrakube workload-identity discovery are checked explicitly below.
+# Post-deploy smoke test. HTTP health checks use FQDNs behind the wildcard
+# cert — if one fails on TLS or DNS, the tofu-proxmox ingress rows/apply are
+# the first suspects. The private-store check runs from Compose against
+# terrakube-storage; see runbook.md "RustFS compatibility" for failures.
+# OpenBao OIDC and Terrakube workload-identity discovery are also checked
+# explicitly below.
 set -euo pipefail
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN="${DOMAIN:?run under openbao-exec-env (real domain never committed)}"
-BUCKET="terrakube"
 FAIL=0
 
 check() { # name url expected-code-regex
@@ -31,20 +32,44 @@ check "workload JWKS"       "https://terrakube-api.${DOMAIN}/.well-known/jwks"  
 check "OpenBao OIDC"        "${OPENBAO_OIDC_ISSUER:?missing OpenBao OIDC issuer}/.well-known/openid-configuration" '^200$'
 check "semaphore"           "https://semaphore.${DOMAIN}/api/ping"                  '^200$'
 
-echo "== RustFS S3 (state storage) — write/read/delete roundtrip =="
+echo "== Terrakube private store — write/read/delete roundtrip =="
 # Uses the same credentials the executor uses, from OpenBao; run under:
 #   \
 #     scripts/openbao-exec-env.sh secret/platform/terrakube/main -- scripts/smoke-test.sh
 if [[ -n "${TK_OUTPUT_ACCESS_KEY:-}" ]]; then
-  export AWS_ACCESS_KEY_ID="$TK_OUTPUT_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$TK_OUTPUT_SECRET_KEY"
-  S3=(aws --endpoint-url "https://s3.${DOMAIN}" --region us-east-1 s3)
-  probe="smoke-test-$(date +%s)"
-  if echo "terrakube-smoke" | "${S3[@]}" cp - "s3://${BUCKET}/${probe}" >/dev/null \
-     && [[ "$("${S3[@]}" cp "s3://${BUCKET}/${probe}" - 2>/dev/null)" == "terrakube-smoke" ]] \
-     && "${S3[@]}" rm "s3://${BUCKET}/${probe}" >/dev/null; then
-    echo "ok   S3 write/read/delete via https://s3.${DOMAIN}"
+  compose=(docker --host "${DEPLOY_HOST:?DEPLOY_HOST missing from OpenBao}" compose
+    --project-name iac-platform
+    --project-directory "$REPO_ROOT/compose"
+    --env-file "$REPO_ROOT/compose/.env.example"
+    --env-file "$REPO_ROOT/compose/.env")
+  if "${compose[@]}" run --rm --no-deps -T -i \
+    -e TK_OUTPUT_ENDPOINT \
+    -e TK_OUTPUT_ACCESS_KEY \
+    -e TK_OUTPUT_SECRET_KEY \
+    --entrypoint /bin/sh terrakube-storage-init -e <<'PRIVATE_STORE_SMOKE'
+      : "${TK_OUTPUT_ENDPOINT:?TK_OUTPUT_ENDPOINT missing from OpenBao}"
+      : "${TK_OUTPUT_ACCESS_KEY:?TK_OUTPUT_ACCESS_KEY missing from OpenBao}"
+      : "${TK_OUTPUT_SECRET_KEY:?TK_OUTPUT_SECRET_KEY missing from OpenBao}"
+      : "${TK_OUTPUT_BUCKET_NAME:?TK_OUTPUT_BUCKET_NAME missing from Compose env}"
+      : "${TK_OUTPUT_BUCKET_REGION:?TK_OUTPUT_BUCKET_REGION missing from Compose env}"
+      rc alias set local "$TK_OUTPUT_ENDPOINT" "$TK_OUTPUT_ACCESS_KEY" "$TK_OUTPUT_SECRET_KEY" \
+        --region "$TK_OUTPUT_BUCKET_REGION" --bucket-lookup path
+      probe="smoke-test-$(date +%s)"
+      object="local/${TK_OUTPUT_BUCKET_NAME}/${probe}"
+      if printf "%s" "terrakube-smoke" | rc pipe "$object" \
+        && actual="$(rc cat "$object")" \
+        && [ "$actual" = "terrakube-smoke" ]; then
+        rc rm "$object"
+      else
+        rc rm "$object" >/dev/null 2>&1 || true
+        echo "S3 write/read/delete via the private store failed." >&2
+        exit 1
+      fi
+PRIVATE_STORE_SMOKE
+  then
+    echo "ok   S3 write/read/delete via the private store"
   else
-    echo "FAIL S3 roundtrip via https://s3.${DOMAIN}"
+    echo "FAIL S3 write/read/delete via the private store"
     FAIL=1
   fi
 else

@@ -68,7 +68,7 @@ via the Proxmox API for the one clone).
 # Set MEDIA_STACK_REPO_URL to the media-stack repository clone URL first.
 ./scripts/deploy.sh   # compose up (by FQDN)
 ./scripts/openbao-exec-env.sh secret/platform/terrakube/main -- \
-  ./scripts/smoke-test.sh                 # health + S3 roundtrip
+  ./scripts/smoke-test.sh                 # health + Terrakube private-store roundtrip
 ```
 
 Browser: `https://terrakube.<domain>` → Login with OpenBao → authenticate with
