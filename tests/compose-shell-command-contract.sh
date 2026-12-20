@@ -56,5 +56,13 @@ unless storage_command.is_a?(Psych::Nodes::Sequence) &&
   abort "storage initialization command must be a one-element YAML list"
 end
 
+storage_command_text = storage_command.children.first.value
+unless storage_command_text.include?("lifecycle rule import")
+  abort "storage initialization command must import the lifecycle rule"
+end
+if storage_command_text.include?("lifecycle rule add")
+  abort "storage initialization command must not add lifecycle rules"
+end
+
 puts "compose-shell-command-contract: checked #{shell_command_services.length} shell command services; all commands use list form"
 RUBY

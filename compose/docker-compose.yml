@@ -332,15 +332,10 @@ services:
           --region "$${TK_OUTPUT_BUCKET_REGION}" --bucket-lookup path
         rc bucket create "$$bucket" --ignore-existing --with-versioning
         rc bucket version enable "$$bucket"
-        if rc bucket lifecycle rule list "$$bucket" | grep -Fq terrakube-noncurrent-retention; then
-          rc bucket lifecycle rule edit "$$bucket" --id terrakube-noncurrent-retention \
-            --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
-            --expired-object-delete-marker true
-        else
-          rc bucket lifecycle rule add "$$bucket" --id terrakube-noncurrent-retention \
-            --noncurrent-expiry-days "$${TK_STORAGE_NONCURRENT_DAYS}" \
-            --expired-object-delete-marker
-        fi
+        lifecycle_file=/home/rc/.config/rc/terrakube-noncurrent-retention.json
+        printf '{"rules":[{"id":"terrakube-noncurrent-retention","status":"Enabled","noncurrentVersionExpiration":{"noncurrentDays":%s},"expiredObjectDeleteMarker":true}]}\n' \
+          "$${TK_STORAGE_NONCURRENT_DAYS}" > "$$lifecycle_file"
+        rc bucket lifecycle rule import "$$bucket" "$$lifecycle_file"
         if [ -n "$${TK_STORAGE_REPLICA_ENDPOINT}" ]; then
           : "$${TK_STORAGE_REPLICA_BUCKET:?TK_STORAGE_REPLICA_BUCKET is required when replication is enabled}"
           : "$${TK_STORAGE_REPLICA_ACCESS_KEY:?TK_STORAGE_REPLICA_ACCESS_KEY is required when replication is enabled}"
