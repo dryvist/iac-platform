@@ -7,6 +7,7 @@ locals {
     "apps-agent-sandbox-credentials",
     "ai-laya-finetune-collect",
     "agent-evals-nightly",
+    "agent-evals-weekly",
     "ai-llm-model-campaign-nightly",
     "proxmox-upgrade",
     "apps-upgrade",
@@ -32,6 +33,7 @@ locals {
 
   schedule_crons = {
     agent-evals-nightly            = "19 4 * * *"
+    agent-evals-weekly             = "23 5 * * 0"
     ai-llm-model-campaign-nightly  = "17 */6 * * *"
     apps-agent-sandbox-credentials = "13 4,16 * * *"
     apps-verify-grafana-dashboards = "17 6 * * *"
