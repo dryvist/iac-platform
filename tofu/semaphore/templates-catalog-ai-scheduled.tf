@@ -17,6 +17,15 @@ locals {
       description = "Collect detached Laya fine-tune jobs and restore services."
     }
 
+    agent-evals-nightly = {
+      repository       = "ansible-proxmox-ai"
+      playbook         = "playbooks/agent-evals-nightly.yml"
+      limit            = "localhost"
+      mutating         = true
+      schedule_enabled = true
+      description      = "Runs the nightly agent eval matrix and the Sunday acceptance bar; results go to Splunk."
+    }
+
     # Fixed inputs keep the unattended run to one recipe on the medium llama.cpp
     # lane. The wrapper appends localhost to the selected target limit.
     ai-llm-model-campaign-nightly = {
