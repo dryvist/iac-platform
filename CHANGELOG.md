@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.3](https://github.com/dryvist/iac-platform/compare/v1.99.2...v1.99.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **semaphore:** mint the git read credential for the requested repository's org ([#1050](https://github.com/dryvist/iac-platform/issues/1050)) ([ec8111f](https://github.com/dryvist/iac-platform/commit/ec8111f031552530d0a601ae10739f139e3ddf89))
+
 ## [1.99.2](https://github.com/dryvist/iac-platform/compare/v1.99.1...v1.99.2) (2026-12-20)
 
 
