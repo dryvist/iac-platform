@@ -27,7 +27,7 @@ direnv allow   # uses the committed .envrc → nix flake dev shell
 # Force-recreate one service only (e.g. a hung executor); name must be a compose service:
 ./scripts/deploy.sh --restart terrakube-executor-1
 ./scripts/openbao-exec-env.sh secret/platform/terrakube/main -- \
-  ./scripts/smoke-test.sh    # health + S3 state-storage roundtrip
+  ./scripts/smoke-test.sh    # health + Terrakube private-store roundtrip
 ```
 
 Consumer repos point their `cloud {}` block at
