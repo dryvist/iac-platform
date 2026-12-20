@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.102.0](https://github.com/dryvist/iac-platform/compare/v1.101.0...v1.102.0) (2026-12-20)
+
+
+### Features
+
+* **semaphore:** give agent eval templates a 3300 s rail and add the weekly pass ([#1058](https://github.com/dryvist/iac-platform/issues/1058)) ([f9b4237](https://github.com/dryvist/iac-platform/commit/f9b4237e632b14c1362c53e122029759e31fada2))
+
 ## [1.101.0](https://github.com/dryvist/iac-platform/compare/v1.100.1...v1.101.0) (2026-12-20)
 
 
