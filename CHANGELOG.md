@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.1](https://github.com/dryvist/iac-platform/compare/v1.98.0...v1.98.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **compose:** pin Postgres to major 17 to match its data ([#1040](https://github.com/dryvist/iac-platform/issues/1040)) ([d77506f](https://github.com/dryvist/iac-platform/commit/d77506f0fa0908966f8f83d34e4a0d9810fdb96d))
+
 ## [1.98.0](https://github.com/dryvist/iac-platform/compare/v1.97.0...v1.98.0) (2026-12-20)
 
 
