@@ -237,7 +237,6 @@ services:
   terrakube-executor:
     logging: *logging
     image: azbuilder/executor:${TK_VERSION}
-    container_name: terrakube-executor
     environment:
       <<: [*executor_env]
     volumes:
@@ -245,8 +244,11 @@ services:
     depends_on:
       terrakube-executor-cache-init:
         condition: service_completed_successfully
+    deploy:
+      replicas: ${TK_EXECUTOR_REPLICAS:-3}
     # No published ports: executor is compose-internal only (API dials
-    # http://terrakube-executor:8090). Never front this service.
+    # http://terrakube-executor:8090). The stable service address fans out to
+    # the replicas; each executor accepts one job at a time. Never front it.
     # 1g crashed at launch (Paketo fixed regions ~824M + -Xmx512m heap > 1g).
     mem_limit: 1536m
     restart: unless-stopped

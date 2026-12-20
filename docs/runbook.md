@@ -57,9 +57,22 @@ inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → workspaces re-appl
 - **PAT_SECRET / INTERNAL_SECRET rotation invalidates every issued Terrakube
   token** (user PATs) — plan for re-login on every machine.
 
-## Executor provider cache
+## Executor pool and provider cache
+
+`TK_EXECUTOR_REPLICAS` sets the static Terrakube executor pool size (default 3).
+The API keeps one Compose service URL for dispatch, and Terrakube 2.33+ limits
+each replica to one active job while retrying a busy executor. Terrakube still
+serializes runs per workspace, so the pool allows up to three independent
+workspaces to run at once. The pool uses Compose service discovery rather than
+container names or published executor ports. Terrakube's [ephemeral executor
+mode](https://docs.terrakube.io/getting-started/deployment/ephemeral-agents)
+creates Kubernetes Jobs and requires Kubernetes service-account and RBAC
+configuration, so it does not apply to this Compose stack.
 
 Providers persist in the `executor_plugin_cache` volume (`TF_PLUGIN_CACHE_DIR`).
+OpenTofu 1.10 and later use filesystem locking for concurrent access to the
+global provider cache, so concurrent `tofu init` operations can share this
+volume on a filesystem that supports locks ([OpenTofu release notes](https://opentofu.org/docs/v1.10/intro/whats-new/#global-provider-cache-lock)).
 `terrakube-executor-cache-init` sets its owner on a full `deploy.sh` (not
 `--restart`). `TF_REGISTRY_CLIENT_TIMEOUT`, `TF_REGISTRY_DISCOVERY_RETRY` and
 `TF_PROVIDER_DOWNLOAD_RETRY` retry through brief WAN loss.
