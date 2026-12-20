@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.0](https://github.com/dryvist/iac-platform/compare/v1.97.0...v1.98.0) (2026-12-20)
+
+
+### Features
+
+* **compose:** add private versioned Terrakube storage ([#1037](https://github.com/dryvist/iac-platform/issues/1037)) ([acf7d0f](https://github.com/dryvist/iac-platform/commit/acf7d0f4042406a31ec0dba6dc64d073096a88ae))
+
 ## [1.97.0](https://github.com/dryvist/iac-platform/compare/v1.96.1...v1.97.0) (2026-12-19)
 
 
