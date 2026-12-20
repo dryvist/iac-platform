@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.2](https://github.com/dryvist/iac-platform/compare/v1.99.1...v1.99.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **smoke-test:** prove state storage against the stack's private store ([#1048](https://github.com/dryvist/iac-platform/issues/1048)) ([c035dbe](https://github.com/dryvist/iac-platform/commit/c035dbe73c8284f4a71c495f1f07f85d6a6eb9d5))
+
 ## [1.99.1](https://github.com/dryvist/iac-platform/compare/v1.99.0...v1.99.1) (2026-12-20)
 
 
