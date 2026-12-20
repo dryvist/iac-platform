@@ -30,6 +30,18 @@ locals {
       description      = "LXC-side baseline converge (apt cache/proxy, phase-1 package caches, Zot, syslog forwarder, RustFS, PBS, ssh_ca_trust/ntp/node_exporter/cadvisor on LXCs), via --tags baseline,apt_proxy,apt_cacher_ng,package_caches,zot,syslog_forwarder,object-storage,pbs."
     }
 
+    apps-log-policy = {
+      repository       = "ansible-proxmox-apps"
+      playbook         = "playbooks/site.yml"
+      limit            = "managed_linux_guests"
+      tags             = "log_policy"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      rail_sec         = 1800
+      description      = "Converges journald and logrotate policy on managed Linux guests only."
+    }
+
     # site/01-baseline-infra.yml's node_exporter play alone, on every guest.
     apps-node-exporter = {
       repository       = "ansible-proxmox-apps"
