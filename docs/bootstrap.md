@@ -116,7 +116,12 @@ the endpoint and implementation are OpenBao. Validate the unauthenticated
 Terrakube `/.well-known/openid-configuration` and `/.well-known/jwks` endpoints,
 then prove cross-workspace denial before migrating state.
 
-## Per-machine login (any machine, zero keychain)
+## Per-machine login (human-only, any machine, zero keychain)
+
+Agents never run or request a browser `tofu login`: they use the Terrakube
+team token from the secret store, and every plan, apply and state read runs
+through Terrakube. Procedure: the operator's `secrets` skill, section
+Terrakube (agents).
 
 ```bash
 tofu login terrakube-api.<domain>

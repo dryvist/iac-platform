@@ -35,7 +35,11 @@ here; all fleet roots use native OpenTofu through Terrakube.
   Terrakube jobs exchange their signed workspace identity for a
   short-lived, least-privilege OpenBao token. Never store provider credentials
   as Terrakube workspace variables; workspaces contain only the four non-secret
-  dynamic-credential controls. Humans `tofu login` once per machine (browser).
+  dynamic-credential controls. Human-only: `tofu login` once per machine
+  (browser). Agents never run or request a browser `tofu login`: they use the
+  Terrakube team token from the secret store, and every plan, apply and state
+  read runs through Terrakube. Procedure: the operator's `secrets` skill,
+  section Terrakube (agents).
   There is deliberately no CI plan/apply and no CI token.
 - **Secrets never in git plaintext**: deploy-time secrets live in OpenBao
   (`secret/platform/terrakube/main`), fetched at deploy by
