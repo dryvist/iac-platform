@@ -2,9 +2,10 @@
 # environments, templates and schedules that were previously a manual UI
 # checklist in docs/runbook.md.
 #
-# Structured as a sibling of tofu/terrakube/: an application's internal state
-# declared through its own REST API, with the API credential read ephemerally
-# from OpenBao so it never lands in state.
+# This root declares its own REST API-managed application state. Terrakube
+# organization and workspace configuration lives in a separate repository.
+# The API credential is read ephemerally from OpenBao so it never lands in
+# state.
 terraform {
   required_version = ">= 1.11"
 

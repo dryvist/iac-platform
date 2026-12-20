@@ -23,9 +23,11 @@ One-time sequence from zero to a working platform. Ongoing operations live in
    Those two are the only place admin membership is written. The Dex
    connector grants exactly that team, docker-compose composes
    `TERRAKUBE_ADMIN_GROUP` as `${DEX_GITHUB_ORG}:${DEX_GITHUB_TEAM}`, and the
-   `terrakube_team` resource in `tofu/terrakube` builds the same org-qualified
-   name. All three must agree or login succeeds while granting nothing — so
-   they are derived, never written out separately.
+   `terrakube_team` resource in the
+   [`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+   repository builds the same org-qualified name. All three must agree or
+   login succeeds while granting nothing, so they are derived and never
+   written out separately.
 
    A GitHub connector emits an org-qualified group; an OIDC connector emits a
    bare one. Moving off GitHub therefore means changing the team name shape
@@ -80,20 +82,13 @@ team with no organization-wide permissions. It grants `manage_job` only on the
 listed workspaces. The `clerk_plan_apply` template runs a plan, waits for
 approval by the clerk team, then applies.
 
-## Workspaces-as-code (local state first)
+## Terrakube configuration
 
-```bash
-cd tofu/terrakube
-export TERRAKUBE_ENDPOINT=https://terrakube-api.<domain>
-export TERRAKUBE_TOKEN=<PAT from UI: user settings → API tokens>
-export TF_VAR_openbao_address=https://openbao.<domain>
-tofu init && tofu apply
-```
-
-Then migrate this stack's own state into the instance it just configured:
-uncomment the `cloud {}` block in `providers.tf`, run `tofu login
-terrakube-api.<domain>` once, then `tofu init` and approve the
-state migration.
+The organization, teams, templates, and workspaces are managed in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository. Its `iac-platform` workspace holds the manager's state in
+Terrakube. Workspace configuration is applied from that repository after the
+platform services are available.
 
 ## OpenBao workload roles
 
@@ -111,7 +106,7 @@ secret paths. The workspace receives only these non-secret environment values:
 - `WORKLOAD_IDENTITY_VAULT_ROLE=terrakube-<workspace-name>`
 
 These four `WORKLOAD_IDENTITY_*` / `ENABLE_*` values are set on every workspace
-by `tofu/terrakube/workspaces.tf`, not by hand.
+by the Terrakube configuration repository, not by hand.
 
 `VAULT_ADDR` is the variable name required by Terrakube's native integration;
 the endpoint and implementation are OpenBao. Validate the unauthenticated

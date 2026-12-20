@@ -1,7 +1,9 @@
 # Targeted apply
 
-The `Plan and apply (targeted)` Terrakube template (declared in
-`tofu/terrakube/templates.tf`) has the same flow and the same approval gate as
+The `Plan and apply (targeted)` Terrakube template (declared in the
+`templates.tf` file in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository) has the same flow and the same approval gate as
 `Plan and apply`: the approval step before the apply is held by the
 `TERRAFORM_CLI` team. It carries no targets of its own. The target list is
 supplied per job as the job's `targetAddrs` attribute, a list of resource

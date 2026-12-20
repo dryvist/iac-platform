@@ -45,10 +45,10 @@ staticClients:
 connectors:
   # GitHub, because the group claim it emits is the one the rest of the stack
   # is built around: TERRAKUBE_ADMIN_GROUP in the compose env and the
-  # terrakube_team resource in tofu/terrakube are both the org-qualified
-  # "org:team-slug" that this connector forwards. An OIDC connector emits a
-  # bare group instead, so swapping connectors alone silently breaks admin
-  # membership while login itself still appears to work.
+  # terrakube_team resource in jpe-opentofu/tf-terrakube use the same
+  # org-qualified "org:team-slug" shape forwarded by this connector. An OIDC
+  # connector emits a bare group, so swapping connectors can break admin
+  # membership while login still succeeds.
   #
   # Org and team are NOT written here. They come from the same two variables
   # the compose file composes TERRAKUBE_ADMIN_GROUP from, so the group this

@@ -1,7 +1,9 @@
 # Fleet State Migration
 
-All eight workspace configurations are declared in `tofu/terrakube`. Code
-conversion does not authorize state or infrastructure changes.
+All eight workspace configurations are declared in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository. Code conversion does not authorize state or infrastructure
+changes.
 
 For each workspace, in an approved production window:
 

@@ -47,8 +47,10 @@ and the RustFS `terrakube` bucket (tfstate/outputs). Layers:
    `deploy.sh` is deliberately imperative and never depends on Terrakube.
 
 Restore drill: restore VM from vzdump → stack auto-starts → if postgres is
-inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → workspaces re-apply from
-`tofu/terrakube` on local state if needed.
+inconsistent, `gunzip -c pg_dumpall-<date>.sql.gz | psql` → resume workspace
+configuration from the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository if needed.
 
 ## Secret rotation
 
@@ -129,9 +131,11 @@ Run refs, preview-ref runs and the task-duration rail:
 **Nothing is created in the Semaphore UI.** The projects (one per run lane,
 listed in `tofu/semaphore/project.tf`), repositories,
 inventories, environments, templates and schedules are declared in
-`tofu/semaphore/` and applied as a Terrakube job, the same way `tofu/terrakube/`
-declares Terrakube's own organization and workspaces. Creating any of these by
-hand produces an object OpenTofu does not manage and will not reconcile.
+`tofu/semaphore/` and applied as a Terrakube job. The
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository declares Terrakube's organization and workspaces. Creating any of
+these by hand produces an object OpenTofu does not manage and will not
+reconcile.
 A template that changes project gets a new numeric id on apply, so anything
 that dispatches by template id needs its id map republished after that apply.
 
@@ -229,7 +233,7 @@ call the wrapper instead of `run-ansible.sh` directly.
   `authelia` connector authenticates but does not yet carry an org-qualified
   group Terrakube's admin check accepts (see the connector's own comment) —
   reshaping Authelia's group claim, or accepting a bare-group admin check
-  change in tofu/terrakube, is still open.
+  change in the Terrakube configuration repository, is still open.
 - Prometheus scrape (Spring actuator + cAdvisor) via the existing prometheus LXC.
 - Dedicated RustFS access policy (today: dedicated key, full-access MVP).
 

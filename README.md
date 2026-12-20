@@ -36,11 +36,11 @@ execution happens remotely on the platform's executor. Authenticate once
 per machine with `tofu login terrakube-api.<domain>`; applies
 confirm interactively (or via the UI's native approval templates).
 
-Workspace onboarding is code in
-[`tofu/terrakube/workspaces.tf`](tofu/terrakube/workspaces.tf). Every workspace
-uses Terrakube's native OpenBao dynamic credentials: a job exchanges its signed
-identity for a short-lived OpenBao token, and no provider secret is stored in a
-Terrakube workspace.
+Workspace onboarding is managed in the
+[`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
+repository. Every workspace uses Terrakube's native OpenBao dynamic
+credentials: a job exchanges its signed identity for a short-lived OpenBao
+token, and no provider secret is stored in a Terrakube workspace.
 
 The fleet foundation declares eight workspaces covering the platform itself,
 GitHub governance, UniFi, production AWS, RunsOn, and three Proxmox roots.
