@@ -35,8 +35,9 @@ direnv allow   # uses the committed .envrc → nix flake dev shell
 
 Consumer repos point their `cloud {}` block at
 `terrakube-api.<domain>` and run plain `tofu plan` / `tofu apply` —
-execution happens remotely on the platform's executor. Authenticate once
-per machine with `tofu login terrakube-api.<domain>`; applies
+execution happens remotely on the platform's executor. People authenticate
+once per machine with `tofu login terrakube-api.<domain>` (agents use a team
+token instead; see AGENTS.md); applies
 confirm interactively (or via the UI's native approval templates).
 
 Workspace onboarding is managed in the
