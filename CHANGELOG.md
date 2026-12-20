@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.1](https://github.com/dryvist/iac-platform/compare/v1.99.0...v1.99.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **storage:** import the Terrakube lifecycle rule with a fixed ID ([#1046](https://github.com/dryvist/iac-platform/issues/1046)) ([c906270](https://github.com/dryvist/iac-platform/commit/c906270e2d9cea64ce2775a20e7e0d4220b3c685))
+
 ## [1.99.0](https://github.com/dryvist/iac-platform/compare/v1.98.2...v1.99.0) (2026-12-20)
 
 
