@@ -7,10 +7,10 @@ run "smarthome_repository_contract" {
 
   assert {
     condition = can(regex(
-      "ansible-smarthome = \\{\\s*url\\s*=\\s*\"https://github[.]com/jpe-ansible/ansible-smarthome[.]git\"\\s*branch\\s*=\\s*\"main\"\\s*\\}",
+      "ansible-smarthome = \\{\\s*url\\s*=\\s*\"https://github[.]com/jpe-ansible/ansible-smarthome[.]git\"\\s*branch\\s*=\\s*\"v0\"\\s*\\}",
       file("${path.module}/../../../variables.tf")
     ))
-    error_message = "ansible-smarthome must use its public HTTPS origin and deployed main branch without preview branches."
+    error_message = "ansible-smarthome must use its public HTTPS origin and deployed release tag without preview branches."
   }
 }
 

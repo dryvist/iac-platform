@@ -217,7 +217,7 @@ run "scales_across_areas" {
       !contains(keys(output.templates), "homelab-apps/app/unused/disabled") &&
       !contains(keys(output.templates), "homelab-apps/area/unused") &&
       output.repositories["ansible-homelab-apps"].url == "https://github.com/jpe-ansible/ansible-homelab-apps.git" &&
-      output.repositories["ansible-homelab-apps"].branch == "main"
+      output.repositories["ansible-homelab-apps"].branch == "v0"
     )
     error_message = "Disabled apps and their otherwise empty areas must not get templates; the default repository must be registered."
   }
