@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.102.1](https://github.com/dryvist/iac-platform/compare/v1.102.0...v1.102.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **semaphore:** deploy smart home and apps from release tags ([#1065](https://github.com/dryvist/iac-platform/issues/1065)) ([89d0e1d](https://github.com/dryvist/iac-platform/commit/89d0e1dae2b9b5f794e0ee2c5bacc15445af14d5))
+
 ## [1.102.0](https://github.com/dryvist/iac-platform/compare/v1.101.0...v1.102.0) (2026-12-20)
 
 
