@@ -145,11 +145,11 @@ variable "max_parallel_tasks" {
     (project.tf) is asserted to stay at or below it.
 
     Ansible's forks actually run in compose/docker-compose.yml's
-    semaphore-runner service, sized for K=3 at mem_limit 6144m: an
+    semaphore-runner service, sized for K=5 at mem_limit 8192m: an
     "all"-scoped template at forks=12 peaks around 250 MiB parent + 12 x 110
-    MiB workers =~ 1.53 GiB, so 3 concurrent tasks fit with room to spare.
+    MiB workers =~ 1.53 GiB, so 5 concurrent tasks need 7.66 GiB.
     This value and that mem_limit are one budget — raise this only in the
-    same change that raises mem_limit, and by the same ratio.
+    same change that keeps mem_limit above K times that peak.
 
     Compose and this tofu root have no common runtime source to share a
     single value from (compose reads compose/.env at deploy time; this root
@@ -160,7 +160,7 @@ variable "max_parallel_tasks" {
     a local job — the shared org gate deliberately never runs `tofu test`).
   EOT
   type        = number
-  default     = 3
+  default     = 5
 
   validation {
     condition     = var.max_parallel_tasks > 0
