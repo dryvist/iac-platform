@@ -82,7 +82,7 @@ run "agent_evals_nightly_schedule_contract" {
         file("${path.module}/../../../project.tf")
       )),
       can(regex(
-        "(?m)^\\s*ai\\s*=\\s*1\\s*(?:#.*)?$",
+        "(?m)^\\s*project_max_parallel_tasks\\s*=\\s*\\{ for p in local\\.semaphore_project_names : p => 1 \\}\\s*(?:#.*)?$",
         file("${path.module}/../../../project.tf")
       )),
       strcontains(
