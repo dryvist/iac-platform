@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.103.0](https://github.com/dryvist/iac-platform/compare/v1.102.2...v1.103.0) (2026-12-22)
+
+
+### Features
+
+* **agent:** qwen-code-local run j-ca75aeeffd63b2d7 ([86974be](https://github.com/dryvist/iac-platform/commit/86974bee8e6e84ac1b5f843cb7add29dc1c9f953))
+* **semaphore:** add an on-demand rotation template for agent-workstation ([#1069](https://github.com/dryvist/iac-platform/issues/1069)) ([86974be](https://github.com/dryvist/iac-platform/commit/86974bee8e6e84ac1b5f843cb7add29dc1c9f953))
+
 ## [1.102.2](https://github.com/dryvist/iac-platform/compare/v1.102.1...v1.102.2) (2026-12-22)
 
 
