@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.106.1](https://github.com/dryvist/iac-platform/compare/v1.106.0...v1.106.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **semaphore:** limit the Hatchet converge to its host group ([#1080](https://github.com/dryvist/iac-platform/issues/1080)) ([5d7ad46](https://github.com/dryvist/iac-platform/commit/5d7ad46ccabeeef152b468811975004643c73260))
+
 ## [1.106.0](https://github.com/dryvist/iac-platform/compare/v1.105.0...v1.106.0) (2026-12-22)
 
 
