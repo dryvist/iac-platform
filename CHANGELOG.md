@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.104.1](https://github.com/dryvist/iac-platform/compare/v1.104.0...v1.104.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **semaphore:** run the pull-request dispatch beside the converges ([#1074](https://github.com/dryvist/iac-platform/issues/1074)) ([c9db4f4](https://github.com/dryvist/iac-platform/commit/c9db4f403120c655d043f1be611fcfc8d8f30f35))
+
 ## [1.104.0](https://github.com/dryvist/iac-platform/compare/v1.103.0...v1.104.0) (2026-12-22)
 
 
