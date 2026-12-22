@@ -29,7 +29,7 @@ resource "semaphoreui_project_template" "pr_reconcile_dispatch" {
     "--limit", "localhost",
   ]
 
-  # Success alerts would fire every five minutes; failures still alert.
+  # Success alerts would fire every 15 minutes; failures still alert.
   allow_override_args_in_task = false
   suppress_success_alerts     = true
 }
