@@ -52,8 +52,8 @@ locals {
     proxmox-ssh-ca-trust           = "23 5 * * *"
     # 30 min after openbao-rotate-approles-scheduled (13 3,15), which rotates the runner AppRole secret_id.
     apps-github-runner = "43 3,15 * * *"
-    # Weekly, 90 min after the same rotation: the worker hosts hold an AppRole secret_id that lives 30 days.
-    apps-hatchet = "43 4 * * 0"
+    # Weekly, in the 06:00-07:00 maintenance slot: the worker hosts hold an AppRole secret_id that lives 30 days.
+    apps-hatchet = "41 6 * * 0"
     # Daily, outside the Saturday upgrade waves and the Sunday Hermes waves.
     ai-llm-router = "29 7 * * *"
     # Sunday, so the Hermes waves run alone: the Saturday upgrade jobs can
