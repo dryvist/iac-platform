@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.102.2](https://github.com/dryvist/iac-platform/compare/v1.102.1...v1.102.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **semaphore:** give the held-out evaluation a 1200-second rail ([#1067](https://github.com/dryvist/iac-platform/issues/1067)) ([bda5ae5](https://github.com/dryvist/iac-platform/commit/bda5ae5559294fd3040d6ba3d5bbc65878da90dd))
+
 ## [1.102.1](https://github.com/dryvist/iac-platform/compare/v1.102.0...v1.102.1) (2026-12-21)
 
 
