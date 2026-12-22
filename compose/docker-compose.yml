@@ -30,7 +30,7 @@
 # above this.
 x-semaphore-task-duration-ceiling-sec: &task_duration_ceiling_sec "3600"
 
-x-semaphore-max-parallel-tasks: &max_parallel_tasks "3"
+x-semaphore-max-parallel-tasks: &max_parallel_tasks "5"
 
 x-logging: &logging
   # journald, not the default json-file, for every service in this stack.
@@ -696,9 +696,9 @@ services:
       SEMAPHORE_TMP_PATH: /var/lib/semaphore/tmp
     volumes:
       - semaphore_runner_data:/var/lib/semaphore
-    # Ansible forks run here now: sized for K=3 (SEMAPHORE_RUNNER_MAX_PARALLEL_TASKS)
+    # Ansible forks run here now: sized for K=5 (SEMAPHORE_RUNNER_MAX_PARALLEL_TASKS)
     # at ~1.53 GiB worst-case per task (250 MiB parent + 12x110 MiB workers).
-    mem_limit: 6144m
+    mem_limit: 8192m
     restart: unless-stopped
     depends_on:
       semaphore:
