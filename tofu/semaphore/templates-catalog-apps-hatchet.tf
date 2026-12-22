@@ -8,7 +8,7 @@ locals {
     apps-hatchet = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "docker_ai_group,localhost"
+      limit            = "docker_ai_group"
       tags             = "hatchet_docker"
       mutating         = true
       schedule_enabled = true
