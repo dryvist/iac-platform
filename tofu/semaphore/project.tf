@@ -7,11 +7,9 @@
 #
 # Two concurrency limits, deliberately different:
 #
-#   * per project, local.project_max_parallel_tasks (1 unless named) — each
-#     template has its own checkout and Semaphore runs one task per template
-#     at a time, so a project's cap only bounds how many of its templates run
-#     at once. `ai` stays at 1: its GPU templates (model campaign, serving,
-#     profile, model-store seed) must never overlap each other;
+#   * per project, local.project_max_parallel_tasks (1) — Semaphore queues a
+#     project's tasks and runs them one after another, so callers can start a
+#     converge at any time and two templates never change one host at once;
 #   * server-wide, var.max_parallel_tasks — the shared memory budget of the
 #     runner (compose/docker-compose.yml &max_parallel_tasks, held equal by
 #     tests/max_parallel_tasks_contract.tftest.hcl). Cross-project overlap on
@@ -34,13 +32,7 @@ locals {
     ansible-proxmox-ai   = "ai"
   }
 
-  project_max_parallel_tasks = merge(
-    { for p in local.semaphore_project_names : p => 1 },
-    {
-      ai   = 1
-      apps = 2
-    },
-  )
+  project_max_parallel_tasks = { for p in local.semaphore_project_names : p => 1 }
 }
 
 resource "semaphoreui_project" "each" {

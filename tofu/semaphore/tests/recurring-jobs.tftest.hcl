@@ -257,7 +257,7 @@ run "recurring_jobs_enabled_gates_only_status_posts" {
   assert {
     condition = alltrue([
       can(regex(
-        "cron_format\\s*=\\s*\\\"2-57/5 \\* \\* \\* \\*\\\"",
+        "cron_format\\s*=\\s*\\\"7-52/15 \\* \\* \\* \\*\\\"",
         regex(
           "resource \\\"semaphoreui_project_schedule\\\" \\\"pr_reconcile_dispatch\\\" \\{([\\s\\S]*?\\n\\})",
           file("${path.module}/../../../schedules.tf")

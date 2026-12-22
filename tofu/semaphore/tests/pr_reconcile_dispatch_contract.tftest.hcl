@@ -63,13 +63,13 @@ run "pr_reconcile_dispatch_schedule_contract" {
 
   assert {
     condition = can(regex(
-      "cron_format\\s*=\\s*\\\"2-57/5 \\* \\* \\* \\*\\\"",
+      "cron_format\\s*=\\s*\\\"7-52/15 \\* \\* \\* \\*\\\"",
       regex(
         "resource \\\"semaphoreui_project_schedule\\\" \\\"pr_reconcile_dispatch\\\" \\{([^}]*)\\}",
         file("${path.module}/../../../schedules.tf")
       )[0]
     ))
-    error_message = "pr_reconcile_dispatch must run every 5 minutes on the 2-57/5 offset."
+    error_message = "pr_reconcile_dispatch must run every 15 minutes on the 7-52/15 offset."
   }
 
   assert {
@@ -104,16 +104,16 @@ run "pr_reconcile_dispatch_cron_contract_rejects_other_values" {
 
   assert {
     condition = !can(regex(
-      "cron_format\\s*=\\s*\\\"2-57/5 \\* \\* \\* \\*\\\"",
+      "cron_format\\s*=\\s*\\\"7-52/15 \\* \\* \\* \\*\\\"",
       regex(
         "resource \\\"semaphoreui_project_schedule\\\" \\\"pr_reconcile_dispatch\\\" \\{([^}]*)\\}",
         replace(
           file("${path.module}/../../../schedules.tf"),
-          "2-57/5 * * * *",
+          "7-52/15 * * * *",
           "0 * * * *",
         )
       )[0]
     ))
-    error_message = "The cron assertion must reject a schedule that is not the 2-57/5 offset."
+    error_message = "The cron assertion must reject a schedule that is not the 7-52/15 offset."
   }
 }
