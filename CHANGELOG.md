@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.104.0](https://github.com/dryvist/iac-platform/compare/v1.103.0...v1.104.0) (2026-12-22)
+
+
+### Features
+
+* **semaphore:** add the workstation recovery job ([#1071](https://github.com/dryvist/iac-platform/issues/1071)) ([6b20f97](https://github.com/dryvist/iac-platform/commit/6b20f97bc513e80d9a998803424583fcd24beda6))
+
+
+### Bug Fixes
+
+* **semaphore:** run one task per project so converges queue in order ([#1072](https://github.com/dryvist/iac-platform/issues/1072)) ([f61f6e7](https://github.com/dryvist/iac-platform/commit/f61f6e7df4badcfc329557a74d5034d8315cca81))
+
 ## [1.103.0](https://github.com/dryvist/iac-platform/compare/v1.102.2...v1.103.0) (2026-12-22)
 
 
