@@ -76,8 +76,9 @@ locals {
     ["nix", "run", local.homelab_contracts_run_ansible, "--"],
   )
 
-  homelab_apps_enabled = local.effective_apps_catalog == null ? {} : {
-    for id, app in local.effective_apps_catalog.apps : id => app if app.enabled
+  # try, not a conditional: apps in the published catalog may carry different optional fields.
+  homelab_apps_enabled = {
+    for id, app in try(local.effective_apps_catalog.apps, {}) : id => app if app.enabled
   }
   homelab_apps_scopes = local.effective_apps_catalog == null ? toset([]) : toset(concat(
     ["all"],

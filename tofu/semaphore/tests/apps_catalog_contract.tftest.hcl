@@ -89,6 +89,54 @@ run "published_inventory_creates_catalog_templates" {
   }
 }
 
+run "published_apps_may_carry_different_optional_fields" {
+  command = plan
+  module { source = "./tests/fixtures/apps-catalog" }
+  variables {
+    apps_catalog          = null
+    apps_inventory_s3_uri = "s3://inventory/apps/example/compose/hosts.json"
+  }
+
+  override_data {
+    target = data.aws_s3_object.apps_inventory
+    values = {
+      body = <<-JSON
+        {
+          "apps_catalog": {
+            "version": 1,
+            "dependencies": {},
+            "apps": {
+              "plain": {
+                "area": "example",
+                "enabled": true,
+                "role": "plain",
+                "host_group": "plain_group",
+                "infrastructure": [],
+                "dependencies": [],
+                "build_host": null
+              },
+              "built": {
+                "area": "example",
+                "enabled": true,
+                "role": "built",
+                "host_group": "built_group",
+                "infrastructure": [],
+                "dependencies": [],
+                "build_host": { "address": "192.0.2.10", "user": "builder" }
+              }
+            }
+          }
+        }
+        JSON
+    }
+  }
+
+  assert {
+    condition     = length(output.templates) == 4
+    error_message = "Two apps in one area must produce four templates, whatever optional fields each app carries."
+  }
+}
+
 run "malformed_published_catalog_rejected" {
   command = plan
   module { source = "./tests/fixtures/apps-catalog" }
