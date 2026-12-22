@@ -7,10 +7,10 @@ run "ai_laya_heldout_template_contract" {
 
   assert {
     condition = can(regex(
-      "ai-laya-heldout = \\{[^}]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[^}]*?playbook\\s*=\\s*\"playbooks/site.yml\"[^}]*?limit\\s*=\\s*\"llm_classify\"[^}]*?tags\\s*=\\s*\"laya_systemone_heldout\"[^}]*?mutating\\s*=\\s*true[^}]*?rail_sec\\s*=\\s*540[^}]*?schedule_enabled\\s*=\\s*false",
+      "ai-laya-heldout = \\{[^}]*?repository\\s*=\\s*\"ansible-proxmox-ai\"[^}]*?playbook\\s*=\\s*\"playbooks/site.yml\"[^}]*?limit\\s*=\\s*\"llm_classify\"[^}]*?tags\\s*=\\s*\"laya_systemone_heldout\"[^}]*?mutating\\s*=\\s*true[^}]*?rail_sec\\s*=\\s*1200[^}]*?schedule_enabled\\s*=\\s*false",
       file("${path.module}/../../../templates-catalog-ai.tf")
     ))
-    error_message = "The Laya held-out template must use site.yml, target llm_classify with its dedicated tag, request a 540-second rail, and stay unscheduled."
+    error_message = "The Laya held-out template must use site.yml, target llm_classify with its dedicated tag, request a 1200-second rail, and stay unscheduled."
   }
 
   assert {

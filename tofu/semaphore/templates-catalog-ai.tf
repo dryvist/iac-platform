@@ -249,14 +249,14 @@ locals {
     }
 
     # The held-out evaluation is an on-demand, classifier-scoped run with its
-    # own 540-second job rail.
+    # own 1200-second job rail.
     ai-laya-heldout = {
       repository       = "ansible-proxmox-ai"
       playbook         = "playbooks/site.yml"
       limit            = "llm_classify"
       tags             = "laya_systemone_heldout"
       mutating         = true
-      rail_sec         = 540
+      rail_sec         = 1200
       schedule_enabled = false
       description      = "Run the Laya held-out evaluation on the classifier group."
     }
