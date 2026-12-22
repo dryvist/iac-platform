@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.106.0](https://github.com/dryvist/iac-platform/compare/v1.105.0...v1.106.0) (2026-12-22)
+
+
+### Features
+
+* **semaphore:** converge the Hatchet hosts weekly ([#1078](https://github.com/dryvist/iac-platform/issues/1078)) ([67a8350](https://github.com/dryvist/iac-platform/commit/67a8350cc1e7ed86ecbda336feb49ee53b658b0e))
+
 ## [1.105.0](https://github.com/dryvist/iac-platform/compare/v1.104.1...v1.105.0) (2026-12-22)
 
 
