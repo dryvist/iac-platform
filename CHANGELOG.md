@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.105.0](https://github.com/dryvist/iac-platform/compare/v1.104.1...v1.105.0) (2026-12-22)
+
+
+### Features
+
+* **semaphore:** run one converge per project at the same time ([#1076](https://github.com/dryvist/iac-platform/issues/1076)) ([9de0f75](https://github.com/dryvist/iac-platform/commit/9de0f759682edf6617ca9a76ac7c1dcba4f832d6))
+
 ## [1.104.1](https://github.com/dryvist/iac-platform/compare/v1.104.0...v1.104.1) (2026-12-22)
 
 
