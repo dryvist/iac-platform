@@ -131,20 +131,6 @@ locals {
       description      = "Agent sandbox credential refresh only, via --tags agent_sandbox_credentials."
     }
 
-    # Installs the newest work loop login on the Hatchet worker hosts, on the
-    # weekly schedule in schedules.tf.
-    apps-hatchet = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "docker_ai_group,localhost"
-      tags             = "hatchet_docker"
-      mutating         = true
-      schedule_enabled = true
-      extra_args       = []
-      rail_sec         = 1800
-      description      = "Hatchet engine and work loop worker converge only, via --tags hatchet_docker."
-    }
-
     apps-agent-sandbox = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
