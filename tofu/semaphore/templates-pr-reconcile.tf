@@ -5,18 +5,20 @@
 # localhost only: no host pattern, the play names localhost itself, so it
 # passes `-i localhost,` the way the OpenBao templates do.
 #
-# The target owner and repository reach the playbook through the apps
-# environment, never this declaration. The playbook runs from the project's
-# own deployed checkout, the one its inventory already points at.
+# The target owner and repository reach the playbook through the project
+# environment, never this declaration; deploy.sh gives every project the same
+# one. The playbook runs from the project's own deployed ansible-proxmox-apps
+# checkout, the one its inventory already points at. It touches no host, so it
+# runs in the project with the fewest converges: a project runs one task at a time.
 resource "semaphoreui_project_template" "pr_reconcile_dispatch" {
-  project_id     = semaphoreui_project.each["apps"].id
-  repository_id  = semaphoreui_project_inventory.homelab_tofu["apps"].file.repository_id
-  inventory_id   = semaphoreui_project_inventory.homelab_tofu["apps"].id
-  environment_id = semaphoreui_project_environment.homelab["apps"].id
+  project_id     = semaphoreui_project.each["observability"].id
+  repository_id  = semaphoreui_project_inventory.homelab_tofu["observability"].file.repository_id
+  inventory_id   = semaphoreui_project_inventory.homelab_tofu["observability"].id
+  environment_id = semaphoreui_project_environment.homelab["observability"].id
 
   # Deployed ref only: this one is scheduled, and nothing scheduled runs an
   # unreleased ref.
-  view_id = semaphoreui_project_view.each["apps/deployed"].id
+  view_id = semaphoreui_project_view.each["observability/deployed"].id
 
   name        = "pr-reconcile-dispatch"
   description = "Dispatches the pr-reconcile GitHub workflow; the target owner and repository come from the environment."

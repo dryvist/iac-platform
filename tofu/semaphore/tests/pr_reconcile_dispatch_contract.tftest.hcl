@@ -1,6 +1,6 @@
-# The pr-reconcile dispatcher: a localhost-only template on the apps tofu
-# inventory, running from the deployed view only, with its schedule declared
-# alongside it in schedules.tf — both halves are pinned here.
+# The pr-reconcile dispatcher: a localhost-only template on the observability
+# project's tofu inventory, running from the deployed view only, with its
+# schedule declared alongside it in schedules.tf — both halves are pinned here.
 
 run "pr_reconcile_dispatch_template_contract" {
   command = plan
@@ -22,7 +22,7 @@ run "pr_reconcile_dispatch_template_contract" {
 
   assert {
     condition = can(regex(
-      "view_id\\s*=\\s*semaphoreui_project_view[.]each\\[\\\"apps/deployed\\\"\\][.]id",
+      "view_id\\s*=\\s*semaphoreui_project_view[.]each\\[\\\"observability/deployed\\\"\\][.]id",
       regex(
         "resource \\\"semaphoreui_project_template\\\" \\\"pr_reconcile_dispatch\\\" \\{([^}]*)\\}",
         file("${path.module}/../../../templates-pr-reconcile.tf")
