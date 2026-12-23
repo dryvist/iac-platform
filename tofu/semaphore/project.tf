@@ -25,19 +25,20 @@ locals {
 
   # Where a catalog entry lands when it does not name `project` itself.
   repository_projects = {
-    ansible-proxmox      = "pve"
-    proxmox-nodes        = "pve"
-    ansible-proxmox-apps = "apps"
-    ansible-smarthome    = "apps"
-    ansible-business     = "apps"
-    ansible-networking   = "apps"
-    ansible-database     = "apps"
-    ansible-storage      = "apps"
-    ansible-splunk       = "observability"
-    ansible-proxmox-ai   = "ai"
-    ansible-automation   = "ai"
-    ansible-hermes       = "ai"
-    ansible-llm          = "ai"
+    ansible-proxmox       = "pve"
+    proxmox-nodes         = "pve"
+    ansible-proxmox-apps  = "apps"
+    ansible-smarthome     = "apps"
+    ansible-business      = "apps"
+    ansible-networking    = "apps"
+    ansible-observability = "apps"
+    ansible-database      = "apps"
+    ansible-storage       = "apps"
+    ansible-splunk        = "observability"
+    ansible-proxmox-ai    = "ai"
+    ansible-automation    = "ai"
+    ansible-hermes        = "ai"
+    ansible-llm           = "ai"
   }
 
   project_max_parallel_tasks = { for p in local.semaphore_project_names : p => 1 }
