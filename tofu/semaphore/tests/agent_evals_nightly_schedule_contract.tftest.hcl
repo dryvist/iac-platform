@@ -82,7 +82,7 @@ run "agent_evals_nightly_schedule_contract" {
         file("${path.module}/../../../project.tf")
       )),
       can(regex(
-        "(?m)^\\s*project_max_parallel_tasks\\s*=\\s*\\{ for p in local\\.semaphore_project_names : p => 1 \\}\\s*(?:#.*)?$",
+        "(?m)^\\s*project_max_parallel_tasks\\s*=\\s*merge\\(\\{ for p in local\\.semaphore_project_names : p => 1 \\}, \\{ ai = 2, apps = 3 \\}\\)\\s*(?:#.*)?$",
         file("${path.module}/../../../project.tf")
       )),
       strcontains(
@@ -94,7 +94,7 @@ run "agent_evals_nightly_schedule_contract" {
         "project_id     = semaphoreui_project.each[each.value.project].id"
       ),
     ])
-    error_message = "The agent eval template must use the ai project, whose max_parallel_tasks cap is 1."
+    error_message = "The agent eval template must use the ai project, whose max_parallel_tasks cap is 2."
   }
 
   assert {
