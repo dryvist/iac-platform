@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.112.0](https://github.com/dryvist/iac-platform/compare/v1.111.0...v1.112.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** add the templates for observability and Traefik ([#1111](https://github.com/dryvist/iac-platform/issues/1111)) ([eb3177c](https://github.com/dryvist/iac-platform/commit/eb3177cebb4b3c4b8ba5f23bad576219c664582b))
+
 ## [1.111.0](https://github.com/dryvist/iac-platform/compare/v1.110.1...v1.111.0) (2026-12-23)
 
 
