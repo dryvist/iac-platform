@@ -75,9 +75,11 @@ x-api: &api_env
   # URL guard (2.34.0+) blocks private destinations unless this is false.
   # Link-local and metadata addresses stay blocked either way.
   IO_TERRAKUBE_AGENT_SSRF_BLOCKPRIVATENETWORKS: "false"
-  # A run waiting for approval holds its workspace queue; one left unanswered
-  # for a day is cancelled so later runs in that workspace can start.
-  InactiveJobsWaitingApprovalTimeoutHours: "24"
+  # A workspace runs one job at a time, so an open run holds its queue. A run
+  # that hangs is failed after one hour; one left waiting for approval is
+  # cancelled after four, so later runs in that workspace can start.
+  InactiveJobsMaxAgeHours: "1"
+  InactiveJobsWaitingApprovalTimeoutHours: "4"
   PatSecret: ${PAT_SECRET}
   InternalSecret: ${INTERNAL_SECRET}
   DexIssuerUri: https://terrakube-dex.${DOMAIN}/dex
