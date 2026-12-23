@@ -1,4 +1,4 @@
-# One project per Ansible run lane: `pve` (ansible-proxmox), `apps`
+# One project per Ansible run lane: `pve` (ansible-proxmox and proxmox-nodes), `apps`
 # (ansible-proxmox-apps and ansible-smarthome), `secrets` (the OpenBao-tagged
 # apps templates plus standalone ansible-secrets-management rotate/seed
 # templates, kept apart so they only queue behind each other), `observability`
@@ -25,6 +25,7 @@ locals {
   # Where a catalog entry lands when it does not name `project` itself.
   repository_projects = {
     ansible-proxmox      = "pve"
+    proxmox-nodes        = "pve"
     ansible-proxmox-apps = "apps"
     ansible-smarthome    = "apps"
     ansible-homelab-apps = "apps"
@@ -71,11 +72,11 @@ moved {
 }
 
 # Repositories and inventories both REQUIRE an ssh_key_id even when no
-# credential is needed. Every repository here is public and cloned over HTTPS,
-# and hosts are reached with an ephemeral OpenBao-signed certificate minted per
-# run by run-ansible.sh — not with a key stored in Semaphore. So the correct
-# key is the special None key rather than a real secret this repo would then
-# have to hold.
+# credential is needed. Repositories are cloned over HTTPS, and a private one
+# is read with the git credential helper of the image, and hosts are reached
+# with an ephemeral OpenBao-signed certificate minted per run by
+# run-ansible.sh — not with a key stored in Semaphore. So the correct key is the
+# special None key rather than a real secret this repo would then have to hold.
 #
 # Declarative-drift audit (semaphoreui_project_key): the settable attributes are
 # name, project_id, and exactly one of none / ssh / login_password. `none` is

@@ -69,6 +69,7 @@ locals {
     local.ansible_templates_proxmox_ssh_ca,
     local.ansible_templates_proxmox_timers,
     local.ansible_templates_proxmox_facts,
+    local.ansible_templates_proxmox_nodes,
     local.ansible_templates_splunk,
     local.ansible_templates_ai,
     local.ansible_templates_ai_hermes,
