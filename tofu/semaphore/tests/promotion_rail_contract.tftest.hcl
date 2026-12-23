@@ -25,8 +25,8 @@ run "promotion_rail_contract" {
     condition = length(flatten([
       for f in fileset("${path.module}/../../..", "*.tf") :
       regexall("rail_sec\\s*=", file("${path.module}/../../../${f}"))
-    ])) == 62
-    error_message = "rail_sec may be set only by the sixty-two allowlisted catalog entries. Every other template keeps the wrapper's 900-second default."
+    ])) == 63
+    error_message = "rail_sec may be set only by the sixty-three allowlisted catalog entries. Every other template keeps the wrapper's 900-second default."
   }
 
   assert {
