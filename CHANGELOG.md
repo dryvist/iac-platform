@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.1](https://github.com/dryvist/iac-platform/compare/v1.108.0...v1.108.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** run the router and runner converges on schedule again ([#1088](https://github.com/dryvist/iac-platform/issues/1088)) ([88f4d9f](https://github.com/dryvist/iac-platform/commit/88f4d9fcb80dfa56482a14d4767d96ea58c5ae76))
+
 ## [1.108.0](https://github.com/dryvist/iac-platform/compare/v1.107.0...v1.108.0) (2026-12-23)
 
 
