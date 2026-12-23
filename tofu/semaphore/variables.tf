@@ -104,6 +104,10 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-networking.git"
       branch = "v0"
     }
+    ansible-observability = {
+      url    = "https://github.com/jpe-ansible/ansible-observability.git"
+      branch = "v0"
+    }
     ansible-automation = {
       url    = "https://github.com/jpe-ansible/ansible-automation.git"
       branch = "v0"
