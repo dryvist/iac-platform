@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.113.0](https://github.com/dryvist/iac-platform/compare/v1.112.0...v1.113.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** add the Authelia template of the security repository ([#1115](https://github.com/dryvist/iac-platform/issues/1115)) ([32bdf56](https://github.com/dryvist/iac-platform/commit/32bdf56eca1b6b2d0897bd4732d2d79926d91330))
+
 ## [1.112.0](https://github.com/dryvist/iac-platform/compare/v1.111.0...v1.112.0) (2026-12-23)
 
 
