@@ -1,7 +1,7 @@
 # Further ansible-proxmox-apps site.yml splits, kept in their own file
 # because templates-catalog-apps.tf hit the 12KB File Size gate. See
 # templates-catalog-apps.tf for field docs and the pattern these follow
-# (apps-cribl/apps-cribl-stream, apps-grafana, apps-zammad, ...).
+# (apps-cribl, apps-zammad, ...).
 #
 # Covers the plays that had no --tags entry point yet (Vikunja 3476): 01's
 # apt-proxy/apt-cacher/Zot/syslog-forwarder/RustFS/PBS, 02's
