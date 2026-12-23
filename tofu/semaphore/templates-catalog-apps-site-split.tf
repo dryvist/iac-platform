@@ -4,8 +4,8 @@
 # (apps-cribl/apps-cribl-stream, apps-grafana, apps-zammad, ...).
 #
 # Covers the plays that had no --tags entry point yet (Vikunja 3476): 01's
-# apt-proxy/apt-cacher/Zot/syslog-forwarder/RustFS/PBS, 02's DNS/HAProxy/
-# netmon/exporters, 03 in full, 04's remaining collab apps, and 05's media
+# apt-proxy/apt-cacher/Zot/syslog-forwarder/RustFS/PBS, 02's
+# DNS/exporters, 03 in full, 04's remaining collab apps, and 05's media
 # stack. Each template reuses the role's own existing per-play tags — no
 # ansible-proxmox-apps role changes.
 
@@ -76,13 +76,13 @@ locals {
     apps-dns-pipeline = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "technitium_dns_group,netmon_group,prometheus_group,unifi_metrics_group"
-      tags             = "technitium_install,technitium_dns,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics"
+      limit            = "technitium_dns_group,prometheus_group"
+      tags             = "technitium_install,technitium_dns,smokeping,prometheus_pve_exporter,github_exporter"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 2400
-      description      = "DNS and monitoring pipeline converge (Technitium, netmon, exporters), via --tags technitium_install,technitium_dns,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics."
+      description      = "DNS and monitoring pipeline converge (Technitium, exporters), via --tags technitium_install,technitium_dns,smokeping,prometheus_pve_exporter,github_exporter."
     }
 
     # site/03-notifications-and-core-apps.yml in full — no play in this file
@@ -90,13 +90,13 @@ locals {
     apps-core-apps = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "mailpit_group,ntfy_group,healthchecks_group,technitium_dns_group,traefik_group,haproxy_group,openbao_group,docker_vms,mssql_group,postgres_group,postgres_ai_group,nautobot_group,idrac_kvm_group,n8n_group"
-      tags             = "mailpit,ntfy,healthchecks,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker"
+      limit            = "mailpit_group,ntfy_group,technitium_dns_group,traefik_group,haproxy_group,openbao_group,docker_vms,mssql_group,postgres_group,postgres_ai_group,nautobot_group,idrac_kvm_group,n8n_group"
+      tags             = "mailpit,ntfy,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 3600
-      description      = "Notifications and core apps converge (mailpit, ntfy, healthchecks, deadman, mssql, postgres, nautobot, n8n, ...), via --tags mailpit,ntfy,healthchecks,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker."
+      description      = "Notifications and core apps converge (mailpit, ntfy, deadman, mssql, postgres, nautobot, n8n, ...), via --tags mailpit,ntfy,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker."
     }
 
     # Phase 4 of the postgres role (managed roles, databases, pg_hba) plus the
