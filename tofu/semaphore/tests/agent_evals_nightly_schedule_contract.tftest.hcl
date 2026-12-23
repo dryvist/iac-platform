@@ -38,11 +38,11 @@ run "agent_evals_nightly_schedule_contract" {
   assert {
     condition = alltrue([
       can(regex(
-        "agent-evals-nightly\\s*=\\s*\"19 4 \\* \\* \\*\"",
+        "agent-evals-nightly\\s*=\\s*\"19 4 \\* \\* 1-6\"",
         file("${path.module}/../../../schedules.tf")
       )),
       can(regex(
-        "agent-evals-weekly\\s*=\\s*\"23 5 \\* \\* 0\"",
+        "agent-evals-weekly\\s*=\\s*\"23 5 \\* \\* 6\"",
         file("${path.module}/../../../schedules.tf")
       )),
       can(regex(
