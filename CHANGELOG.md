@@ -6,6 +6,7 @@
 ### Bug Fixes
 
 * **semaphore:** lock the AWS provider for both platforms ([#1095](https://github.com/dryvist/iac-platform/issues/1095)) ([31910d9](https://github.com/dryvist/iac-platform/commit/31910d9c1c78528f19f53307386d179f6604ff9a))
+* **terrakube:** end hung runs after one hour and unanswered approvals after four ([#1096](https://github.com/dryvist/iac-platform/issues/1096)) ([67ac78d](https://github.com/dryvist/iac-platform/commit/67ac78de30dad11a430d51992398e70e33dda36a))
 
 ## [1.108.2](https://github.com/dryvist/iac-platform/compare/v1.108.1...v1.108.2) (2026-12-23)
 
