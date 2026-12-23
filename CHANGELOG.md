@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.107.0](https://github.com/dryvist/iac-platform/compare/v1.106.3...v1.107.0) (2026-12-23)
+
+
+### Features
+
+* **ci:** separate Semaphore catalog and wrapper checks ([#1061](https://github.com/dryvist/iac-platform/issues/1061)) ([a5f1182](https://github.com/dryvist/iac-platform/commit/a5f1182fd664388ff94663f437d942d3ecf9d0af))
+
+
+### Bug Fixes
+
+* **semaphore:** start the weekly guest upgrade as one run ([#1086](https://github.com/dryvist/iac-platform/issues/1086)) ([cb88ee8](https://github.com/dryvist/iac-platform/commit/cb88ee8f3cd0aa9a43752caae5286bdd33544eee))
+
 ## [1.106.3](https://github.com/dryvist/iac-platform/compare/v1.106.2...v1.106.3) (2026-12-23)
 
 
