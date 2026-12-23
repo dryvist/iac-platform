@@ -61,7 +61,7 @@ jobs:
     with:
       profile: docs
       tofu_ci: true
-      tofu_working_directories: '["tofu/modules/slack-app"]'
+      tofu_working_directories: '["tofu/semaphore", "tofu/modules/slack-app"]'
       filters: |
         terraform:
           - '**.tf'
