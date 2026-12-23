@@ -24,16 +24,6 @@ locals {
       description      = "Full application-layer converge."
     }
 
-    apps-verify-grafana-dashboards = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/verify-grafana-dashboards.yml"
-      limit            = "grafana_group"
-      mutating         = false
-      schedule_enabled = true
-      extra_args       = []
-      description      = "Read-only check that provisioned dashboards are loaded."
-    }
-
     apps-validate-pipeline = {
       repository = "ansible-proxmox-apps"
       playbook   = "playbooks/validate-pipeline.yml"

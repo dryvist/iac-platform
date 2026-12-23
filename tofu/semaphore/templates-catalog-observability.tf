@@ -76,5 +76,25 @@ locals {
       extra_args       = []
       description      = "UniFi metrics converge from ansible-observability."
     }
+    observability-verify-grafana-dashboards = {
+      repository       = "ansible-observability"
+      playbook         = "playbooks/verify-grafana-dashboards.yml"
+      runner           = local.smarthome_runner
+      limit            = "grafana_group"
+      mutating         = false
+      schedule_enabled = true
+      extra_args       = []
+      description      = "Read-only check that provisioned dashboards are loaded."
+    }
   }
+}
+
+moved {
+  from = semaphoreui_project_template.ansible["apps-verify-grafana-dashboards"]
+  to   = semaphoreui_project_template.ansible["observability-verify-grafana-dashboards"]
+}
+
+moved {
+  from = semaphoreui_project_schedule.scheduled["apps-verify-grafana-dashboards"]
+  to   = semaphoreui_project_schedule.scheduled["observability-verify-grafana-dashboards"]
 }
