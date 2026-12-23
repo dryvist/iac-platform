@@ -47,7 +47,8 @@ variable "ansible_repositories" {
     on demand; each gets its own repository entry, its own templates and its
     own tab in the UI, so which ref a run used is never inferred.
 
-    Public over HTTPS: nothing here needs a deploy key, which is why every
+    Cloned over HTTPS (a private repository is read with the git credential
+    helper of the image): nothing here needs a deploy key, which is why every
     repository and inventory references the `none`-type key.
 
     Only remote HTTPS origins are permitted, and the validations below enforce
@@ -98,6 +99,11 @@ variable "ansible_repositories" {
     ansible-homelab-apps = {
       url    = "https://github.com/jpe-ansible/ansible-homelab-apps.git"
       branch = "v0"
+    }
+    # Every run checks that its commit is the head of main.
+    proxmox-nodes = {
+      url    = "https://github.com/jpe-ansible/ansible-proxmox.git"
+      branch = "main"
     }
   }
 

@@ -7,22 +7,6 @@ run "monthly_upgrade_schedule_contract" {
 
   assert {
     condition = can(regex(
-      "proxmox-upgrade = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/upgrade\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"proxmox\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
-      file("${path.module}/../../../templates-catalog-proxmox.tf")
-    ))
-    error_message = "proxmox-upgrade must use the Proxmox upgrade playbook and be scheduled."
-  }
-
-  assert {
-    condition = can(regex(
-      "name\\s*=\\s*\"upgrade_nodes\"[\\s\\S]*?description\\s*=\\s*\"Node name\\(s\\) to upgrade; blank defaults to all Proxmox nodes\\.\"[\\s\\S]*?required\\s*=\\s*false[\\s\\S]*?type\\s*=\\s*\"string\"",
-      file("${path.module}/../../../templates-catalog-proxmox.tf")
-    ))
-    error_message = "The optional upgrade_nodes survey variable must default to all Proxmox nodes."
-  }
-
-  assert {
-    condition = can(regex(
       "apps-upgrade = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox-apps\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/upgrade\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"lxc_containers\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
       file("${path.module}/../../../templates-catalog-apps.tf")
     ))
@@ -58,10 +42,36 @@ run "monthly_upgrade_schedule_contract" {
 
   assert {
     condition = can(regex(
-      "apps-upgrade\\s*=\\s*\"45 6 \\* \\* 6\"[\\s\\S]*?proxmox-upgrade\\s*=\\s*\"50 6 \\* \\* 6\"",
+      "apps-upgrade\\s*=\\s*\"45 6 \\* \\* 6\"",
       file("${path.module}/../../../schedules.tf")
     ))
-    error_message = "The Debian guest upgrade and the Proxmox upgrade must be scheduled Saturday at 06:45 and 06:50 UTC."
+    error_message = "The Debian guest upgrade must be scheduled Saturday at 06:45 UTC."
+  }
+
+  assert {
+    condition = alltrue([
+      for idx in [0, 1, 2, 3] :
+      can(regex(
+        "proxmox-nodes-upgrade-${idx + 1} = \\{[^{}]*?playbook\\s*=\\s*\"upgrade\\.yml\"[^{}]*?limit\\s*=\\s*\"proxmox\\[${idx}\\]\"",
+        file("${path.module}/../../../templates-catalog-proxmox-nodes.tf")
+      )) &&
+      can(regex(
+        "paused_schedules = \\[[^\\]]*\"proxmox-nodes-upgrade-${idx + 1}\"",
+        file("${path.module}/../../../schedules.tf")
+      ))
+    ])
+    error_message = "Each proxmox-nodes-upgrade-N template must target proxmox[N-1] with upgrade.yml and stay in paused_schedules."
+  }
+
+  assert {
+    condition = can(regex(
+      "proxmox-nodes-check\\s*=\\s*\"[^\"]+\"",
+      file("${path.module}/../../../schedules.tf")
+      )) && !can(regex(
+      "paused_schedules = \\[[^\\]]*\"proxmox-nodes-check\"",
+      file("${path.module}/../../../schedules.tf")
+    ))
+    error_message = "proxmox-nodes-check must have a cron in schedule_crons and must not be in paused_schedules."
   }
 
   assert {

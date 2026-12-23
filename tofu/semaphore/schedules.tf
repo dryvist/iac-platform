@@ -9,7 +9,11 @@ locals {
     "agent-evals-nightly",
     "agent-evals-weekly",
     "ai-llm-model-campaign-nightly",
-    "proxmox-upgrade",
+    "proxmox-nodes-upgrade-1",
+    "proxmox-nodes-upgrade-2",
+    "proxmox-nodes-upgrade-3",
+    "proxmox-nodes-upgrade-4",
+    "proxmox-nodes-check",
     "apps-upgrade",
     "apps-upgrade-lxc-1",
     "apps-upgrade-lxc-2",
@@ -43,7 +47,6 @@ locals {
     apps-upgrade-lxc-2             = "47 6 * * 6"
     apps-upgrade-lxc-3             = "48 6 * * 6"
     apps-upgrade-lxc-rest          = "49 6 * * 6"
-    proxmox-upgrade                = "50 6 * * 6"
     apps-upgrade-vms               = "51 6 * * 6"
     splunk-validate                = "37 6 * * *"
     splunk-weekly-update           = "40 6 * * 6"
@@ -65,6 +68,14 @@ locals {
     ai-hermes-agent-wave-2    = "28 8 * * 0"
     ai-hermes-agent-wave-3    = "43 9 * * 0"
     ai-hermes-agent-wave-rest = "58 10 * * 0"
+    # Saturday evening US Eastern, 45 minutes apart. The project runs one task
+    # at a time, so a longer run only delays the next node.
+    proxmox-nodes-upgrade-1 = "41 2 * * 0"
+    proxmox-nodes-upgrade-2 = "26 3 * * 0"
+    proxmox-nodes-upgrade-3 = "11 4 * * 0"
+    proxmox-nodes-upgrade-4 = "56 4 * * 0"
+    # After the restart of the last node, which hosts the runner.
+    proxmox-nodes-check = "37 6 * * 0"
   }
 
   # These keep their cron and do not run.
@@ -78,6 +89,11 @@ locals {
     "apps-upgrade-lxc-3",
     "apps-upgrade-lxc-rest",
     "apps-upgrade-vms",
+    # Started by hand.
+    "proxmox-nodes-upgrade-1",
+    "proxmox-nodes-upgrade-2",
+    "proxmox-nodes-upgrade-3",
+    "proxmox-nodes-upgrade-4",
   ]
 }
 
