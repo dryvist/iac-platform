@@ -49,20 +49,22 @@ locals {
     splunk-weekly-update           = "40 6 * * 6"
     apps-leantime                  = "55 6 * * 6"
     proxmox-oci-app-upgrade        = "5 7 * * 6"
-    proxmox-ssh-ca-trust           = "23 5 * * *"
+    # Daily, except in the night from Sunday to Monday (US Eastern).
+    proxmox-ssh-ca-trust = "23 5 * * 0,2-6"
     # 30 min after openbao-rotate-approles-scheduled (13 3,15), which rotates the runner AppRole secret_id.
     apps-github-runner = "43 3,15 * * *"
     # Weekly, in the 06:00-07:00 maintenance slot: the worker hosts hold an AppRole secret_id that lives 30 days.
     apps-hatchet = "41 6 * * 0"
-    # Daily, outside the Saturday upgrade waves and the Sunday Hermes waves.
-    ai-llm-router = "29 7 * * *"
+    # Tuesday to Saturday: Sunday has the Hermes waves, and nothing converges in the night from Sunday to Monday.
+    ai-llm-router = "29 7 * * 2-6"
     # Sunday, so the Hermes waves run alone: the Saturday upgrade jobs can
     # queue for hours behind three parallel task slots. 75 minutes apart, so a
-    # wave that uses its whole rail ends before the next one starts.
-    ai-hermes-agent-wave-1    = "13 9 * * 0"
-    ai-hermes-agent-wave-2    = "28 10 * * 0"
-    ai-hermes-agent-wave-3    = "43 11 * * 0"
-    ai-hermes-agent-wave-rest = "58 12 * * 0"
+    # wave that uses its whole rail ends before the next one starts. All waves
+    # end before 12:15 UTC.
+    ai-hermes-agent-wave-1    = "13 7 * * 0"
+    ai-hermes-agent-wave-2    = "28 8 * * 0"
+    ai-hermes-agent-wave-3    = "43 9 * * 0"
+    ai-hermes-agent-wave-rest = "58 10 * * 0"
   }
 }
 

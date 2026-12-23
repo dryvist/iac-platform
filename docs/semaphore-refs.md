@@ -86,7 +86,7 @@ the wrapper honours. Fifty-seven entries do. Examples:
 - `apps-upgrade` and its five wave siblings, `apps-upgrade-lxc-1` through
   `apps-upgrade-lxc-3`, `apps-upgrade-lxc-rest` and `apps-upgrade-vms`, at 3000
   seconds each.
-- `proxmox-ssh-ca-trust` at 1800 seconds, the daily `ssh_ca_trust`-tagged run
+- `proxmox-ssh-ca-trust` at 1800 seconds, the scheduled `ssh_ca_trust`-tagged run
   on the Proxmox nodes.
 
 `tofu/semaphore/tests/promotion_rail_contract.tftest.hcl` pins that exact list.

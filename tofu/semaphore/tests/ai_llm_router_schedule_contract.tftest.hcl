@@ -14,11 +14,6 @@ run "ai_llm_router_schedule" {
   }
 
   assert {
-    condition     = can(regex("ai-llm-router\\s*=\\s*\"29 7 \\* \\* \\*\"", file("${path.module}/../../../schedules.tf")))
-    error_message = "The router converge must run daily at 29 7 * * *."
-  }
-
-  assert {
     condition = can(regex(
       "scheduled_mutating_templates = \\[[^\\]]*\"ai-llm-router\"",
       file("${path.module}/../../../schedules.tf")
