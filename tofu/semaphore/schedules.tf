@@ -66,6 +66,13 @@ locals {
     ai-hermes-agent-wave-3    = "43 9 * * 0"
     ai-hermes-agent-wave-rest = "58 10 * * 0"
   }
+
+  # These keep their cron and do not run.
+  paused_schedules = [
+    "ai-llm-model-campaign-nightly", # Task 11211: its inputs are outdated.
+    "ai-llm-router",                 # Task 12543: runs from the develop template.
+    "apps-github-runner",            # Task 12543: runs from the develop template.
+  ]
 }
 
 resource "terraform_data" "schedule_guard" {
@@ -104,7 +111,7 @@ resource "semaphoreui_project_schedule" "scheduled" {
   template_id = semaphoreui_project_template.ansible[each.key].id
   name        = each.key
   cron_format = each.value
-  enabled     = true
+  enabled     = !contains(local.paused_schedules, each.key)
 }
 
 moved {
