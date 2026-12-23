@@ -144,19 +144,6 @@ locals {
       description      = "Cribl Edge converge only, via --tags cribl."
     }
 
-    # The Cribl Stream tier.
-    apps-cribl-stream = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "cribl_stream_group"
-      tags             = "cribl_stream"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      rail_sec         = 2400
-      description      = "Pipeline Stream tier converge only, via --tags cribl_stream."
-    }
-
     # The pack install play. It carries the cribl_packs tag on a static `roles:`
     # list, so --tags reaches it. The limit names both groups because the play
     # spans them; it is a comma list, a colon is not split.
@@ -170,35 +157,6 @@ locals {
       extra_args       = []
       rail_sec         = 1800
       description      = "Cribl pack install only, via --tags cribl_packs."
-    }
-
-    # Grafana + VictoriaMetrics observability stack only. The full apps-site
-    # converge takes far longer than a scoped run needs for this one stack;
-    # this reaches grafana_group in minutes via the role's own play tag.
-    apps-grafana = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "grafana_group"
-      tags             = "grafana"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      rail_sec         = 2400
-      description      = "Grafana/VictoriaMetrics stack converge only, via --tags grafana."
-    }
-
-    # Prometheus-native network monitoring stack only. Same scoping rationale
-    # as apps-grafana: reaches prometheus_group in minutes via the role's own
-    # play tag instead of the full apps-site converge.
-    apps-prometheus = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "prometheus_group"
-      tags             = "prometheus"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      description      = "Prometheus-native monitoring converge only, via --tags prometheus."
     }
 
     # Runner hosts only. Same argument as apps-cribl: the full-scope template is
