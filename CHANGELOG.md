@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.111.0](https://github.com/dryvist/iac-platform/compare/v1.110.1...v1.111.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** name the business repository as GitHub does ([#1108](https://github.com/dryvist/iac-platform/issues/1108)) ([c9fe7b8](https://github.com/dryvist/iac-platform/commit/c9fe7b80ced039149d9ddd628d096fc126faac5b))
+
 ## [1.110.1](https://github.com/dryvist/iac-platform/compare/v1.110.0...v1.110.1) (2026-12-23)
 
 
