@@ -82,6 +82,7 @@ locals {
     local.ansible_templates_homelab_apps,
     local.ansible_templates_networking,
     local.ansible_templates_observability,
+    local.ansible_templates_security,
     local.ansible_templates_automation,
     local.ansible_templates_database,
     local.ansible_templates_hermes,
