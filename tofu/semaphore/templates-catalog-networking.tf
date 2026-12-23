@@ -2,6 +2,18 @@
 
 locals {
   ansible_templates_networking = {
+    networking-dns = {
+      repository       = "ansible-networking"
+      playbook         = "playbooks/site.yml"
+      runner           = local.smarthome_runner
+      limit            = "technitium_dns_group"
+      tags             = "technitium_dns"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      rail_sec         = 1800
+      description      = "DNS server converge from ansible-networking, via --tags technitium_dns."
+    }
     networking-haproxy = {
       repository       = "ansible-networking"
       playbook         = "playbooks/site.yml"
