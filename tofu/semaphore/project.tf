@@ -29,7 +29,7 @@ locals {
     proxmox-nodes        = "pve"
     ansible-proxmox-apps = "apps"
     ansible-smarthome    = "apps"
-    ansible-homelab-apps = "apps"
+    ansible-business     = "apps"
     ansible-networking   = "apps"
     ansible-database     = "apps"
     ansible-storage      = "apps"

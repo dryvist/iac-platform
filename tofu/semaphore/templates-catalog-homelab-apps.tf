@@ -89,10 +89,10 @@ locals {
   homelab_apps_default_route = {
     ansible_repo = try(
       trimprefix(
-        trimsuffix(var.ansible_repositories["ansible-homelab-apps"].url, ".git"),
+        trimsuffix(var.ansible_repositories["ansible-business"].url, ".git"),
         "https://github.com/",
       ),
-      "jpe-ansible/ansible-homelab-apps",
+      "jpe-ansible/ansible-business",
     )
     playbook = "playbooks/site.yml"
   }
@@ -164,8 +164,8 @@ resource "terraform_data" "apps_catalog_repository_guard" {
 
   lifecycle {
     precondition {
-      condition     = contains(keys(var.ansible_repositories), "ansible-homelab-apps")
-      error_message = "apps_catalog requires ansible-homelab-apps in ansible_repositories."
+      condition     = contains(keys(var.ansible_repositories), "ansible-business")
+      error_message = "apps_catalog requires ansible-business in ansible_repositories."
     }
     precondition {
       condition = alltrue([

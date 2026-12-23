@@ -113,3 +113,8 @@ moved {
   from = semaphoreui_project_repository.ansible["ansible-proxmox-apps@develop"]
   to   = semaphoreui_project_repository.ansible["apps/ansible-proxmox-apps@develop"]
 }
+
+moved {
+  from = semaphoreui_project_repository.ansible["apps/ansible-homelab-apps"]
+  to   = semaphoreui_project_repository.ansible["apps/ansible-business"]
+}
