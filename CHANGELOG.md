@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.113.1](https://github.com/dryvist/iac-platform/compare/v1.113.0...v1.113.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** give the database deployment an hour ([#1118](https://github.com/dryvist/iac-platform/issues/1118)) ([483eeec](https://github.com/dryvist/iac-platform/commit/483eeec1cac0b13b36b932dd1310261a7daedf52))
+
 ## [1.113.0](https://github.com/dryvist/iac-platform/compare/v1.112.0...v1.113.0) (2026-12-23)
 
 
