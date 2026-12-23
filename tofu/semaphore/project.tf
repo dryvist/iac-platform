@@ -1,6 +1,6 @@
 # One project per Ansible run lane: `pve` (ansible-proxmox and proxmox-nodes), `apps`
-# (ansible-proxmox-apps, ansible-smarthome, ansible-networking, ansible-database,
-# ansible-storage and the site templates of ansible-secrets-management),
+# (ansible-proxmox-apps, ansible-smarthome, the site templates of
+# ansible-secrets-management and every group repository that shares its hosts),
 # `secrets` (the OpenBao-tagged apps templates plus standalone
 # ansible-secrets-management rotate/seed templates, kept apart so they only queue
 # behind each other), `observability` (ansible-splunk) and `ai` (ansible-proxmox-ai,
@@ -35,6 +35,9 @@ locals {
     ansible-observability      = "apps"
     ansible-database           = "apps"
     ansible-storage            = "apps"
+    ansible-productivity       = "apps"
+    ansible-cicd               = "apps"
+    ansible-agents             = "apps"
     ansible-secrets-management = "apps"
     ansible-splunk             = "observability"
     ansible-proxmox-ai         = "ai"
