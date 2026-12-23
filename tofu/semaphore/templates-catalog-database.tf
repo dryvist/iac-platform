@@ -10,7 +10,9 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      description      = "PostgreSQL converge from ansible-database."
+      # Two clusters, one member after the other: the leader comes last.
+      rail_sec    = 3600
+      description = "PostgreSQL converge from ansible-database."
     }
     database-qdrant = {
       repository       = "ansible-database"
