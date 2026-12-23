@@ -69,9 +69,8 @@ jobs:
           - '**/.terraform.lock.hcl'
           - '.tflint.hcl'
 
-  # The shared `_tofu-ci.yml` workflow does not run `tofu test`. Keep the
-  # local Slack app module tests here; Semaphore catalog contracts are tested
-  # in jpe-opentofu/tf-semaphore.
+  # The shared `_tofu-ci.yml` workflow does not run `tofu test`, so this job
+  # tests the Semaphore catalog contracts and the Slack app module.
   # `-backend=false` skips the cloud backend, same as `gate`'s own
   # init+validate step; test runs never touch a configured backend anyway.
   # Matrix holds roots with *.tftest.hcl files.
@@ -83,7 +82,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        dir: [tofu/modules/slack-app]
+        dir: [tofu/semaphore, tofu/modules/slack-app]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
