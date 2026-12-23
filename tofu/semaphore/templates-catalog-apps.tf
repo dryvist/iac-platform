@@ -144,27 +144,17 @@ locals {
     apps-cribl = {
       repository = "ansible-proxmox-apps"
       playbook   = "playbooks/site.yml"
-      # COMMA, never a colon. A play's own `hosts:` accepts `a:b` as a union,
-      # but --limit does not split on it: the whole string is taken as one
-      # literal host name, matches nothing, and is dropped with a warning,
-      # leaving only the appended localhost. The run then completes green over
-      # a single host and changes nothing. Measured as task 205 — "Could not
-      # match supplied host pattern, ignoring: cribl_edge:cribl_stream_group",
-      # then a recap covering localhost alone. Single-group limits are fine,
-      # which is why the grafana verifier's has always worked.
-      limit            = "cribl_edge,cribl_stream_group"
+      # Stream and the packs have templates of their own.
+      limit            = "cribl_edge"
       tags             = "cribl"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 2400
-      description      = "Log/telemetry pipeline converge only (Stream, Edge, packs), via --tags cribl."
+      description      = "Cribl Edge converge only, via --tags cribl."
     }
 
-    # The Stream half of apps-cribl on its own. Both halves together run past
-    # the wrapper's 900-second default, which is why apps-cribl carries a
-    # 2400-second rail. Run this entry, inside the default, when only the Stream
-    # tier needs to move.
+    # The Cribl Stream tier.
     apps-cribl-stream = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
@@ -177,10 +167,9 @@ locals {
       description      = "Pipeline Stream tier converge only, via --tags cribl_stream."
     }
 
-    # The pack install play of apps-cribl on its own. That play carries the
-    # cribl_packs tag on a static `roles:` list, so --tags reaches it; the Edge,
-    # Stream and unpoller plays of apps-cribl do not. The limit names both
-    # groups because the install play spans them.
+    # The pack install play. It carries the cribl_packs tag on a static `roles:`
+    # list, so --tags reaches it. The limit names both groups because the play
+    # spans them; it is a comma list, a colon is not split.
     apps-cribl-packs = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
