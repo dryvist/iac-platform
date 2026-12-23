@@ -22,16 +22,6 @@ locals {
       extra_args       = []
       description      = "Grafana converge from ansible-observability."
     }
-    observability-healthchecks = {
-      repository       = "ansible-observability"
-      playbook         = "playbooks/site.yml"
-      runner           = local.smarthome_runner
-      limit            = "healthchecks_group"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      description      = "Healthchecks converge from ansible-observability."
-    }
     observability-prometheus = {
       repository       = "ansible-observability"
       playbook         = "playbooks/site.yml"
