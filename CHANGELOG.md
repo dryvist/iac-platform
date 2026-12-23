@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.109.0](https://github.com/dryvist/iac-platform/compare/v1.108.4...v1.109.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** add the ansible-networking repository and its HAProxy template ([#1102](https://github.com/dryvist/iac-platform/issues/1102)) ([897764a](https://github.com/dryvist/iac-platform/commit/897764a66bc23e7bf3546318145d68a9f077a5b6))
+
 ## [1.108.4](https://github.com/dryvist/iac-platform/compare/v1.108.3...v1.108.4) (2026-12-23)
 
 
