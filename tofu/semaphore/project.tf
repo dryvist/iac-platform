@@ -1,5 +1,5 @@
 # One project per Ansible run lane: `pve` (ansible-proxmox and proxmox-nodes), `apps`
-# (ansible-proxmox-apps and ansible-smarthome), `secrets` (the OpenBao-tagged
+# (ansible-proxmox-apps, ansible-smarthome and ansible-networking), `secrets` (the OpenBao-tagged
 # apps templates plus standalone ansible-secrets-management rotate/seed
 # templates, kept apart so they only queue behind each other), `observability`
 # (ansible-splunk) and `ai` (ansible-proxmox-ai). A catalog entry lands in its repository's project
@@ -29,6 +29,7 @@ locals {
     ansible-proxmox-apps = "apps"
     ansible-smarthome    = "apps"
     ansible-homelab-apps = "apps"
+    ansible-networking   = "apps"
     ansible-splunk       = "observability"
     ansible-proxmox-ai   = "ai"
   }

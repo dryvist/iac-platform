@@ -100,6 +100,10 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-homelab-apps.git"
       branch = "v0"
     }
+    ansible-networking = {
+      url    = "https://github.com/jpe-ansible/ansible-networking.git"
+      branch = "v0"
+    }
     # Every run checks that its commit is the head of main.
     proxmox-nodes = {
       url    = "https://github.com/jpe-ansible/ansible-proxmox.git"
