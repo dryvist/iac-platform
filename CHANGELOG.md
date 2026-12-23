@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.110.1](https://github.com/dryvist/iac-platform/compare/v1.110.0...v1.110.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** pass the collections path to the runner's tasks ([#1105](https://github.com/dryvist/iac-platform/issues/1105)) ([51e35dd](https://github.com/dryvist/iac-platform/commit/51e35dd4e1415059c9f5b5ad443119474c03abd0))
+
 ## [1.110.0](https://github.com/dryvist/iac-platform/compare/v1.109.0...v1.110.0) (2026-12-23)
 
 
