@@ -149,13 +149,13 @@ locals {
     apps-collab = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "immich_group,homeassistant_group,phpipam_group,homarr_group,homepage_group,glance_group,status_group,traefik_group"
-      tags             = "immich,homeassistant,phpipam,homarr,homepage,glance,status,traefik"
+      limit            = "immich_group,homeassistant_group,phpipam_group,homarr_group,homepage_group,glance_group,status_group"
+      tags             = "immich,homeassistant,phpipam,homarr,homepage,glance,status"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 3600
-      description      = "Remaining collaboration apps converge (immich, homeassistant, phpipam, homarr, homepage, glance, status, traefik), via --tags immich,homeassistant,phpipam,homarr,homepage,glance,status,traefik."
+      description      = "Remaining collaboration apps converge (immich, homeassistant, phpipam, homarr, homepage, glance, status), via --tags immich,homeassistant,phpipam,homarr,homepage,glance,status."
     }
 
     # site/05-media-and-gate.yml. site/04b-github-runners.yml's own play is
@@ -171,19 +171,6 @@ locals {
       extra_args       = []
       rail_sec         = 3600
       description      = "Media stack converge only, via --tags media."
-    }
-
-    # site/04's Traefik ingress play alone. apps-collab also carries it, but
-    # runs it last, after every collab app.
-    apps-traefik = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "traefik_group"
-      tags             = "traefik"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      description      = "Traefik ingress converge only, via --tags traefik."
     }
 
     # site/04c-wall.yml: the server-room wall pages and data gateway.
