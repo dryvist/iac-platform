@@ -652,7 +652,7 @@ services:
       # above.
       SEMAPHORE_FORWARDED_ENV_VARS: >-
         ["BAO_ADDR", "OPENBAO_APPROLE_SEMAPHORE_ROLE_ID",
-        "OPENBAO_APPROLE_SEMAPHORE_SECRET_ID"]
+        "OPENBAO_APPROLE_SEMAPHORE_SECRET_ID", "ANSIBLE_COLLECTIONS_PATH"]
       # Warm caches on the semaphore_runner_data volume (below) instead of the
       # container's writable layer, so a runner redeploy stays warm instead of
       # paying full collection-install and fact-gathering cost again. None of

@@ -21,7 +21,8 @@ named read permission set when Git does not provide a repository path.
 The helper reads its address and AppRole pair from the environment, and a
 checkout subprocess does not inherit the container's: Semaphore builds that
 environment from `PATH` plus the names in `SEMAPHORE_FORWARDED_ENV_VARS`
-alone. Those three names are listed there in `compose/docker-compose.yml`. A
+alone. Those three names are listed there in `compose/docker-compose.yml`, and the
+runner also passes `ANSIBLE_COLLECTIONS_PATH`, where runs keep their collections. A
 clone failing with the helper reporting an unset address means that list, not
 the credential. The value must be a JSON array — Semaphore panics at startup
 on anything else.

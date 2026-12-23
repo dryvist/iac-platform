@@ -87,4 +87,10 @@ run; rc=$?
 [ "$rc" -ne 0 ] && [ ! -e "$SEEN" ]
 report "a checkout with a local commit runs nothing" $?
 
+# Semaphore hands a task only the variables on this list, so the store above
+# exists in a real run only if the runner names the path here.
+sed -n "/^  semaphore-runner:/,/^  [a-z]/p" "$(dirname "$WRAPPER")/../compose/docker-compose.yml" \
+  | grep -A 2 "SEMAPHORE_FORWARDED_ENV_VARS:" | grep -q "\"ANSIBLE_COLLECTIONS_PATH\""
+report "the Semaphore runner passes the collections path to its tasks" $?
+
 exit "$FAIL"
