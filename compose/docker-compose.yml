@@ -80,6 +80,10 @@ x-api: &api_env
   # cancelled after four, so later runs in that workspace can start.
   InactiveJobsMaxAgeHours: "1"
   InactiveJobsWaitingApprovalTimeoutHours: "4"
+  # Reports about failed checks go to the alert hub on the internal network.
+  # Terrakube allows either all internal addresses or none. All are allowed,
+  # because only our own admins may manage workspaces and their notifications.
+  IO_TERRAKUBE_NOTIFICATION_SSRF_BLOCKPRIVATENETWORKS: "false"
   PatSecret: ${PAT_SECRET}
   InternalSecret: ${INTERNAL_SECRET}
   DexIssuerUri: https://terrakube-dex.${DOMAIN}/dex
