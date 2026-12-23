@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.106.2](https://github.com/dryvist/iac-platform/compare/v1.106.1...v1.106.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** set the cron times of the scheduled converges ([#1082](https://github.com/dryvist/iac-platform/issues/1082)) ([6114c07](https://github.com/dryvist/iac-platform/commit/6114c07170a9b505408848f4f68546b2ff42318e))
+
 ## [1.106.1](https://github.com/dryvist/iac-platform/compare/v1.106.0...v1.106.1) (2026-12-22)
 
 
