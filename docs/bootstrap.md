@@ -71,6 +71,8 @@ via the Proxmox API for the one clone).
 # OPENBAO_TERRAKUBE_NETWORK_WORKSPACE and
 # OPENBAO_TERRAKUBE_AWS_WORKSPACE to declared workspace names.
 # Set MEDIA_STACK_REPO_URL to the media-stack repository clone URL first.
+# Optional: WALL_REPO_GRAPH_REPO, the owner/name of the repository whose releases
+# hold the repository map. Unset, the wall serves no map.
 ./scripts/deploy.sh   # compose up (by FQDN)
 ./scripts/openbao-exec-env.sh secret/platform/terrakube/main -- \
   ./scripts/smoke-test.sh                 # health + Terrakube private-store roundtrip

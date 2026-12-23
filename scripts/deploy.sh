@@ -274,6 +274,7 @@ SEMAPHORE_ADMIN_EMAIL"
         --arg network_workspace "$OPENBAO_TERRAKUBE_NETWORK_WORKSPACE" \
         --arg aws_workspace "$OPENBAO_TERRAKUBE_AWS_WORKSPACE" \
         --arg media_stack_repo_url "$MEDIA_STACK_REPO_URL" \
+        --arg wall_repo_graph_repo "${WALL_REPO_GRAPH_REPO:-}" \
         --arg issues_channel "C0B42KTRF6G" \
         '{
           id: $id,
@@ -286,6 +287,7 @@ SEMAPHORE_ADMIN_EMAIL"
             OPENBAO_TERRAKUBE_NETWORK_WORKSPACE: $network_workspace,
             OPENBAO_TERRAKUBE_AWS_WORKSPACE: $aws_workspace,
             MEDIA_STACK_REPO_URL: $media_stack_repo_url,
+            WALL_REPO_GRAPH_REPO: $wall_repo_graph_repo,
             SLACK_HERMES_ISSUES_CHANNEL: $issues_channel
           } | tojson),
           json: "{}"
