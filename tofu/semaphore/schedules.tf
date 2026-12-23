@@ -72,6 +72,12 @@ locals {
     "ai-llm-model-campaign-nightly", # Task 11211: its inputs are outdated.
     "ai-llm-router",                 # Task 12543: runs from the develop template.
     "apps-github-runner",            # Task 12543: runs from the develop template.
+    # apps-upgrade covers every container in one run, two guests first and alone.
+    "apps-upgrade-lxc-1",
+    "apps-upgrade-lxc-2",
+    "apps-upgrade-lxc-3",
+    "apps-upgrade-lxc-rest",
+    "apps-upgrade-vms",
   ]
 }
 

@@ -23,10 +23,10 @@ run "monthly_upgrade_schedule_contract" {
 
   assert {
     condition = can(regex(
-      "apps-upgrade = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox-apps\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/upgrade\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"upgrade_wave_0\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
+      "apps-upgrade = \\{[\\s\\S]*?repository\\s*=\\s*\"ansible-proxmox-apps\"[\\s\\S]*?playbook\\s*=\\s*\"playbooks/upgrade\\.yml\"[\\s\\S]*?limit\\s*=\\s*\"lxc_containers\"[\\s\\S]*?mutating\\s*=\\s*true[\\s\\S]*?schedule_enabled\\s*=\\s*true[\\s\\S]*?extra_args\\s*=\\s*\\[\\s*\\]",
       file("${path.module}/../../../templates-catalog-apps.tf")
     ))
-    error_message = "apps-upgrade must use the guest upgrade playbook for LXC wave 0 and be scheduled."
+    error_message = "apps-upgrade must use the guest upgrade playbook for every LXC container and be scheduled."
   }
 
   assert {
@@ -49,11 +49,19 @@ run "monthly_upgrade_schedule_contract" {
   }
 
   assert {
+    condition = alltrue([
+      for part in ["lxc-1", "lxc-2", "lxc-3", "lxc-rest", "vms"] :
+      can(regex("paused_schedules = \\[[^\\]]*\"apps-upgrade-${part}\"", file("${path.module}/../../../schedules.tf")))
+    ])
+    error_message = "Only apps-upgrade may start the weekly guest upgrade; the schedules of its parts stay paused."
+  }
+
+  assert {
     condition = can(regex(
       "apps-upgrade\\s*=\\s*\"45 6 \\* \\* 6\"[\\s\\S]*?proxmox-upgrade\\s*=\\s*\"50 6 \\* \\* 6\"",
       file("${path.module}/../../../schedules.tf")
     ))
-    error_message = "The Debian guest upgrade wave 0 and the Proxmox upgrade must be scheduled Saturday at 06:45 and 06:50 UTC."
+    error_message = "The Debian guest upgrade and the Proxmox upgrade must be scheduled Saturday at 06:45 and 06:50 UTC."
   }
 
   assert {
