@@ -339,6 +339,23 @@ rail_seconds_left() {
   echo $(( rail_sec - ( $(date +%s) - SEMAPHORE_RAIL_STARTED ) ))
 }
 
+# The commit this run deploys is fixed here, before the slow install: the newest
+# one of the branch Semaphore checked out. A checkout with local commits or
+# tracked edits is refused. The runner compares again after the install; that
+# question is answered here, so a merge in between does not stop the run.
+branch="$(git symbolic-ref -q --short HEAD 2>/dev/null || true)"
+if [ -n "$branch" ]; then
+  git fetch --quiet origin "$branch"
+  if ! git merge --quiet --ff-only FETCH_HEAD \
+    || [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ] \
+    || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "semaphore-run-ansible.sh: the checkout has local commits or edits and does not match origin/$branch; nothing was run" >&2
+    exit 1
+  fi
+  export ALLOW_STALE_CHECKOUT=1
+  echo "semaphore-run-ansible.sh: this run deploys $branch at $(git rev-parse HEAD)"
+fi
+
 # Collections install into a directory private to this run and lead the search
 # path. The runner's shared ~/.ansible/collections is mutated by every template
 # that runs there, each with its own pin, and `ansible-galaxy collection install`
