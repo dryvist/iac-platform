@@ -14,8 +14,8 @@ run "ai_hermes_agent_schedule" {
   }
 
   assert {
-    condition     = can(regex("ai-hermes-agent-wave-1\\s*=\\s*\"13 9 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
-    error_message = "ai-hermes-agent-wave-1 must run at 13 9 * * 0."
+    condition     = can(regex("ai-hermes-agent-wave-1\\s*=\\s*\"13 7 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
+    error_message = "ai-hermes-agent-wave-1 must run at 13 7 * * 0."
   }
 
   assert {
@@ -35,8 +35,8 @@ run "ai_hermes_agent_schedule" {
   }
 
   assert {
-    condition     = can(regex("ai-hermes-agent-wave-2\\s*=\\s*\"28 10 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
-    error_message = "ai-hermes-agent-wave-2 must run at 28 10 * * 0."
+    condition     = can(regex("ai-hermes-agent-wave-2\\s*=\\s*\"28 8 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
+    error_message = "ai-hermes-agent-wave-2 must run at 28 8 * * 0."
   }
 
   assert {
@@ -56,8 +56,8 @@ run "ai_hermes_agent_schedule" {
   }
 
   assert {
-    condition     = can(regex("ai-hermes-agent-wave-3\\s*=\\s*\"43 11 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
-    error_message = "ai-hermes-agent-wave-3 must run at 43 11 * * 0."
+    condition     = can(regex("ai-hermes-agent-wave-3\\s*=\\s*\"43 9 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
+    error_message = "ai-hermes-agent-wave-3 must run at 43 9 * * 0."
   }
 
   assert {
@@ -77,8 +77,8 @@ run "ai_hermes_agent_schedule" {
   }
 
   assert {
-    condition     = can(regex("ai-hermes-agent-wave-rest\\s*=\\s*\"58 12 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
-    error_message = "ai-hermes-agent-wave-rest must run at 58 12 * * 0."
+    condition     = can(regex("ai-hermes-agent-wave-rest\\s*=\\s*\"58 10 \\* \\* 0\"", file("${path.module}/../../../schedules.tf")))
+    error_message = "ai-hermes-agent-wave-rest must run at 58 10 * * 0."
   }
 
   assert {
