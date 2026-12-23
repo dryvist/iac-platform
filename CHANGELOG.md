@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.114.0](https://github.com/dryvist/iac-platform/compare/v1.113.1...v1.114.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** add the templates of the remaining group repositories ([#1121](https://github.com/dryvist/iac-platform/issues/1121)) ([e50835f](https://github.com/dryvist/iac-platform/commit/e50835f5c6b1252c69fb6419b11f3172e8e10873))
+
 ## [1.113.1](https://github.com/dryvist/iac-platform/compare/v1.113.0...v1.113.1) (2026-12-23)
 
 
