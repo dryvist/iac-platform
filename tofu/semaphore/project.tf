@@ -9,12 +9,14 @@
 #
 # Two concurrency limits, deliberately different:
 #
-#   * per project, local.project_max_parallel_tasks (1) — Semaphore queues a
-#     project's tasks and runs them one after another, so callers can start a
-#     converge at any time and two templates never change one host at once;
+#   * per project, local.project_max_parallel_tasks — `apps` runs three tasks at
+#     once and `ai` two, because a group template has its own guests; the other
+#     projects run one. Semaphore never runs one template twice at once, but a
+#     template and its `@ develop` variant are two. A template for all guests
+#     (baseline, site) runs alone: its owner announces the run first;
 #   * server-wide, var.max_parallel_tasks — the shared memory budget of the
 #     runner (compose/docker-compose.yml &max_parallel_tasks, held equal by
-#     tests/max_parallel_tasks_contract.tftest.hcl). Cross-project overlap on
+#     tests/max_parallel_tasks_contract.tftest.hcl). Overlap of two templates on
 #     one host is accepted: apt/dpkg locks are waited on, not raced.
 #
 # Declarative-drift audit (semaphoreui_project): the provider exposes exactly
@@ -46,7 +48,7 @@ locals {
     ansible-llm                = "ai"
   }
 
-  project_max_parallel_tasks = { for p in local.semaphore_project_names : p => 1 }
+  project_max_parallel_tasks = merge({ for p in local.semaphore_project_names : p => 1 }, { ai = 2, apps = 3 })
 }
 
 resource "semaphoreui_project" "each" {

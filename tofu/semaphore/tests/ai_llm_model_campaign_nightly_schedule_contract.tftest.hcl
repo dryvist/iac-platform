@@ -38,13 +38,16 @@ run "ai_llm_model_campaign_nightly_schedule_contract" {
 
   assert {
     condition = can(regex(
-      "(?m)^\\s*project_max_parallel_tasks\\s*=\\s*\\{ for p in local\\.semaphore_project_names : p => 1 \\}\\s*(?:#.*)?$",
+      "(?m)^\\s*project_max_parallel_tasks\\s*=\\s*merge\\(\\{ for p in local\\.semaphore_project_names : p => 1 \\}, \\{ ai = 2, apps = 3 \\}\\)\\s*(?:#.*)?$",
       file("${path.module}/../../../project.tf")
       )) && can(regex(
       "(?m)^\\s*max_parallel_tasks\\s*=\\s*local\\.project_max_parallel_tasks\\[each\\.value\\]\\s*(?:#.*)?$",
       file("${path.module}/../../../project.tf")
+      )) && can(regex(
+      "paused_schedules = \\[[^\\]]*\"ai-llm-model-campaign-nightly\"",
+      file("${path.module}/../../../schedules.tf")
     ))
-    error_message = "Semaphore's native one-task limit on the ai project must remain enabled so campaign runs cannot overlap other GPU templates."
+    error_message = "The ai project runs two tasks at once, so the model campaign schedule must stay paused: its runs must not overlap other GPU templates."
   }
 
   assert {
