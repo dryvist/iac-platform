@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.116.0](https://github.com/dryvist/iac-platform/compare/v1.115.0...v1.116.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** add the DNS template of ansible-networking ([#1126](https://github.com/dryvist/iac-platform/issues/1126)) ([c76ef09](https://github.com/dryvist/iac-platform/commit/c76ef090a43baff192fe1d47589dd5a264df0937))
+
 ## [1.115.0](https://github.com/dryvist/iac-platform/compare/v1.114.0...v1.115.0) (2026-12-23)
 
 
