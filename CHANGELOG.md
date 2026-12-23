@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.0](https://github.com/dryvist/iac-platform/compare/v1.107.0...v1.108.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** run one Proxmox node upgrade per template ([#1089](https://github.com/dryvist/iac-platform/issues/1089)) ([15a439e](https://github.com/dryvist/iac-platform/commit/15a439e01cf692752061b4c3ac336c5270f45b43))
+
 ## [1.107.0](https://github.com/dryvist/iac-platform/compare/v1.106.3...v1.107.0) (2026-12-23)
 
 
