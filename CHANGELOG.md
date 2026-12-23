@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.115.0](https://github.com/dryvist/iac-platform/compare/v1.114.0...v1.115.0) (2026-12-23)
+
+
+### Features
+
+* **semaphore:** run several tasks of the apps and ai projects at once ([#1123](https://github.com/dryvist/iac-platform/issues/1123)) ([fddde95](https://github.com/dryvist/iac-platform/commit/fddde95766777b34f6fa8fe266ec8df06a946bbb))
+
 ## [1.114.0](https://github.com/dryvist/iac-platform/compare/v1.113.1...v1.114.0) (2026-12-23)
 
 
