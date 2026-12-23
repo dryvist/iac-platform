@@ -144,7 +144,7 @@ locals {
     }
 
     # site/04-secrets-and-collab-apps.yml, minus openbao (apps-openbao-tagged),
-    # zammad, vikunja, authelia and grafana, which already have their own
+    # zammad, vikunja and grafana, which already have their own
     # scoped templates in templates-catalog-apps.tf.
     apps-collab = {
       repository       = "ansible-proxmox-apps"
