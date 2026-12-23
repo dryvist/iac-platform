@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.106.3](https://github.com/dryvist/iac-platform/compare/v1.106.2...v1.106.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** keep three schedules paused in code ([#1084](https://github.com/dryvist/iac-platform/issues/1084)) ([f14cfd8](https://github.com/dryvist/iac-platform/commit/f14cfd8b1f58f0da0df75d5c60b289c08aff7c83))
+
 ## [1.106.2](https://github.com/dryvist/iac-platform/compare/v1.106.1...v1.106.2) (2026-12-23)
 
 
