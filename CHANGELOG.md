@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.2](https://github.com/dryvist/iac-platform/compare/v1.108.1...v1.108.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** keep Sunday morning free for the node upgrades ([#1093](https://github.com/dryvist/iac-platform/issues/1093)) ([cd333b5](https://github.com/dryvist/iac-platform/commit/cd333b5de900df7fc0823bbd9e4922e31561f2df))
+
 ## [1.108.1](https://github.com/dryvist/iac-platform/compare/v1.108.0...v1.108.1) (2026-12-23)
 
 
