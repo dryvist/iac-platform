@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.108.4](https://github.com/dryvist/iac-platform/compare/v1.108.3...v1.108.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **semaphore:** fix the commit at the start of a run and install exact versions once ([#1100](https://github.com/dryvist/iac-platform/issues/1100)) ([00226be](https://github.com/dryvist/iac-platform/commit/00226be7309710c17bc8b16c03a23434fb055e58))
+* **terrakube:** let notifications reach the internal alert hub ([#1099](https://github.com/dryvist/iac-platform/issues/1099)) ([507a3c9](https://github.com/dryvist/iac-platform/commit/507a3c9f0b10c66d864d726ecb4d007a6769f5b1))
+
 ## [1.108.3](https://github.com/dryvist/iac-platform/compare/v1.108.2...v1.108.3) (2026-12-23)
 
 
