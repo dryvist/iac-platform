@@ -104,6 +104,26 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-networking.git"
       branch = "v0"
     }
+    ansible-automation = {
+      url    = "https://github.com/jpe-ansible/ansible-automation.git"
+      branch = "v0"
+    }
+    ansible-database = {
+      url    = "https://github.com/jpe-ansible/ansible-database.git"
+      branch = "v0"
+    }
+    ansible-hermes = {
+      url    = "https://github.com/jpe-ansible/ansible-hermes.git"
+      branch = "v0"
+    }
+    ansible-llm = {
+      url    = "https://github.com/jpe-ansible/ansible-llm.git"
+      branch = "v0"
+    }
+    ansible-storage = {
+      url    = "https://github.com/jpe-ansible/ansible-storage.git"
+      branch = "v0"
+    }
     # Every run checks that its commit is the head of main.
     proxmox-nodes = {
       url    = "https://github.com/jpe-ansible/ansible-proxmox.git"
