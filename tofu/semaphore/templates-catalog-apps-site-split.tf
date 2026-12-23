@@ -76,13 +76,13 @@ locals {
     apps-dns-pipeline = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "technitium_dns_group,haproxy_group,netmon_group,prometheus_group,unifi_metrics_group"
-      tags             = "technitium_install,technitium_dns,haproxy,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics"
+      limit            = "technitium_dns_group,netmon_group,prometheus_group,unifi_metrics_group"
+      tags             = "technitium_install,technitium_dns,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 2400
-      description      = "DNS and syslog/netflow pipeline converge (Technitium, HAProxy, netmon, exporters), via --tags technitium_install,technitium_dns,haproxy,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics."
+      description      = "DNS and monitoring pipeline converge (Technitium, netmon, exporters), via --tags technitium_install,technitium_dns,netmon,smokeping,prometheus_pve_exporter,github_exporter,unifi_metrics."
     }
 
     # site/03-notifications-and-core-apps.yml in full — no play in this file
