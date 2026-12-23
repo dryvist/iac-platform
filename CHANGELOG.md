@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.117.0](https://github.com/dryvist/iac-platform/compare/v1.116.0...v1.117.0) (2026-12-23)
+
+
+### Features
+
+* **deploy:** pass the repository map source to the wall role ([#1092](https://github.com/dryvist/iac-platform/issues/1092)) ([803b964](https://github.com/dryvist/iac-platform/commit/803b9648823ad14469e9d21608d5613745446df4))
+
 ## [1.116.0](https://github.com/dryvist/iac-platform/compare/v1.115.0...v1.116.0) (2026-12-23)
 
 
