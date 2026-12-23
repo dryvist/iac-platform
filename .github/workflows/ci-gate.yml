@@ -41,6 +41,8 @@ jobs:
         run: bash tests/semaphore-runner-env.sh
       - name: Semaphore collection search path cases
         run: bash tests/semaphore-collections-path.sh
+      - name: Semaphore run start cases
+        run: bash tests/semaphore-run-start.sh
       - name: Run-environment export and deploy guard cases
         run: bash tests/run-env.sh
 

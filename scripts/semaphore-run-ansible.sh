@@ -365,6 +365,29 @@ fi
 # rail-stopped install stops the run instead of leaving whatever was there.
 if [ -f requirements.yml ]; then
   echo "Installing Ansible requirements..."
+  # An exact Galaxy version never changes, so each set of them is installed once
+  # into a directory named after the set, and later runs find it on the search
+  # path. Git collections, whose tags move, go into the private directory below.
+  pins="$(awk '/^roles:/{exit}
+    /^ *- name: /{n=($3 ~ /^[a-z0-9_]+\.[a-z0-9_]+$/ ? $3 : "")}
+    /^ *version: /&&n{v=$2; gsub(/"/,"",v); if (v ~ /^[0-9]+(\.[0-9]+)*$/) print n ":" v; n=""}' requirements.yml)"
+  if [ -n "$pins" ] && [ -n "${ANSIBLE_COLLECTIONS_PATH:-}" ]; then
+    mapfile -t pin_list <<<"$pins"
+    store_root="${ANSIBLE_COLLECTIONS_PATH%%:*}-by-pins"
+    store="$store_root/$(sha256sum <<<"$pins" | cut -c1-16)"
+    if [ ! -d "$store" ]; then
+      mkdir -p "$store_root"
+      partial="$(mktemp -d "$store_root/partial.XXXXXX")"
+      run_in_rail "$(rail_seconds_left)" env ANSIBLE_COLLECTIONS_PATH="$partial" \
+        ansible-galaxy collection install -p "$partial" "${pin_list[@]}" \
+        || { rm -rf "$partial"; echo "semaphore-run-ansible.sh: the Galaxy collections could not be installed; nothing was run" >&2; exit 1; }
+      # A concurrent run may have filled the same set meanwhile.
+      if [ -d "$store" ]; then rm -rf "$partial"; else mv "$partial" "$store"; fi
+    fi
+    touch "$store"
+    find "$store_root" -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
+    export ANSIBLE_COLLECTIONS_PATH="$store:$ANSIBLE_COLLECTIONS_PATH"
+  fi
   run_collections="$(mktemp -d)"
   # Expose the destination before Galaxy runs so install and playbook lookup
   # use the same per-run path, ahead of shared collection paths.
