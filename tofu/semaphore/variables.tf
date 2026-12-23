@@ -96,8 +96,8 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-smarthome.git"
       branch = "v0"
     }
-    ansible-homelab-apps = {
-      url    = "https://github.com/jpe-ansible/ansible-homelab-apps.git"
+    ansible-business = {
+      url    = "https://github.com/jpe-ansible/ansible-business.git"
       branch = "v0"
     }
     ansible-networking = {

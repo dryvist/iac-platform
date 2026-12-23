@@ -82,7 +82,7 @@ run "published_inventory_creates_catalog_templates" {
       length(output.templates) == 3 &&
       alltrue([
         for scope in ["all", "area/example", "app/example/sample"] :
-        output.templates["homelab-apps/${scope}"].repository == "ansible-homelab-apps"
+        output.templates["homelab-apps/${scope}"].repository == "ansible-business"
       ])
     )
     error_message = "A published one-app catalog must create the all, area, and app templates in the apps repository."
@@ -203,7 +203,7 @@ run "scales_across_areas" {
   assert {
     condition = alltrue([
       for template in output.templates :
-      template.repository == "ansible-homelab-apps" && template.playbook == "playbooks/site.yml" &&
+      template.repository == "ansible-business" && template.playbook == "playbooks/site.yml" &&
       template.limit == "all" && template.mutating && !template.schedule_enabled && !template.allow_override_args_in_task &&
       !can(template.tags)
     ])
@@ -212,11 +212,11 @@ run "scales_across_areas" {
 
   assert {
     condition = (
-      output.templates["homelab-apps/all"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/all"].repository == "ansible-business" &&
       output.templates["homelab-apps/all"].playbook == "playbooks/site.yml" &&
-      output.templates["homelab-apps/area/biz"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/area/biz"].repository == "ansible-business" &&
       output.templates["homelab-apps/area/biz"].playbook == "playbooks/site.yml" &&
-      output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-business" &&
       output.templates["homelab-apps/app/biz/twenty"].playbook == "playbooks/site.yml" &&
       output.templates["homelab-apps/all"].runner == output.templates["homelab-apps/area/biz"].runner &&
       output.templates["homelab-apps/all"].runner == output.templates["homelab-apps/app/biz/twenty"].runner
@@ -264,8 +264,8 @@ run "scales_across_areas" {
     condition = (
       !contains(keys(output.templates), "homelab-apps/app/unused/disabled") &&
       !contains(keys(output.templates), "homelab-apps/area/unused") &&
-      output.repositories["ansible-homelab-apps"].url == "https://github.com/jpe-ansible/ansible-homelab-apps.git" &&
-      output.repositories["ansible-homelab-apps"].branch == "v0"
+      output.repositories["ansible-business"].url == "https://github.com/jpe-ansible/ansible-business.git" &&
+      output.repositories["ansible-business"].branch == "v0"
     )
     error_message = "Disabled apps and their otherwise empty areas must not get templates; the default repository must be registered."
   }
@@ -331,7 +331,7 @@ run "accepts_extended_catalog_fields" {
       areas = {
         biz = {
           opentofu = { repo = "dryvist/tf-homelab-apps", root = "areas/biz" }
-          ansible  = { repo = "dryvist/ansible-homelab-apps" }
+          ansible  = { repo = "dryvist/ansible-business" }
         }
       }
     }
@@ -358,7 +358,7 @@ run "accepts_extended_catalog_fields" {
       length(output.catalog.database_consumers[1].extensions) == 0 &&
       output.catalog.database_consumers[1].connection_limit == null &&
       jsonencode(output.catalog.areas.biz.opentofu) == jsonencode({ repo = "dryvist/tf-homelab-apps", root = "areas/biz" }) &&
-      output.catalog.areas.biz.ansible.repo == "dryvist/ansible-homelab-apps"
+      output.catalog.areas.biz.ansible.repo == "dryvist/ansible-business"
     )
     error_message = "All extended application, database-consumer, and area fields must survive object conversion."
   }
@@ -387,7 +387,7 @@ run "area_route_selects_repository_and_playbook" {
 
   assert {
     condition = (
-      output.templates["homelab-apps/all"].repository == "ansible-homelab-apps" &&
+      output.templates["homelab-apps/all"].repository == "ansible-business" &&
       output.templates["homelab-apps/area/biz"].repository == "ansible-proxmox-apps" &&
       output.templates["homelab-apps/area/biz"].playbook == "playbooks/validate-pipeline.yml" &&
       output.templates["homelab-apps/app/biz/twenty"].repository == "ansible-proxmox-apps" &&
@@ -547,7 +547,7 @@ run "generator_integration" {
   assert {
     condition = (
       strcontains(file("${path.module}/../../../templates-catalog.tf"), "local.ansible_templates_homelab_apps,") &&
-      can(regex("ansible-homelab-apps\\s*=\\s*\"apps\"", file("${path.module}/../../../project.tf"))) &&
+      can(regex("ansible-business\\s*=\\s*\"apps\"", file("${path.module}/../../../project.tf"))) &&
       strcontains(file("${path.module}/../../../templates.tf"), "[\"--limit\", each.value.limit == \"localhost\" ? \"localhost\" : \"$${each.value.limit},localhost\"]") &&
       strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.allow_override_args_in_task, true)")
       && strcontains(file("${path.module}/../../../templates.tf"), "try(each.value.runner, [\"./scripts/run-ansible.sh\"])")
