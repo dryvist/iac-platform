@@ -37,8 +37,9 @@ locals {
   }
 
   schedule_crons = {
-    agent-evals-nightly            = "19 4 * * *"
-    agent-evals-weekly             = "23 5 * * 0"
+    # Not on Sunday: 02:41 to 06:00 belongs to the node upgrades.
+    agent-evals-nightly            = "19 4 * * 1-6"
+    agent-evals-weekly             = "23 5 * * 6"
     ai-llm-model-campaign-nightly  = "17 */6 * * *"
     apps-agent-sandbox-credentials = "13 4,16 * * *"
     apps-verify-grafana-dashboards = "17 6 * * *"
@@ -52,8 +53,8 @@ locals {
     splunk-weekly-update           = "40 6 * * 6"
     apps-leantime                  = "55 6 * * 6"
     proxmox-oci-app-upgrade        = "5 7 * * 6"
-    # Daily, except in the night from Sunday to Monday (US Eastern).
-    proxmox-ssh-ca-trust = "23 5 * * 0,2-6"
+    # Tuesday to Saturday: Sunday has the node upgrades, and nothing converges in the night from Sunday to Monday.
+    proxmox-ssh-ca-trust = "23 5 * * 2-6"
     # 30 min after openbao-rotate-approles-scheduled (13 3,15), which rotates the runner AppRole secret_id.
     apps-github-runner = "43 3,15 * * *"
     # Weekly, in the 06:00-07:00 maintenance slot: the worker hosts hold an AppRole secret_id that lives 30 days.
