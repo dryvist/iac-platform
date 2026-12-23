@@ -108,6 +108,18 @@ variable "ansible_repositories" {
       url    = "https://github.com/jpe-ansible/ansible-observability.git"
       branch = "v0"
     }
+    ansible-agents = {
+      url    = "https://github.com/jpe-ansible/ansible-agents.git"
+      branch = "v0"
+    }
+    ansible-cicd = {
+      url    = "https://github.com/jpe-ansible/ansible-cicd.git"
+      branch = "v0"
+    }
+    ansible-productivity = {
+      url    = "https://github.com/jpe-ansible/ansible-productivity.git"
+      branch = "v0"
+    }
     ansible-automation = {
       url    = "https://github.com/jpe-ansible/ansible-automation.git"
       branch = "v0"

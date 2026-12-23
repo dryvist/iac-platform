@@ -24,6 +24,16 @@ locals {
       rail_sec         = 2400
       description      = "Grafana converge from ansible-observability."
     }
+    observability-ntfy = {
+      repository       = "ansible-observability"
+      playbook         = "playbooks/site.yml"
+      runner           = local.smarthome_runner
+      limit            = "ntfy_group"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      description      = "ntfy converge from ansible-observability."
+    }
     observability-prometheus = {
       repository       = "ansible-observability"
       playbook         = "playbooks/site.yml"
@@ -33,6 +43,28 @@ locals {
       schedule_enabled = false
       extra_args       = []
       description      = "Prometheus and network probe converge from ansible-observability."
+    }
+    observability-service-deadman = {
+      repository       = "ansible-observability"
+      playbook         = "playbooks/site.yml"
+      runner           = local.smarthome_runner
+      limit            = "technitium_dns_group,traefik_group,haproxy_group,openbao_group,docker_vms,ntfy_group"
+      tags             = "service_deadman"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      description      = "Service deadman converge from ansible-observability, via --tags service_deadman."
+    }
+    observability-status = {
+      repository       = "ansible-observability"
+      playbook         = "playbooks/site.yml"
+      runner           = local.smarthome_runner
+      limit            = "status_group"
+      mutating         = true
+      schedule_enabled = false
+      extra_args       = []
+      rail_sec         = 1800
+      description      = "Status page converge from ansible-observability."
     }
     observability-unifi-metrics = {
       repository       = "ansible-observability"
