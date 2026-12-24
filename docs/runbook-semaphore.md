@@ -28,12 +28,12 @@ the credential. The value must be a JSON array — Semaphore panics at startup
 on anything else.
 
 Run refs, preview-ref runs and the task-duration rail:
-[semaphore-refs.md](semaphore-refs.md).
+[semaphore-refs.md](https://github.com/jpe-opentofu/tf-semaphore/blob/main/docs/semaphore-refs.md).
 
-**Nothing is created in the Semaphore UI.** The projects (one per run lane,
-listed in `tofu/semaphore/project.tf`), repositories,
-inventories, environments, templates and schedules are declared in
-`tofu/semaphore/` and applied as a Terrakube job. The
+**Nothing is created in the Semaphore UI.** The projects (one per run lane),
+repositories, inventories, environments, templates and schedules are declared in
+[`jpe-opentofu/tf-semaphore`](https://github.com/jpe-opentofu/tf-semaphore) and
+applied as a Terrakube job. The
 [`jpe-opentofu/tf-terrakube`](https://github.com/jpe-opentofu/tf-terrakube)
 repository declares Terrakube's organization and workspaces. Creating any of
 these by hand produces an object OpenTofu does not manage and will not

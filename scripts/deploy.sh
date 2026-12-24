@@ -208,12 +208,12 @@ SEMAPHORE_ADMIN_EMAIL"
     fi
   fi
 
-  # Validate the API token tofu/semaphore/ authenticates with, and mint it only
+  # Validate the API token tf-semaphore authenticates with, and mint it only
   # when absent or rejected. It runs here rather than before `up` because a
   # replacement can only be minted against a server that is already serving.
   DEPLOY_HOST="$host" "$REPO_ROOT/scripts/provision-semaphore-token.sh"
 
-  # The converge agent's own token (task_runner-only user, tofu/semaphore/users.tf).
+  # The converge agent's own token (task_runner-only user, tf-semaphore's users.tf).
   # Optional for the platform itself, so a failure here warns instead of failing
   # the deploy: until ansible-secrets-management declares the agent-tier leaf,
   # the write is refused, and the agent simply stays without a token.
