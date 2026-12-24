@@ -11,7 +11,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "DNS server converge from ansible-networking, via --tags technitium_dns."
     }
     networking-haproxy = {
@@ -33,7 +32,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "Traefik converge from ansible-networking, via --tags traefik."
     }
   }

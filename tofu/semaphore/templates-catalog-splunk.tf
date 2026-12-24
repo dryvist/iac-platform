@@ -9,8 +9,8 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
-      description      = "Full Splunk converge, with the 60-minute task allowance."
+      rail_sec         = 960 # slowest good run 735 s
+      description      = "Full Splunk converge."
     }
 
     splunk-weekly-update = {

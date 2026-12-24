@@ -10,7 +10,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 2400
       description      = "Cribl Stream converge from ansible-observability."
     }
     observability-grafana = {
@@ -21,7 +20,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 2400
       description      = "Grafana converge from ansible-observability."
     }
     observability-ntfy = {

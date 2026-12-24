@@ -46,7 +46,7 @@ so only name refs that are really there.
 
 ## Task duration
 
-Every wrapped run has a 900-second rail, counted from the wrapper's first entry,
+Every wrapped run has a rail, counted from the wrapper's first entry,
 so the OpenBao env export and the collection install count against it. The rail
 stops the collection install and the playbook run, each as a whole session, and
 fails the task, so a stalled download frees its slot too. A stopped playbook
@@ -54,9 +54,19 @@ leaves no recap, and the wrapper treats a missing recap as a failure
 ([runbook.md](runbook.md)).
 Semaphore's `max_task_duration_sec` is one server-wide value, the 3600-second
 ceiling in `compose/docker-compose.yml`, so a single template cannot be given
-more time through it. A catalog entry requests more with `rail_sec`, which
-templates.tf turns into `--rail-sec=N` as the first argument, the only position
-the wrapper honours. Fifty-seven entries do. Examples:
+more time through it. templates.tf turns an entry's rail into `--rail-sec=N` as
+the first argument, the only position the wrapper honours:
+
+- A template of a group repository gets `task_rail_default_sec`, 420 seconds.
+- An entry whose slowest good real run plus 25 percent does not fit sets
+  `rail_sec`, in whole minutes, with the measured time beside it. When a run is
+  cut, find out why it got slower before changing the number.
+- A template in `task_rail_unmeasured` has no good real run to measure. It, and
+  every template of the three monoliths without `rail_sec`, keeps the wrapper's
+  own 900 seconds.
+
+Run times are the `start` and `end` of each task in the Semaphore API,
+`/api/project/<id>/tasks`. Examples of entries with their own rail:
 
 - `ai-site-promotion @ develop`, the develop-to-main promotion check, at 3600
   seconds and only from the develop ref (`only_branch`).
