@@ -20,7 +20,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "Agent sandbox converge from ansible-agents."
     }
     agents-openhands = {
@@ -31,7 +30,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "OpenHands converge from ansible-agents."
     }
   }

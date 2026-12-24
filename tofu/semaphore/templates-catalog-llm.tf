@@ -11,7 +11,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
       description      = "GPU serving converge from ansible-llm, via --tags llm_gpu_serving."
     }
     llm-llama-cpp = {
@@ -32,7 +31,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
       description      = "LLM router converge from ansible-llm."
     }
   }

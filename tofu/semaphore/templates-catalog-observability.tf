@@ -61,7 +61,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "Status page converge from ansible-observability."
     }
     observability-unifi-metrics = {

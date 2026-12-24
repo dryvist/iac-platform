@@ -10,7 +10,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
       description      = "Hermes agents converge from ansible-hermes."
     }
     hermes-hindsight = {

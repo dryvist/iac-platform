@@ -61,6 +61,7 @@ the first argument, the only position the wrapper honours:
 - An entry whose slowest good real run plus 25 percent does not fit sets
   `rail_sec`, in whole minutes, with the measured time beside it. When a run is
   cut, find out why it got slower before changing the number.
+  The most is 900; make a slower template faster.
 - A template in `task_rail_unmeasured` has no good real run to measure. It, and
   every template of the three monoliths without `rail_sec`, keeps the wrapper's
   own 900 seconds.
@@ -102,6 +103,24 @@ Run times are the `start` and `end` of each task in the Semaphore API,
 `tofu/semaphore/tests/promotion_rail_contract.tftest.hcl` pins that exact list.
 A task override is appended after the template's arguments, so it cannot raise
 the rail: a `--rail-sec` anywhere else fails the run before it starts.
+
+## When a run is stopped at its limit
+
+No template of a group repository runs longer than 15 minutes. The limit is there
+so that a hung or slow run fails, frees its queue and gets looked at. Raising it
+hides the fault and holds up every run behind it.
+
+1. Read the run's output. It says that the run was stopped at its limit.
+2. Compare the time stamps of the tasks with those of the last good run, and find
+   the step that got slow or hung.
+3. Fix that step. The host may be half converged, so run the template again.
+
+Do not raise `rail_sec` or `task_rail_default_sec`, do not add the template to
+`task_rail_unmeasured`, and do not edit the contract test to get the run through.
+The plan refuses any group template above 900 seconds, except the four
+`proxmox-nodes-upgrade-` templates: stopping a node in the middle of its upgrade or
+restart does more harm than waiting. If a run really
+needs longer, split it into templates that each fit.
 
 ## Run one chunk by tags
 

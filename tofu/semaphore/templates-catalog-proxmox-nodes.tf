@@ -73,7 +73,7 @@ locals {
       mutating         = true
       schedule_enabled = true
       extra_args       = []
-      rail_sec         = 1800
+      rail_sec         = 900
       description      = "Checks every Proxmox VE node after the weekly upgrades and starts guests that ran before and are off."
     }
   }

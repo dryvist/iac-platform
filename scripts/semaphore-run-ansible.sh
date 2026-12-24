@@ -410,6 +410,9 @@ set +e
 run_in_rail "$rail_left" "${run_args[@]}" 2>&1 | tee "$log"
 rc="${PIPESTATUS[0]}"
 set -e
+if [ "$rc" -ne 0 ] && [ "$(rail_seconds_left)" -le 0 ]; then
+  echo "semaphore-run-ansible.sh: STOPPED at the ${rail_sec}s time limit. Do not raise the limit: find the slow or hung step in the output above and fix that." >&2
+fi
 
 # Recap host lines look like: "hostname : ok=5 changed=2 unreachable=0 failed=0 ..."
 recap_lines="$(grep -E '^\S+\s*:\s*ok=' "$log" || true)"
