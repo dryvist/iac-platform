@@ -11,7 +11,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 2400
       description      = "GitHub runner converge from ansible-cicd, via --tags github_runner."
     }
     cicd-github-runner-arc = {
@@ -22,7 +21,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 2400
       description      = "GitHub runner scale set converge from ansible-cicd."
     }
   }

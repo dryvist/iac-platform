@@ -61,6 +61,7 @@ the first argument, the only position the wrapper honours:
 - An entry whose slowest good real run plus 25 percent does not fit sets
   `rail_sec`, in whole minutes, with the measured time beside it. When a run is
   cut, find out why it got slower before changing the number.
+  The most is 900; make a slower template faster.
 - A template in `task_rail_unmeasured` has no good real run to measure. It, and
   every template of the three monoliths without `rail_sec`, keeps the wrapper's
   own 900 seconds.
