@@ -12,14 +12,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
+  id-token: write
 
 jobs:
   ci-fix:
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@v4
     secrets: inherit
     with:
       runner_label: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) && 'review' || 'ubuntu-latest' }}
