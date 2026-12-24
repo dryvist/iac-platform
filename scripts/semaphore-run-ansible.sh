@@ -314,7 +314,9 @@ fi
 
 log="$(mktemp)"
 run_collections=""
-trap 'rm -rf "$log" "$run_collections"' EXIT
+# A run that fails once its limit is spent ends with 124, the code timeout(1) uses,
+# so the runner's log tells a stopped run from a failed one.
+trap 'rc=$?; rm -rf "$log" "$run_collections"; [ "$rc" -eq 0 ] || [ "$(rail_seconds_left)" -gt 0 ] || exit 124' EXIT
 
 # Runs the command in a session of its own and stops that whole session when the
 # seconds run out. timeout(1) in the image signals only its direct child, and

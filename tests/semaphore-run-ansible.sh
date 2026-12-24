@@ -331,8 +331,8 @@ export SEMAPHORE_RAIL_STARTED=$(( $(date +%s) - 1000 ))
 rm -f "$STUB_ARGS" "$STUB_ARGS.budget"
 rail_run playbooks/site.yml --limit web_group,localhost; rc=$?
 ok=1
-if [ "$rc" -eq 1 ] && [ ! -e "$STUB_ARGS" ]; then ok=0; fi
-rail_report "a rail spent before the playbook starts runs nothing and fails" "$ok"
+if [ "$rc" -eq 124 ] && [ ! -e "$STUB_ARGS" ]; then ok=0; fi
+rail_report "a rail spent before the playbook starts runs nothing and ends with 124" "$ok"
 unset SEMAPHORE_RAIL_STARTED
 
 # The stub's sleep is a grandchild that would hold the output pipe for 3 seconds;
@@ -343,8 +343,8 @@ rail_run --rail-sec=1 playbooks/site.yml --limit web_group,localhost; rc=$?
 rail_elapsed=$((SECONDS - rail_start))
 unset STUB_SLEEP
 ok=1
-if [ "$rc" -eq 1 ] && [ "$rail_elapsed" -le 2 ]; then ok=0; fi
-rail_report "a run that outlives its rail fails at the rail, grandchildren included" "$ok"
+if [ "$rc" -eq 124 ] && [ "$rail_elapsed" -le 2 ]; then ok=0; fi
+rail_report "a run that outlives its rail ends with 124 at the rail, grandchildren included" "$ok"
 ok=1
 if grep -q 'STOPPED at the 1s time limit. Do not raise the limit' "$STUB_ARGS.err"; then ok=0; fi
 rail_report "a run stopped at its rail says so and says not to raise it" "$ok"
