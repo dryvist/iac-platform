@@ -293,7 +293,7 @@ services:
     volumes:
       # Absolute VM path, not ./dex: bind-mount sources resolve on the remote
       # daemon (deploy is `docker --host ssh://`), so deploy.sh rsyncs this
-      # non-secret file to the VM before `up`. The OpenBao OIDC client values
+      # non-secret file to the VM before `up`. The connector client values
       # still inject from env at container runtime; this file carries no secret.
       - /var/lib/platform/compose/dex/config.yaml:/etc/dex/config.yaml:ro
       # Holds the sqlite3 storage file, so the signing keys survive a restart.

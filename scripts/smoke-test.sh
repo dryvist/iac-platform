@@ -3,8 +3,7 @@
 # cert — if one fails on TLS or DNS, the tofu-proxmox ingress rows/apply are
 # the first suspects. The private-store check runs from Compose against
 # terrakube-storage; see runbook.md "RustFS compatibility" for failures.
-# OpenBao OIDC and Terrakube workload-identity discovery are also checked
-# explicitly below.
+# Terrakube workload-identity discovery is also checked explicitly below.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -29,7 +28,6 @@ check "terrakube registry"  "https://terrakube-registry.${DOMAIN}/actuator/healt
 check "dex discovery"       "https://terrakube-dex.${DOMAIN}/dex/.well-known/openid-configuration" '^200$'
 check "workload discovery"  "https://terrakube-api.${DOMAIN}/.well-known/openid-configuration" '^200$'
 check "workload JWKS"       "https://terrakube-api.${DOMAIN}/.well-known/jwks"       '^200$'
-check "OpenBao OIDC"        "${OPENBAO_OIDC_ISSUER:?missing OpenBao OIDC issuer}/.well-known/openid-configuration" '^200$'
 check "semaphore"           "https://semaphore.${DOMAIN}/api/ping"                  '^200$'
 
 echo "== Terrakube private store — write/read/delete roundtrip =="
