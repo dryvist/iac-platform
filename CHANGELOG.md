@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.119.0](https://github.com/dryvist/iac-platform/compare/v1.118.0...v1.119.0) (2026-12-24)
+
+
+### Features
+
+* **semaphore:** give group templates one tight task rail ([#1134](https://github.com/dryvist/iac-platform/issues/1134)) ([3891812](https://github.com/dryvist/iac-platform/commit/389181295b678d551bd451995563986973d247f2))
+
 ## [1.118.0](https://github.com/dryvist/iac-platform/compare/v1.117.0...v1.118.0) (2026-12-24)
 
 
