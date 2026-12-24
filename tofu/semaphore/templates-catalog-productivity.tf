@@ -10,7 +10,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
       description      = "Nautobot converge from ansible-productivity."
     }
     productivity-vikunja = {
@@ -21,7 +20,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 3600
       description      = "Vikunja converge from ansible-productivity."
     }
     productivity-youtrack = {
@@ -43,7 +41,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "Zammad converge from ansible-productivity."
     }
   }

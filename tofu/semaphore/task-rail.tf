@@ -1,25 +1,38 @@
 # The task rail: a group repository's template gets task_rail_default_sec, the
 # slowest good real run of most of them plus 25 percent, in whole minutes. An
-# entry that needs longer sets rail_sec with its measured time. A template with
-# no good real run to measure (the generated homelab-apps/ ones included), and
-# one of the three monoliths, keeps the
-# wrapper's own 900 seconds: a rail that is too short stops a changing run midway.
+# entry that needs longer sets rail_sec with its measured time, 900 at the most:
+# a run that takes more than 15 minutes is stopped, and its cause is found. A
+# template with no good real run to measure (the generated homelab-apps/ ones
+# included), and one of the three monoliths, keeps the wrapper's own 900 seconds.
 locals {
   task_rail_default_sec = 420
   task_rail_unmeasured = [
     "agents-agent-guest",
+    "agents-agent-sandbox",
+    "agents-openhands",
     "automation-crawl4ai",
     "automation-dify",
+    "automation-hatchet",
     "automation-langgraph",
     "automation-n8n",
+    "cicd-github-runner",
+    "cicd-github-runner-arc",
+    "database-postgres",
     "database-qdrant",
+    "hermes-agent",
     "hermes-hindsight",
     "hermes-proxy",
     "hermes-ui",
+    "llm-gpu-serving",
     "llm-llama-cpp",
+    "llm-router",
     "observability-ntfy",
     "observability-service-deadman",
+    "observability-status",
+    "productivity-nautobot",
+    "productivity-vikunja",
     "productivity-youtrack",
+    "productivity-zammad",
     "splunk-search-head",
     "splunk-weekly-update",
     "storage-object-storage",

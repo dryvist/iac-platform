@@ -11,7 +11,6 @@ locals {
       schedule_enabled = false
       extra_args       = []
       # Two clusters, one member after the other: the leader comes last.
-      rail_sec    = 3600
       description = "PostgreSQL converge from ansible-database."
     }
     database-qdrant = {

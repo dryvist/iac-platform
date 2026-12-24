@@ -31,7 +31,6 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 1800
       description      = "Hatchet converge from ansible-automation, via --tags hatchet_docker."
     }
     automation-langgraph = {

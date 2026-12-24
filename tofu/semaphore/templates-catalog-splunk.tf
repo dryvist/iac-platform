@@ -9,7 +9,7 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
-      rail_sec         = 960 # slowest good run 735 s
+      rail_sec         = 900 # slowest good run 735 s
       description      = "Full Splunk converge."
     }
 
