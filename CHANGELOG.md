@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.118.0](https://github.com/dryvist/iac-platform/compare/v1.117.0...v1.118.0) (2026-12-24)
+
+
+### Features
+
+* **semaphore:** add the Hermes proxy template ([#1132](https://github.com/dryvist/iac-platform/issues/1132)) ([418342f](https://github.com/dryvist/iac-platform/commit/418342fff1c4aab991213a3a0f77e5c384313b36))
+
 ## [1.117.0](https://github.com/dryvist/iac-platform/compare/v1.116.0...v1.117.0) (2026-12-23)
 
 
