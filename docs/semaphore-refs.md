@@ -117,7 +117,7 @@ hides the fault and holds up every run behind it.
 
 Do not raise `rail_sec` or `task_rail_default_sec`, do not add the template to
 `task_rail_unmeasured`, and do not edit the contract test to get the run through.
-The contract test fails for any group template above 900 seconds, except the four
+The plan refuses any group template above 900 seconds, except the four
 `proxmox-nodes-upgrade-` templates: stopping a node in the middle of its upgrade or
 restart does more harm than waiting. If a run really
 needs longer, split it into templates that each fit.

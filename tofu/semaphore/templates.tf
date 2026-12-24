@@ -153,6 +153,13 @@ resource "semaphoreui_project_template" "ansible" {
 
   # Every project alerts on failure (project.tf); no template posts success.
   suppress_success_alerts = true
+
+  lifecycle {
+    precondition {
+      condition     = coalesce(each.value.rail_sec, 900) <= local.task_rail_max_sec[each.value.template]
+      error_message = "Over 15 minutes. Do not raise the limit: fix the slow step (docs/semaphore-refs.md)."
+    }
+  }
 }
 
 # The Nautobot parity report: a localhost-only playbook that resolves the

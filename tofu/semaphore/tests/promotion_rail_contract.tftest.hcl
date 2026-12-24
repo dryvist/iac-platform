@@ -104,16 +104,14 @@ run "promotion_rail_contract" {
   }
 
   assert {
-    condition = length(flatten([
-      for f in fileset("${path.module}/../../..", "templates-catalog*.tf") : [
-        for m in regexall(
-          "(?m)^\\s*\"?([A-Za-z0-9_-]+)\"? = \\{[^{}]*?\\brepository\\s*=\\s*\"([a-z-]+)\"[^{}]*?\\brail_sec\\s*=\\s*([0-9]+)",
-          file("${path.module}/../../../${f}")
-        ) : m[0]
-        if !contains(["ansible-proxmox", "ansible-proxmox-ai", "ansible-proxmox-apps"], m[1]) && !contains(["proxmox-nodes-upgrade-1", "proxmox-nodes-upgrade-2", "proxmox-nodes-upgrade-3", "proxmox-nodes-upgrade-4"], m[0]) && tonumber(m[2]) > 900
-      ]
-    ])) == 0
-    error_message = "No group template may run longer than 900 seconds. Do not raise the number and do not edit this test to get a run through: find the slow step in the run's output and make it faster."
+    condition = can(regex(
+      "condition\\s*= coalesce\\(each\\.value\\.rail_sec, 900\\) <= local\\.task_rail_max_sec\\[each\\.value\\.template\\]",
+      file("${path.module}/../../../templates.tf")
+      )) && can(regex(
+      "contains\\(local\\.task_rail_monoliths, t\\.repository\\) \\|\\| contains\\(\\[\\s*\"proxmox-nodes-upgrade-1\", \"proxmox-nodes-upgrade-2\", \"proxmox-nodes-upgrade-3\", \"proxmox-nodes-upgrade-4\",\\s*\\], name\\) \\? 3600 : 900\\s",
+      file("${path.module}/../../../task-rail.tf")
+    ))
+    error_message = "templates.tf must refuse a group template above 900 seconds, with only the four proxmox-nodes-upgrade templates excepted. Do not loosen the limit or this test to get a run through: find the slow step in the run's output and make it faster."
   }
 
   assert {

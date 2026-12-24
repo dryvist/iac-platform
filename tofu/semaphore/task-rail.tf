@@ -50,4 +50,14 @@ locals {
       ? null : local.task_rail_default_sec
     ))
   }
+
+  # The highest limit a template may have. templates.tf refuses the plan above it.
+  # Stopping a node midway through its upgrade or restart does more harm than waiting.
+  task_rail_max_sec = {
+    for name, t in local.ansible_templates : name => (
+      contains(local.task_rail_monoliths, t.repository) || contains([
+        "proxmox-nodes-upgrade-1", "proxmox-nodes-upgrade-2", "proxmox-nodes-upgrade-3", "proxmox-nodes-upgrade-4",
+      ], name) ? 3600 : 900
+    )
+  }
 }
