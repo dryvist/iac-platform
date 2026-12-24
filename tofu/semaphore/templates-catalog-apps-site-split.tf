@@ -71,20 +71,6 @@ locals {
       description      = "Docker VM apt proxy and registry mirror converge only, via --tags apt_proxy,registry_mirror."
     }
 
-    # site/02-dns-and-pipeline.yml, minus cribl/cribl_stream/prometheus which
-    # already have their own scoped templates in templates-catalog-apps.tf.
-    apps-dns-pipeline = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "technitium_dns_group,prometheus_group"
-      tags             = "technitium_install,technitium_dns,smokeping,prometheus_pve_exporter,github_exporter"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      rail_sec         = 2400
-      description      = "DNS and monitoring pipeline converge (Technitium, exporters), via --tags technitium_install,technitium_dns,smokeping,prometheus_pve_exporter,github_exporter."
-    }
-
     # site/03-notifications-and-core-apps.yml in full — no play in this file
     # has its own template yet.
     apps-core-apps = {
