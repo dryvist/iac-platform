@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.0](https://github.com/dryvist/iac-platform/compare/v1.120.0...v1.121.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** call the shared agent workflows at v4 ([#1141](https://github.com/dryvist/iac-platform/issues/1141)) ([34820d3](https://github.com/dryvist/iac-platform/commit/34820d3899a9d0c73d089cf10d962cff8cffae5c))
+
 ## [1.120.0](https://github.com/dryvist/iac-platform/compare/v1.119.0...v1.120.0) (2026-12-24)
 
 
