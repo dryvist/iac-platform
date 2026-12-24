@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.1](https://github.com/dryvist/iac-platform/compare/v1.121.0...v1.121.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **semaphore:** end a run stopped at its time limit with exit code 124 ([#1143](https://github.com/dryvist/iac-platform/issues/1143)) ([9f1bb5c](https://github.com/dryvist/iac-platform/commit/9f1bb5c1a2adaf816755d467746a2422c55c515b))
+
 ## [1.121.0](https://github.com/dryvist/iac-platform/compare/v1.120.0...v1.121.0) (2026-12-24)
 
 
