@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.120.0](https://github.com/dryvist/iac-platform/compare/v1.119.0...v1.120.0) (2026-12-24)
+
+
+### Features
+
+* **semaphore:** stop every group template at 15 minutes at most ([#1136](https://github.com/dryvist/iac-platform/issues/1136)) ([b65668a](https://github.com/dryvist/iac-platform/commit/b65668a7be301aec486aa0ab55febef0903cc3a9))
+
 ## [1.119.0](https://github.com/dryvist/iac-platform/compare/v1.118.0...v1.119.0) (2026-12-24)
 
 
