@@ -25,8 +25,8 @@ run "promotion_rail_contract" {
     condition = length(flatten([
       for f in fileset("${path.module}/../../..", "*.tf") :
       regexall("rail_sec\\s*=", file("${path.module}/../../../${f}"))
-    ])) == 76
-    error_message = "rail_sec may be set only by the seventy-six allowlisted catalog entries. Every other template keeps the wrapper's 900-second default."
+    ])) == 75
+    error_message = "rail_sec may be set only by the seventy-four allowlisted catalog entries and once in templates.tf, which gives every other group template task_rail_default_sec."
   }
 
   assert {
@@ -88,8 +88,6 @@ run "promotion_rail_contract" {
       "apps-leantime"                 = 2400
       "apps-zammad"                   = 1800
       "apps-github-runner"            = 2400
-      "networking-dns"                = 1800
-      "networking-traefik"            = 1800
       "agents-agent-sandbox"          = 1800
       "agents-openhands"              = 1800
       "automation-hatchet"            = 1800
@@ -102,8 +100,6 @@ run "promotion_rail_contract" {
       "productivity-nautobot"         = 3600
       "productivity-vikunja"          = 3600
       "productivity-zammad"           = 1800
-      "observability-cribl-stream"    = 2400
-      "observability-grafana"         = 2400
       "database-postgres"             = 3600
       "proxmox-site"                  = 3600
       "proxmox-nodes-upgrade-1"       = 3600
@@ -113,9 +109,30 @@ run "promotion_rail_contract" {
       "proxmox-nodes-check"           = 1800
       "proxmox-oci-app-upgrade"       = 3600
       "proxmox-ssh-ca-trust"          = 3600
-      "splunk-site"                   = 3600
+      "splunk-site"                   = 960
+      "smarthome-site"                   = 600
+      "storage-proxmox-backup-server" = 1020
     }
-    error_message = "The entries carrying rail_sec must be exactly agent-evals-nightly = 3300, agent-evals-weekly = 3300, ai-laya-heldout = 1200, ai-site = 1800, ai-site-promotion = 3600, ai-hermes-agent = 3600, ai-hermes-agent-wave-1 = 3600, ai-hermes-agent-wave-2 = 3600, ai-hermes-agent-wave-3 = 3600, ai-hermes-agent-wave-rest = 3600, ai-hermes-config = 3600, ai-hermes-crons = 1200, ai-llm-serving = 2400, ai-llm-router = 3600, ai-llm-gpu-profile = 3600, ai-benchmark-run = 3600, ai-llm-model-campaign-nightly = 3300, ai-llm-gpu-container-trial = 1800, ai-llm-model-trial = 3600, apps-openbao-tagged = 3600, apps-openbao-rbac = 2700, apps-openbao-auth-methods = 2700, apps-vikunja = 3600, apps-openbao-kv-seed = 2400, apps-openbao-rotators = 2400, apps-site = 3600, apps-baseline-lxc = 3600, apps-log-policy = 1800, apps-media = 3600, apps-media-rotate = 3600, apps-media-download = 2400, apps-node-exporter = 1800, apps-core-apps = 3600, apps-postgres-roles = 1800, apps-agent-sandbox = 1800, apps-hatchet = 1800, apps-openhands = 1800, apps-cribl = 2400, apps-cribl-packs = 1800, apps-status = 1800, apps-collab = 3600, apps-upgrade = 3000, apps-upgrade-lxc-1 = 3000, apps-upgrade-lxc-2 = 3000, apps-upgrade-lxc-3 = 3000, apps-upgrade-lxc-rest = 3000, apps-upgrade-vms = 3000, apps-leantime = 2400, apps-zammad = 1800, apps-github-runner = 2400, networking-dns = 1800, networking-traefik = 1800, agents-agent-sandbox = 1800, agents-openhands = 1800, automation-hatchet = 1800, cicd-github-runner = 2400, cicd-github-runner-arc = 2400, hermes-agent = 3600, llm-gpu-serving = 3600, llm-router = 3600, observability-status = 1800, productivity-nautobot = 3600, productivity-vikunja = 3600, productivity-zammad = 1800, observability-cribl-stream = 2400, observability-grafana = 2400, database-postgres = 3600, proxmox-site = 3600, proxmox-nodes-upgrade-1 = 3600, proxmox-nodes-upgrade-2 = 3600, proxmox-nodes-upgrade-3 = 3600, proxmox-nodes-upgrade-4 = 3600, proxmox-nodes-check = 1800, proxmox-oci-app-upgrade = 3600, proxmox-ssh-ca-trust = 3600 and splunk-site = 3600."
+    error_message = "The entries carrying rail_sec must be exactly agent-evals-nightly = 3300, agent-evals-weekly = 3300, ai-laya-heldout = 1200, ai-site = 1800, ai-site-promotion = 3600, ai-hermes-agent = 3600, ai-hermes-agent-wave-1 = 3600, ai-hermes-agent-wave-2 = 3600, ai-hermes-agent-wave-3 = 3600, ai-hermes-agent-wave-rest = 3600, ai-hermes-config = 3600, ai-hermes-crons = 1200, ai-llm-serving = 2400, ai-llm-router = 3600, ai-llm-gpu-profile = 3600, ai-benchmark-run = 3600, ai-llm-model-campaign-nightly = 3300, ai-llm-gpu-container-trial = 1800, ai-llm-model-trial = 3600, apps-openbao-tagged = 3600, apps-openbao-rbac = 2700, apps-openbao-auth-methods = 2700, apps-vikunja = 3600, apps-openbao-kv-seed = 2400, apps-openbao-rotators = 2400, apps-site = 3600, apps-baseline-lxc = 3600, apps-log-policy = 1800, apps-media = 3600, apps-media-rotate = 3600, apps-media-download = 2400, apps-node-exporter = 1800, apps-core-apps = 3600, apps-postgres-roles = 1800, apps-agent-sandbox = 1800, apps-hatchet = 1800, apps-openhands = 1800, apps-cribl = 2400, apps-cribl-packs = 1800, apps-status = 1800, apps-collab = 3600, apps-upgrade = 3000, apps-upgrade-lxc-1 = 3000, apps-upgrade-lxc-2 = 3000, apps-upgrade-lxc-3 = 3000, apps-upgrade-lxc-rest = 3000, apps-upgrade-vms = 3000, apps-leantime = 2400, apps-zammad = 1800, apps-github-runner = 2400, agents-agent-sandbox = 1800, agents-openhands = 1800, automation-hatchet = 1800, cicd-github-runner = 2400, cicd-github-runner-arc = 2400, hermes-agent = 3600, llm-gpu-serving = 3600, llm-router = 3600, observability-status = 1800, productivity-nautobot = 3600, productivity-vikunja = 3600, productivity-zammad = 1800, database-postgres = 3600, proxmox-site = 3600, proxmox-nodes-upgrade-1 = 3600, proxmox-nodes-upgrade-2 = 3600, proxmox-nodes-upgrade-3 = 3600, proxmox-nodes-upgrade-4 = 3600, proxmox-nodes-check = 1800, proxmox-oci-app-upgrade = 3600, proxmox-ssh-ca-trust = 3600 and splunk-site = 960, smarthome-site = 600, storage-proxmox-backup-server = 1020."
+  }
+
+  assert {
+    condition = can(regex(
+      "(?m)^  task_rail_default_sec = 420$",
+      file("${path.module}/../../../task-rail.tf")
+    ))
+    error_message = "task_rail_default_sec must be 420, the slowest good run of most group templates plus 25 percent."
+  }
+
+  assert {
+    condition = alltrue([
+      for name in regexall("\"([a-z0-9-]+)\"", regex("task_rail_unmeasured = \\[([^\\]]*)\\]", file("${path.module}/../../../task-rail.tf"))[0]) :
+      length(flatten([
+        for f in fileset("${path.module}/../../..", "templates-catalog*.tf") :
+        regexall("(?m)^    \"?${name[0]}\"? = \\{", file("${path.module}/../../../${f}"))
+      ])) == 1
+    ])
+    error_message = "Every name in task_rail_unmeasured must be a catalog entry; a misspelt or removed one protects nothing."
   }
 
   assert {

@@ -17,6 +17,7 @@ locals {
       mutating         = true
       schedule_enabled = false
       extra_args       = []
+      rail_sec         = 600 # slowest good run 453 s
       description      = "Home Assistant converge from ansible-smarthome."
     }
   }

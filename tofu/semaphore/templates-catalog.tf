@@ -34,8 +34,9 @@
 #   deployed one included. It must name one of the repository's
 #   preview_branches, checked in templates.tf.
 #
-#   `rail_sec` is optional. Set it to a number of seconds to raise this entry's
-#   task rail above the wrapper's default. templates.tf puts it first in the
+#   `rail_sec` is optional. Set it to a number of seconds only when the
+#   entry's measured run time does not fit task_rail_default_sec (task-rail.tf),
+#   and write that time beside it. templates.tf puts the rail first in the
 #   arguments, where the wrapper alone honours it. The contract test in tests/
 #   lists every entry allowed to set it, with its value, and caps each value
 #   at the server ceiling.

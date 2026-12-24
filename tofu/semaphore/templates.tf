@@ -66,6 +66,7 @@ locals {
             branch         = r.branch
             deployed       = r.deployed
             template       = tname
+            rail_sec       = local.task_rail[tname]
           })
         } if r.project == try(t.project, local.repository_projects[t.repository]) && r.repo == t.repository && (r.deployed || !try(t.deployed_only, false)) && try(t.only_branch, r.branch) == r.branch
       ]
