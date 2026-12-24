@@ -2,15 +2,15 @@
 # Validate-or-mint a Semaphore API token into OpenBao. Two profiles, each one
 # login, one OpenBao leaf and one field (the table below is their only source):
 #
-#   (default) the automation token tofu/semaphore/ authenticates with, owned
+#   (default) the automation token tf-semaphore authenticates with, owned
 #             by the local break-glass admin -> secret/apps/semaphore.
 #   agent     the converge agent's token, owned by the task_runner-only user
-#             tofu/semaphore/users.tf declares -> agent-tier/semaphore-write,
+#             tf-semaphore's users.tf declares -> agent-tier/semaphore-write,
 #             the exact leaf the router's semaphore-write tier reads. That user
-#             exists only once tofu/semaphore/ has applied, so a missing user
+#             exists only once tf-semaphore has applied, so a missing user
 #             is a clean skip here, not an error: the next deploy mints it.
 #
-# tofu/semaphore/ declares Semaphore's object graph — project, repositories,
+# jpe-opentofu/tf-semaphore declares Semaphore's object graph — project, repositories,
 # inventories, environments, templates, schedules — through Semaphore's REST
 # API, and that provider needs a token. Semaphore mints tokens only for an
 # existing user, and only once the server is up and migrated, so this cannot be
@@ -63,7 +63,7 @@ case "${1:-}" in
     PATH_KV="agent-tier/semaphore-write"
     FIELD="SEMAPHORE_AGENT_WRITE_TOKEN"
     TOKEN_NAME="agent-semaphore-write"
-    # Held equal to tofu/semaphore/users.tf by tests/agent_user_contract.tftest.hcl.
+    # Held equal to users.tf by tf-semaphore's tests/agent_user_contract.tftest.hcl.
     LOGIN="semaphore-agent"
     SKIP_MISSING_USER=true
     ;;
@@ -146,7 +146,7 @@ if [ "$SKIP_MISSING_USER" = true ] \
     echo "provision-semaphore-token: stored $FIELD was rejected and Semaphore user '$LOGIN' no longer exists" >&2
     exit 1
   fi
-  echo "skip Semaphore user '$LOGIN' does not exist yet (tofu/semaphore/ not applied) — rerun after it is"
+  echo "skip Semaphore user '$LOGIN' does not exist yet (tf-semaphore not applied) — rerun after it is"
   exit 0
 fi
 

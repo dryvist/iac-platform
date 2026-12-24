@@ -57,7 +57,7 @@ here; all fleet roots use native OpenTofu through Terrakube.
   one is stopped, read its output, find the slow or hung step and fix that. Never
   raise `rail_sec` or `task_rail_default_sec`, add a name to
   `task_rail_unmeasured`, or edit the contract test to get a run through. See
-  [docs/semaphore-refs.md](docs/semaphore-refs.md#when-a-run-is-stopped-at-its-limit).
+  [semaphore-refs.md](https://github.com/jpe-opentofu/tf-semaphore/blob/main/docs/semaphore-refs.md#when-a-run-is-stopped-at-its-limit).
 
 ## Layout
 
