@@ -25,7 +25,7 @@ run "promotion_rail_contract" {
     condition = length(flatten([
       for f in fileset("${path.module}/../../..", "*.tf") :
       regexall("rail_sec\\s*=", file("${path.module}/../../../${f}"))
-    ])) == 62
+    ])) == 61
     error_message = "rail_sec may be set only by the sixty-one allowlisted catalog entries and once in templates.tf, which gives every other group template task_rail_default_sec."
   }
 
@@ -77,7 +77,6 @@ run "promotion_rail_contract" {
       "apps-openhands"                = 1800
       "apps-cribl"                    = 2400
       "apps-cribl-packs"              = 1800
-      "apps-status"                   = 1800
       "apps-collab"                   = 3600
       "apps-upgrade"                  = 3000
       "apps-upgrade-lxc-1"            = 3000
@@ -100,7 +99,7 @@ run "promotion_rail_contract" {
       "smarthome-site"                = 600
       "storage-proxmox-backup-server" = 900
     }
-    error_message = "The entries carrying rail_sec must be exactly agent-evals-nightly = 3300, agent-evals-weekly = 3300, ai-laya-heldout = 1200, ai-site = 1800, ai-site-promotion = 3600, ai-hermes-agent = 3600, ai-hermes-agent-wave-1 = 3600, ai-hermes-agent-wave-2 = 3600, ai-hermes-agent-wave-3 = 3600, ai-hermes-agent-wave-rest = 3600, ai-hermes-config = 3600, ai-hermes-crons = 1200, ai-llm-serving = 2400, ai-llm-router = 3600, ai-llm-gpu-profile = 3600, ai-benchmark-run = 3600, ai-llm-model-campaign-nightly = 3300, ai-llm-gpu-container-trial = 1800, ai-llm-model-trial = 3600, apps-openbao-tagged = 3600, apps-openbao-rbac = 2700, apps-openbao-auth-methods = 2700, apps-vikunja = 3600, apps-openbao-kv-seed = 2400, apps-openbao-rotators = 2400, apps-site = 3600, apps-baseline-lxc = 3600, apps-log-policy = 1800, apps-media = 3600, apps-media-rotate = 3600, apps-media-download = 2400, apps-node-exporter = 1800, apps-core-apps = 3600, apps-postgres-roles = 1800, apps-agent-sandbox = 1800, apps-hatchet = 1800, apps-openhands = 1800, apps-cribl = 2400, apps-cribl-packs = 1800, apps-status = 1800, apps-collab = 3600, apps-upgrade = 3000, apps-upgrade-lxc-1 = 3000, apps-upgrade-lxc-2 = 3000, apps-upgrade-lxc-3 = 3000, apps-upgrade-lxc-rest = 3000, apps-upgrade-vms = 3000, apps-leantime = 2400, apps-zammad = 1800, apps-github-runner = 2400, proxmox-site = 3600, proxmox-nodes-upgrade-1 = 3600, proxmox-nodes-upgrade-2 = 3600, proxmox-nodes-upgrade-3 = 3600, proxmox-nodes-upgrade-4 = 3600, proxmox-nodes-check = 900, proxmox-oci-app-upgrade = 3600, proxmox-ssh-ca-trust = 3600 and splunk-site = 900, smarthome-site = 600, storage-proxmox-backup-server = 900."
+    error_message = "The entries carrying rail_sec must be exactly agent-evals-nightly = 3300, agent-evals-weekly = 3300, ai-laya-heldout = 1200, ai-site = 1800, ai-site-promotion = 3600, ai-hermes-agent = 3600, ai-hermes-agent-wave-1 = 3600, ai-hermes-agent-wave-2 = 3600, ai-hermes-agent-wave-3 = 3600, ai-hermes-agent-wave-rest = 3600, ai-hermes-config = 3600, ai-hermes-crons = 1200, ai-llm-serving = 2400, ai-llm-router = 3600, ai-llm-gpu-profile = 3600, ai-benchmark-run = 3600, ai-llm-model-campaign-nightly = 3300, ai-llm-gpu-container-trial = 1800, ai-llm-model-trial = 3600, apps-openbao-tagged = 3600, apps-openbao-rbac = 2700, apps-openbao-auth-methods = 2700, apps-vikunja = 3600, apps-openbao-kv-seed = 2400, apps-openbao-rotators = 2400, apps-site = 3600, apps-baseline-lxc = 3600, apps-log-policy = 1800, apps-media = 3600, apps-media-rotate = 3600, apps-media-download = 2400, apps-node-exporter = 1800, apps-core-apps = 3600, apps-postgres-roles = 1800, apps-agent-sandbox = 1800, apps-hatchet = 1800, apps-openhands = 1800, apps-cribl = 2400, apps-cribl-packs = 1800, apps-collab = 3600, apps-upgrade = 3000, apps-upgrade-lxc-1 = 3000, apps-upgrade-lxc-2 = 3000, apps-upgrade-lxc-3 = 3000, apps-upgrade-lxc-rest = 3000, apps-upgrade-vms = 3000, apps-leantime = 2400, apps-zammad = 1800, apps-github-runner = 2400, proxmox-site = 3600, proxmox-nodes-upgrade-1 = 3600, proxmox-nodes-upgrade-2 = 3600, proxmox-nodes-upgrade-3 = 3600, proxmox-nodes-upgrade-4 = 3600, proxmox-nodes-check = 900, proxmox-oci-app-upgrade = 3600, proxmox-ssh-ca-trust = 3600 and splunk-site = 900, smarthome-site = 600, storage-proxmox-backup-server = 900."
   }
 
   assert {

@@ -76,13 +76,13 @@ locals {
     apps-core-apps = {
       repository       = "ansible-proxmox-apps"
       playbook         = "playbooks/site.yml"
-      limit            = "mailpit_group,ntfy_group,technitium_dns_group,traefik_group,haproxy_group,openbao_group,docker_vms,mssql_group,postgres_group,postgres_ai_group,nautobot_group,idrac_kvm_group,n8n_group"
-      tags             = "mailpit,ntfy,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker"
+      limit            = "mailpit_group,docker_vms,mssql_group,postgres_group,postgres_ai_group,nautobot_group,idrac_kvm_group,n8n_group"
+      tags             = "mailpit,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker"
       mutating         = true
       schedule_enabled = false
       extra_args       = []
       rail_sec         = 3600
-      description      = "Notifications and core apps converge (mailpit, ntfy, deadman, mssql, postgres, nautobot, n8n, ...), via --tags mailpit,ntfy,service_deadman,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker."
+      description      = "Notifications and core apps converge (mailpit, mssql, postgres, nautobot, n8n, ...), via --tags mailpit,mssql_docker,postgres,postgres_ai,nautobot,agent_sandbox,opentofu_cli,idrac_kvm_docker,n8n_docker."
     }
 
     # Phase 4 of the postgres role (managed roles, databases, pg_hba) plus the
@@ -169,18 +169,6 @@ locals {
       schedule_enabled = false
       extra_args       = []
       description      = "Server-room wall converge only, via --tags wall."
-    }
-
-    apps-status = {
-      repository       = "ansible-proxmox-apps"
-      playbook         = "playbooks/site.yml"
-      limit            = "status_group"
-      tags             = "status"
-      mutating         = true
-      schedule_enabled = false
-      extra_args       = []
-      rail_sec         = 1800
-      description      = "Status stack (Gatus + Uptime Kuma) converge only, via --tags status."
     }
 
     # The postgres role's never-tagged dr_restore and db_connection_report
