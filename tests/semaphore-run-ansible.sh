@@ -252,7 +252,7 @@ chmod +x "$RAIL_DIR/run-ansible.sh"
 rail_run() { # [--rail-sec=N] then the wrapper's other arguments; the caller sets the clock and stub env
   local rail=()
   if [[ "${1:-}" == --rail-sec=* ]]; then rail=("$1"); shift; fi
-  (cd "$RAIL_DIR" && env -u BAO_ADDR bash "$WRAPPER" "${rail[@]}" ./run-ansible.sh "$@") >/dev/null 2>&1
+  (cd "$RAIL_DIR" && env -u BAO_ADDR bash "$WRAPPER" "${rail[@]}" ./run-ansible.sh "$@") >/dev/null 2>"$STUB_ARGS.err"
 }
 budget_between() { # min max: the stub's recorded budget is an integer in range
   local b
@@ -345,5 +345,8 @@ unset STUB_SLEEP
 ok=1
 if [ "$rc" -eq 1 ] && [ "$rail_elapsed" -le 2 ]; then ok=0; fi
 rail_report "a run that outlives its rail fails at the rail, grandchildren included" "$ok"
+ok=1
+if grep -q 'STOPPED at the 1s time limit. Do not raise the limit' "$STUB_ARGS.err"; then ok=0; fi
+rail_report "a run stopped at its rail says so and says not to raise it" "$ok"
 
 exit "$FAIL"

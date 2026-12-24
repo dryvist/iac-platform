@@ -36,7 +36,8 @@
 #
 #   `rail_sec` is optional. Set it to a number of seconds only when the
 #   entry's measured run time does not fit task_rail_default_sec (task-rail.tf),
-#   and write that time beside it. templates.tf puts the rail first in the
+#   and write that time beside it, 900 at the most. Never raise it to get a
+#   stopped run through: find the slow step and make it faster. templates.tf puts the rail first in the
 #   arguments, where the wrapper alone honours it. The contract test in tests/
 #   lists every entry allowed to set it, with its value, and caps each value
 #   at the server ceiling.

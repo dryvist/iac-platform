@@ -51,6 +51,14 @@ here; all fleet roots use native OpenTofu through Terrakube.
   when Terrakube is down. Terrakube organization and workspace configuration
   is managed in the `jpe-opentofu/tf-terrakube` repository.
 
+- **A run that hits its time limit is a fault to find, never a limit to raise.**
+  No Semaphore template of a group repository runs longer than 15 minutes, except
+  the four that upgrade and restart a Proxmox node. When
+  one is stopped, read its output, find the slow or hung step and fix that. Never
+  raise `rail_sec` or `task_rail_default_sec`, add a name to
+  `task_rail_unmeasured`, or edit the contract test to get a run through. See
+  [docs/semaphore-refs.md](docs/semaphore-refs.md#when-a-run-is-stopped-at-its-limit).
+
 ## Layout
 
 - `compose/`: pinned Terrakube, Dex, Valkey, PostgreSQL, and Semaphore stack.

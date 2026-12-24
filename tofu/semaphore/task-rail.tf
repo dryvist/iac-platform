@@ -1,3 +1,8 @@
+# DO NOT RAISE A NUMBER HERE, OR ANY rail_sec, TO GET A RUN THROUGH. A run that
+# is stopped at its limit has a real cause: a slow step, a hung download, a dead
+# host. Find it in the run's output and fix it there. Until then the queue behind
+# the run moves on, which is what the limit is for.
+#
 # The task rail: a group repository's template gets task_rail_default_sec, the
 # slowest good real run of most of them plus 25 percent, in whole minutes. An
 # entry that needs longer sets rail_sec with its measured time, 900 at the most:
