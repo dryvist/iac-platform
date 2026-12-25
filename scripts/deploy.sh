@@ -60,7 +60,6 @@ if [ "${1:-}" = "--inner" ]; then
 DOMAIN
 TK_OUTPUT_ENDPOINT
 DEPLOY_HOST
-OPENBAO_OIDC_ISSUER
 SEMAPHORE_ADMIN_EMAIL"
   for env_file in "$REPO_ROOT/compose/.env.example" "$REPO_ROOT/compose/.env"; do
     forbidden=""
