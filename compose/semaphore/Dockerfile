@@ -13,7 +13,7 @@ FROM semaphoreui/semaphore:${SEMAPHORE_VERSION}
 # Fleet servers run OpenBao 2.7.1; the runner pins the official 2.7.2 CLI
 # release archive and verifies it against the release's checksums file.
 # renovate: datasource=github-releases depName=openbao/openbao extractVersion=^v(?<version>.*)$
-ARG BAO_VERSION=2.7.3
+ARG BAO_VERSION=2.7.4
 
 # uv runs the pinned benchmark converter during campaign preflight. Install the
 # official musl release in the image so the execution plane owns the binary.
@@ -23,7 +23,7 @@ ARG UV_VERSION=0.14.0
 # The Hugging Face CLI (`hf`) the model-trial preflight runs on the controller:
 # Hub metadata, the revision-pinned file tree, and downloads.
 # renovate: datasource=pypi depName=huggingface_hub
-ARG HF_HUB_VERSION=2.7.0
+ARG HF_HUB_VERSION=2.8.0
 
 USER root
 # Every tool and library below is reached by a role that runs ON THE
