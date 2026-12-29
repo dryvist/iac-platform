@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.2](https://github.com/dryvist/iac-platform/compare/v1.121.1...v1.121.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **compose:** give each executor room for several provider sessions ([#1148](https://github.com/dryvist/iac-platform/issues/1148)) ([a820c03](https://github.com/dryvist/iac-platform/commit/a820c03c99e1c0ff8268ecdaa46a8e27a99ff859))
+
 ## [1.121.1](https://github.com/dryvist/iac-platform/compare/v1.121.0...v1.121.1) (2026-12-24)
 
 
