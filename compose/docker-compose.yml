@@ -171,8 +171,9 @@ x-terrakube-executor-service: &terrakube_executor_service
     terrakube-executor-cache-init:
       condition: service_completed_successfully
   # Terrakube reaches each executor over the Compose network; do not publish it.
-  # 1g crashed at launch (Paketo fixed regions ~824M + -Xmx512m heap > 1g).
-  mem_limit: 1536m
+  # Java takes about 900 MB (Paketo fixed regions + -Xmx512m heap); the rest is
+  # for tofu, which starts one provider process per provider configuration.
+  mem_limit: 2560m
   restart: unless-stopped
 
 x-registry: &registry_env
