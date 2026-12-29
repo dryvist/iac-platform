@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.3](https://github.com/dryvist/iac-platform/compare/v1.121.2...v1.121.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **terrakube:** add OpenTofu 1.13 to the release list ([#1150](https://github.com/dryvist/iac-platform/issues/1150)) ([f7f9653](https://github.com/dryvist/iac-platform/commit/f7f96534eb5d9897107764b250796ec2a021987f))
+
 ## [1.121.2](https://github.com/dryvist/iac-platform/compare/v1.121.1...v1.121.2) (2026-12-29)
 
 
