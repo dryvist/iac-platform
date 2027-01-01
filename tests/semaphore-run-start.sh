@@ -21,6 +21,7 @@ cat >"$T/bin/ansible-galaxy" <<'STUB'
 #!/usr/bin/env bash
 [ "$1" = collection ] || exit 0
 printf '%s\n' "$*" >>"$GALAXY_LOG"
+[ "$3" != -r ] || sed 's/^/file: /' "$4" >>"$GALAXY_LOG"
 while [ "$#" -gt 0 ]; do [ "$1" = -p ] && mkdir -p "$2/ansible_collections"; shift; done
 if [ -n "${MERGE_DURING_INSTALL:-}" ]; then
   git -C "$ORIGIN_WORK" commit --quiet --allow-empty -m later && git -C "$ORIGIN_WORK" push --quiet origin main
@@ -40,6 +41,9 @@ cat >"$ORIGIN_WORK/requirements.yml" <<'REQ'
 collections:
   - name: community.general
     version: "14.1.0"
+  - name: https://example.test/pinned.git
+    type: git
+    version: 0123456789abcdef0123456789abcdef01234567 # 1.2.3
   - name: https://example.test/shared.git
     type: git
     version: v5
@@ -68,13 +72,14 @@ read -r sha stale path <"$SEEN"
 passed=1; [ "$rc" -eq 0 ] && [ "$sha" = "$newest" ] && [ "$stale" = 1 ] && passed=0
 report "a run deploys the newest commit at its start, and a merge during the install does not stop it" "$passed"
 
-[ "$(grep -c 'community.general:14.1.0' "$GALAXY_LOG")" = 1 ] && ! grep -qE 'example\.(role|test)' "$GALAXY_LOG" \
+grep -q 'community.general:14.1.0 git+https://example.test/pinned.git,0123456789abcdef0123456789abcdef01234567$' "$GALAXY_LOG" \
   && [[ "$path" == *":$T/shared-by-pins/"*":$T/shared" ]]
-report "exact Galaxy pins go into a store behind the private directory; git collections and roles do not" $?
+report "Galaxy versions and git commits go into a store behind the private directory; git tags and roles do not" $?
 
 run
-! grep -q 'community.general' "$GALAXY_LOG" && grep -q -- '-r requirements.yml' "$GALAXY_LOG"
-report "a second run with the same pins installs only from requirements.yml" $?
+[ "$(grep -vc '^file: ' "$GALAXY_LOG")" = 1 ] && grep -q 'example.test/shared.git' "$GALAXY_LOG" \
+  && ! grep -q 'example.test/pinned.git\|0123456789abcdef' "$GALAXY_LOG"
+report "a second run with the same pins installs only what can have moved" $?
 
 echo edited >>"$T/checkout/requirements.yml"
 run; rc=$?
