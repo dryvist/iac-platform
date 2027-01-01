@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.4](https://github.com/dryvist/iac-platform/compare/v1.121.3...v1.121.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **semaphore:** let nix collect unused store paths by itself ([#1153](https://github.com/dryvist/iac-platform/issues/1153)) ([157399a](https://github.com/dryvist/iac-platform/commit/157399a7a4335f5248afab32274538a205782af4))
+
 ## [1.121.3](https://github.com/dryvist/iac-platform/compare/v1.121.2...v1.121.3) (2026-12-29)
 
 
