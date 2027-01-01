@@ -367,12 +367,17 @@ fi
 # rail-stopped install stops the run instead of leaving whatever was there.
 if [ -f requirements.yml ]; then
   echo "Installing Ansible requirements..."
-  # An exact Galaxy version never changes, so each set of them is installed once
-  # into a directory named after the set, and later runs find it on the search
-  # path. Git collections, whose tags move, go into the private directory below.
+  # An exact Galaxy version or a git commit never changes, so each set of them is
+  # installed once into a directory named after the set, and later runs find it on
+  # the search path. Git tags and branches move, so those collections go into the
+  # private directory below.
+  requirements=requirements.yml
   pins="$(awk '/^roles:/{exit}
-    /^ *- name: /{n=($3 ~ /^[a-z0-9_]+\.[a-z0-9_]+$/ ? $3 : "")}
-    /^ *version: /&&n{v=$2; gsub(/"/,"",v); if (v ~ /^[0-9]+(\.[0-9]+)*$/) print n ":" v; n=""}' requirements.yml)"
+    /^ *- name: /{n=$3}
+    /^ *version: /&&n{v=$2; gsub(/"/,"",v)
+      if (n ~ /^[a-z0-9_]+\.[a-z0-9_]+$/ && v ~ /^[0-9]+(\.[0-9]+)*$/) print n ":" v
+      if (n ~ /^https:/ && length(v) == 40 && v ~ /^[0-9a-f]+$/) print "git+" n "," v
+      n=""}' requirements.yml)"
   if [ -n "$pins" ] && [ -n "${ANSIBLE_COLLECTIONS_PATH:-}" ]; then
     mapfile -t pin_list <<<"$pins"
     store_root="${ANSIBLE_COLLECTIONS_PATH%%:*}-by-pins"
@@ -391,6 +396,15 @@ if [ -f requirements.yml ]; then
     export ANSIBLE_COLLECTIONS_PATH="$store:$ANSIBLE_COLLECTIONS_PATH"
   fi
   run_collections="$(mktemp -d)"
+  if [[ "${ANSIBLE_COLLECTIONS_PATH:-}" == "${store:-none}":* ]]; then
+    # ansible-galaxy clones every git entry it reads, installed or not.
+    requirements="$run_collections/requirements.yml"
+    awk 'function flush() { if (!stored) printf "%s", entry; entry = ""; stored = 0 }
+      /^ *- name: /||/^[^ ]/{flush()}
+      {entry = entry $0 "\n"}
+      $1 == "version:"{v=$2; gsub(/"/,"",v); stored = length(v) == 40 && v ~ /^[0-9a-f]+$/}
+      END{flush()}' requirements.yml >"$requirements"
+  fi
   # Expose the destination before Galaxy runs so install and playbook lookup
   # use the same per-run path, ahead of shared collection paths.
   export ANSIBLE_COLLECTIONS_PATH="$run_collections${ANSIBLE_COLLECTIONS_PATH:+:$ANSIBLE_COLLECTIONS_PATH}"
@@ -399,7 +413,7 @@ if [ -f requirements.yml ]; then
   run_in_rail "$install_left" ansible-galaxy install -r requirements.yml --roles-path roles || true
   install_left="$(rail_seconds_left)"
   [ "$install_left" -gt 0 ] || { echo "semaphore-run-ansible.sh: the ${rail_sec}s task rail was spent installing requirements; nothing was run" >&2; exit 1; }
-  run_in_rail "$install_left" ansible-galaxy collection install -r requirements.yml -p "$run_collections"
+  run_in_rail "$install_left" ansible-galaxy collection install -r "$requirements" -p "$run_collections"
 fi
 
 # What is left of the rail is the run's whole budget: the playbook gate reads it,
