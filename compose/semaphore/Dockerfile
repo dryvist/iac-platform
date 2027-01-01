@@ -127,9 +127,11 @@ RUN git config --system maintenance.auto false \
 # no nixbld build users, /nix owned by the unprivileged runtime user. Both
 # /nix/store and /nix/var/nix exist and are writable by that user: without
 # /nix/var/nix, nix falls back to a chroot store.
+# min-free and max-free make nix collect unused store paths by itself when a
+# build finds less than 25 GiB free on the disk the containers share.
 RUN apk add --no-cache nix \
     && mkdir -p /etc/nix \
-    && printf 'sandbox = false\nexperimental-features = nix-command flakes\n' > /etc/nix/nix.conf \
+    && printf 'sandbox = false\nexperimental-features = nix-command flakes\nmin-free = 25G\nmax-free = 35G\n' > /etc/nix/nix.conf \
     && mkdir -p /nix/store /nix/var/nix \
     && chown -R semaphore:root /nix /etc/nix
 
