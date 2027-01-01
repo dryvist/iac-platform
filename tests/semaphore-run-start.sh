@@ -41,12 +41,17 @@ cat >"$ORIGIN_WORK/requirements.yml" <<'REQ'
 collections:
   - name: community.general
     version: "14.1.0"
+  - name: community.unquoted
+    version: 7.1
   - name: https://example.test/pinned.git
     type: git
     version: 0123456789abcdef0123456789abcdef01234567 # 1.2.3
   - name: https://example.test/shared.git
     type: git
     version: v5
+  - name: https://example.test/shared-tag.git
+    type: git
+    version: 1.2.3
 roles:
   - name: example.role
     version: "1.0.0"
@@ -72,9 +77,12 @@ read -r sha stale path <"$SEEN"
 passed=1; [ "$rc" -eq 0 ] && [ "$sha" = "$newest" ] && [ "$stale" = 1 ] && passed=0
 report "a run deploys the newest commit at its start, and a merge during the install does not stop it" "$passed"
 
-grep -q 'community.general:14.1.0 git+https://example.test/pinned.git,0123456789abcdef0123456789abcdef01234567$' "$GALAXY_LOG" \
-  && [[ "$path" == *":$T/shared-by-pins/"*":$T/shared" ]]
-report "Galaxy versions and git commits go into a store behind the private directory; git tags and roles do not" $?
+stored="$(sed -n '2,/^collection/p' "$GALAXY_LOG")"
+passed=1
+[[ "$stored" == *community.general*14.1.0*community.unquoted*7.1*pinned.git*0123456789abcdef0123456789abcdef01234567* ]] \
+  && [[ "$stored" != *shared.git* && "$stored" != *shared-tag.git* && "$stored" != *example.role* ]] \
+  && [[ "$path" == *":$T/shared-by-pins/"*":$T/shared" ]] && passed=0
+report "Galaxy versions and git commits go into a store behind the private directory; git tags and roles do not" "$passed"
 
 run
 [ "$(grep -vc '^file: ' "$GALAXY_LOG")" = 1 ] && grep -q 'example.test/shared.git' "$GALAXY_LOG" \
