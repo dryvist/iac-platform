@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.5](https://github.com/dryvist/iac-platform/compare/v1.121.4...v1.121.5) (2027-01-01)
+
+
+### Performance
+
+* **semaphore:** install collections pinned to a commit once ([#1154](https://github.com/dryvist/iac-platform/issues/1154)) ([df81d32](https://github.com/dryvist/iac-platform/commit/df81d32ead7d3378678aa09a98df78ad92083cbd))
+
 ## [1.121.4](https://github.com/dryvist/iac-platform/compare/v1.121.3...v1.121.4) (2027-01-01)
 
 
