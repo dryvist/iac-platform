@@ -41,6 +41,8 @@ cat >"$ORIGIN_WORK/requirements.yml" <<'REQ'
 collections:
   - name: community.general
     version: "14.1.0"
+  - name: community.unquoted
+    version: 7.1
   - name: https://example.test/pinned.git
     type: git
     version: 0123456789abcdef0123456789abcdef01234567 # 1.2.3
@@ -74,7 +76,7 @@ report "a run deploys the newest commit at its start, and a merge during the ins
 
 stored="$(sed -n '2,/^collection/p' "$GALAXY_LOG")"
 passed=1
-[[ "$stored" == *community.general*14.1.0*pinned.git*0123456789abcdef0123456789abcdef01234567* ]] \
+[[ "$stored" == *community.general*14.1.0*community.unquoted*7.1*pinned.git*0123456789abcdef0123456789abcdef01234567* ]] \
   && [[ "$stored" != *shared.git* && "$stored" != *example.role* ]] \
   && [[ "$path" == *":$T/shared-by-pins/"*":$T/shared" ]] && passed=0
 report "Galaxy versions and git commits go into a store behind the private directory; git tags and roles do not" "$passed"
