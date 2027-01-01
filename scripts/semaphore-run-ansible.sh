@@ -373,7 +373,7 @@ if [ -f requirements.yml ]; then
   # private directory below.
   requirements=requirements.yml
   run_collections="$(mktemp -d)"
-  pinned='(.version // "" | tostring | test("^([0-9]+(\.[0-9]+)*|[0-9a-f]{40})$"))'
+  pinned='((.type // "galaxy") + " " + (.version // "") | test("^(galaxy [0-9]+(\.[0-9]+)*|git [0-9a-f]{40})$"))'
   pins="$(yq "... comments=\"\" | {\"collections\": [.collections[] | select($pinned)]}
     | select(.collections | length > 0)" requirements.yml)"
   if [ -n "$pins" ] && [ -n "${ANSIBLE_COLLECTIONS_PATH:-}" ]; then

@@ -49,6 +49,9 @@ collections:
   - name: https://example.test/shared.git
     type: git
     version: v5
+  - name: https://example.test/shared-tag.git
+    type: git
+    version: 1.2.3
 roles:
   - name: example.role
     version: "1.0.0"
@@ -77,7 +80,7 @@ report "a run deploys the newest commit at its start, and a merge during the ins
 stored="$(sed -n '2,/^collection/p' "$GALAXY_LOG")"
 passed=1
 [[ "$stored" == *community.general*14.1.0*community.unquoted*7.1*pinned.git*0123456789abcdef0123456789abcdef01234567* ]] \
-  && [[ "$stored" != *shared.git* && "$stored" != *example.role* ]] \
+  && [[ "$stored" != *shared.git* && "$stored" != *shared-tag.git* && "$stored" != *example.role* ]] \
   && [[ "$path" == *":$T/shared-by-pins/"*":$T/shared" ]] && passed=0
 report "Galaxy versions and git commits go into a store behind the private directory; git tags and roles do not" "$passed"
 
