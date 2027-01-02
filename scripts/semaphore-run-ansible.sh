@@ -379,8 +379,8 @@ if [ -f requirements.yml ]; then
   cp requirements.yml "$resolved"
   while IFS=$'\t' read -r name ref; do
     url="${name#git+}"
-    # The peeled line of an annotated tag sorts last and names its commit.
-    commit="$(run_in_rail "$(rail_seconds_left)" git ls-remote "${url%%#*}" "$ref" "$ref^{}" |
+    # Full ref names match only that branch or tag. A tag sorts after a branch, and its peeled line last.
+    commit="$(run_in_rail "$(rail_seconds_left)" git ls-remote "${url%%#*}" "refs/heads/$ref" "refs/tags/$ref" "refs/tags/$ref^{}" |
       sort -k2 | tail -n1 | cut -f1)" || commit=""
     [ -z "$commit" ] || name="$name" ref="$ref" commit="$commit" yq -i \
       '(.collections[] | select(.name == strenv(name) and .version == strenv(ref)) | .version) = strenv(commit)' \
