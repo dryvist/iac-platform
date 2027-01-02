@@ -244,7 +244,7 @@ col_commit="$(git -C "$STUB_DIR/col" commit-tree -m first "$(git -C "$STUB_DIR/c
 col_tag="$(printf 'object %s\ntype commit\ntag v1\ntagger t <t@example.invalid> 0 +0000\n\nv1\n' "$col_commit" | git -C "$STUB_DIR/col" mktag)"
 git -C "$STUB_DIR/col" update-ref refs/tags/v1 "$col_tag"
 # A ref whose name only ends in the asked one, sorting after it.
-git -C "$STUB_DIR/col" update-ref refs/tags/vendor/v1 "$(git -C "$STUB_DIR/col" commit-tree -m other "$(git -C "$STUB_DIR/col" mktree </dev/null)")"
+git -C "$STUB_DIR/col" update-ref refs/tags/vendor/refs/tags/v1 "$(git -C "$STUB_DIR/col" commit-tree -m other "$(git -C "$STUB_DIR/col" mktree </dev/null)")"
 mkdir -p "$STUB_DIR/tagged"
 printf 'collections:\n  - name: %s\n    type: git\n    version: v1\n' "$STUB_DIR/col" >"$STUB_DIR/tagged/requirements.yml"
 (cd "$STUB_DIR/tagged" && env -u BAO_ADDR -u SEMAPHORE_RAIL_STARTED PATH="$GALAXY_DIR:$PATH" ANSIBLE_COLLECTIONS_PATH="$STUB_DIR/shared" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
