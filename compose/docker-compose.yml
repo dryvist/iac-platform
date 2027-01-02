@@ -591,7 +591,7 @@ services:
     # unacknowledged log line in one report. A task with large output needs
     # that report to fit in memory. Semaphore has no setting that caps report
     # or task-output size.
-    mem_limit: 2048m
+    mem_limit: 4096m
     restart: unless-stopped
     depends_on:
       postgresql-service:
