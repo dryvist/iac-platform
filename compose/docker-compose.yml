@@ -643,7 +643,11 @@ services:
       # above.
       SEMAPHORE_FORWARDED_ENV_VARS: >-
         ["BAO_ADDR", "OPENBAO_APPROLE_SEMAPHORE_ROLE_ID",
-        "OPENBAO_APPROLE_SEMAPHORE_SECRET_ID", "ANSIBLE_COLLECTIONS_PATH"]
+        "OPENBAO_APPROLE_SEMAPHORE_SECRET_ID", "ANSIBLE_COLLECTIONS_PATH",
+        "ANSIBLE_FORKS"]
+      # Hosts a run works on at once; it overrides each repository's ansible.cfg.
+      # mem_limit below is sized for 12.
+      ANSIBLE_FORKS: "12"
       # Warm caches on the semaphore_runner_data volume (below) instead of the
       # container's writable layer, so a runner redeploy stays warm instead of
       # paying full collection-install and fact-gathering cost again. None of
