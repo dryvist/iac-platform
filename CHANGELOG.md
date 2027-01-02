@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.122.0](https://github.com/dryvist/iac-platform/compare/v1.121.9...v1.122.0) (2027-01-02)
+
+
+### Features
+
+* **semaphore:** run twelve forks on the runner ([#1166](https://github.com/dryvist/iac-platform/issues/1166)) ([d543e91](https://github.com/dryvist/iac-platform/commit/d543e9176e6aad86fb1aff0324519e013eb17f14))
+
 ## [1.121.9](https://github.com/dryvist/iac-platform/compare/v1.121.8...v1.121.9) (2027-01-02)
 
 
