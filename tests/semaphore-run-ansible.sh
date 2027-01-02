@@ -248,6 +248,23 @@ else
   echo "FAIL a git tag is installed and stored as the commit it names"
   FAIL=1
 fi
+mkdir -p "$STUB_DIR/slow-git"
+cat >"$STUB_DIR/slow-git/git" <<'GIT'
+#!/usr/bin/env bash
+[ "$1" = ls-remote ] && exec sleep 30
+exec "$REAL_GIT" "$@"
+GIT
+chmod +x "$STUB_DIR/slow-git/git"
+install_start="$(date +%s)"
+(cd "$STUB_DIR/tagged" && env -u BAO_ADDR SEMAPHORE_RAIL_STARTED=$(( install_start - 1000 )) REAL_GIT="$(command -v git)" \
+  PATH="$STUB_DIR/slow-git:$GALAXY_DIR:$PATH" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
+rc=$?
+if [ "$rc" -eq 124 ] && [ $(( $(date +%s) - install_start )) -lt 20 ]; then
+  echo "ok   a rail spent before a ref lookup stops the lookup and ends with 124"
+else
+  echo "FAIL a rail spent before a ref lookup stops the lookup and ends with 124 (rc=$rc, took $(( $(date +%s) - install_start ))s)"
+  FAIL=1
+fi
 
 # Task rail: 900 seconds by default, --rail-sec=N raises one template's allowance,
 # the clock starts at the wrapper's first entry, and the playbook gate is handed

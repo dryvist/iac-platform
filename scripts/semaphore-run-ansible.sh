@@ -328,7 +328,8 @@ run_in_rail() {
   shift
   setsid "$@" &
   run=$!
-  ( sleep "$seconds" && kill -TERM -- "-$run" ) >/dev/null 2>&1 &
+  # sleep refuses a negative number, and a used-up rail must stop the command at once.
+  ( sleep "$(( seconds > 0 ? seconds : 0 ))" && kill -TERM -- "-$run" ) >/dev/null 2>&1 &
   rail=$!
   wait "$run" || status=$?
   kill "$rail" 2>/dev/null || true
