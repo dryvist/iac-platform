@@ -128,6 +128,10 @@ SEMAPHORE_ADMIN_EMAIL"
 
   host="${DEPLOY_HOST:?DEPLOY_HOST missing from OpenBao}"
 
+  # compose/.env is optional: its site values may come from the environment.
+  env_files=(--env-file "$REPO_ROOT/compose/.env.example")
+  [ ! -f "$REPO_ROOT/compose/.env" ] || env_files+=(--env-file "$REPO_ROOT/compose/.env")
+
   # Single-service restart: the same guards, host and project name as a full
   # deploy, but recreate only the named service. `up -d` alone leaves a hung
   # container whose config and image are unchanged untouched; --force-recreate
@@ -137,8 +141,7 @@ SEMAPHORE_ADMIN_EMAIL"
     compose=(docker --host "$host" compose
       --project-name iac-platform
       --project-directory "$REPO_ROOT/compose"
-      --env-file "$REPO_ROOT/compose/.env.example"
-      --env-file "$REPO_ROOT/compose/.env")
+      "${env_files[@]}")
     if ! "${compose[@]}" config --services | grep -qxF -- "$restart_service"; then
       echo "Unknown service '$restart_service'; compose services:" >&2
       "${compose[@]}" config --services >&2
@@ -179,8 +182,7 @@ SEMAPHORE_ADMIN_EMAIL"
   docker --host "$host" compose \
     --project-name iac-platform \
     --project-directory "$REPO_ROOT/compose" \
-    --env-file "$REPO_ROOT/compose/.env.example" \
-    --env-file "$REPO_ROOT/compose/.env" \
+    "${env_files[@]}" \
     up -d --remove-orphans --build
 
   # Idempotent post-deploy: promote the operator's OIDC-created Semaphore user
