@@ -369,13 +369,26 @@ if [ -f requirements.yml ]; then
   echo "Installing Ansible requirements..."
   # An exact Galaxy version or a git commit never changes, so each set of them is
   # installed once into a directory named after the set, and later runs find it on
-  # the search path. Git tags and branches move, so those collections go into the
-  # private directory below.
+  # the search path. A git tag or branch moves, so it is replaced by the commit it
+  # names now. A ref that cannot be read keeps its name and goes into the private
+  # directory below.
   requirements=requirements.yml
   run_collections="$(mktemp -d)"
+  resolved="$run_collections/resolved.yml"
+  cp requirements.yml "$resolved"
+  while IFS=$'\t' read -r name ref; do
+    url="${name#git+}"
+    # The peeled line of an annotated tag sorts last and names its commit.
+    commit="$(run_in_rail "$(rail_seconds_left)" git ls-remote "${url%%#*}" "$ref" "$ref^{}" |
+      sort -k2 | tail -n1 | cut -f1)" || commit=""
+    [ -z "$commit" ] || name="$name" ref="$ref" commit="$commit" yq -i \
+      '(.collections[] | select(.name == strenv(name) and .version == strenv(ref)) | .version) = strenv(commit)' \
+      "$resolved"
+  done < <(yq '.collections[] | select(.type == "git" and .version) |
+    select(.version | test("^[0-9a-f]{40}$") | not) | [.name, .version] | @tsv' requirements.yml)
   pinned='((.type // "galaxy") + " " + (.version // "") | test("^(galaxy [0-9]+(\.[0-9]+)*|git [0-9a-f]{40})$"))'
   pins="$(yq "... comments=\"\" | {\"collections\": [.collections[] | select($pinned)]}
-    | select(.collections | length > 0)" requirements.yml)"
+    | select(.collections | length > 0)" "$resolved")"
   if [ -n "$pins" ] && [ -n "${ANSIBLE_COLLECTIONS_PATH:-}" ]; then
     store_root="${ANSIBLE_COLLECTIONS_PATH%%:*}-by-pins"
     store="$store_root/$(sha256sum <<<"$pins" | cut -c1-16)"
@@ -394,7 +407,7 @@ if [ -f requirements.yml ]; then
     export ANSIBLE_COLLECTIONS_PATH="$store:$ANSIBLE_COLLECTIONS_PATH"
     # ansible-galaxy clones every git entry it reads, installed or not.
     requirements="$run_collections/requirements.yml"
-    yq "del(.collections[] | select($pinned))" requirements.yml >"$requirements"
+    yq "del(.collections[] | select($pinned))" "$resolved" >"$requirements"
   fi
   # Expose the destination before Galaxy runs so install and playbook lookup
   # use the same per-run path, ahead of shared collection paths.

@@ -233,6 +233,21 @@ else
   echo "FAIL a hung collection install is stopped by the task rail and runs nothing (took $(( $(date +%s) - install_start ))s)"
   FAIL=1
 fi
+# A tag moves, so the store holds the commit it names, here of an annotated tag.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+git init -q "$STUB_DIR/col"
+col_commit="$(git -C "$STUB_DIR/col" commit-tree -m first "$(git -C "$STUB_DIR/col" mktree </dev/null)")"
+col_tag="$(printf 'object %s\ntype commit\ntag v1\ntagger t <t@example.invalid> 0 +0000\n\nv1\n' "$col_commit" | git -C "$STUB_DIR/col" mktag)"
+git -C "$STUB_DIR/col" update-ref refs/tags/v1 "$col_tag"
+mkdir -p "$STUB_DIR/tagged"
+printf 'collections:\n  - name: %s\n    type: git\n    version: v1\n' "$STUB_DIR/col" >"$STUB_DIR/tagged/requirements.yml"
+(cd "$STUB_DIR/tagged" && env -u BAO_ADDR -u SEMAPHORE_RAIL_STARTED PATH="$GALAXY_DIR:$PATH" ANSIBLE_COLLECTIONS_PATH="$STUB_DIR/shared" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
+if grep -qr "version: $col_commit" "$STUB_DIR/shared-by-pins"; then
+  echo "ok   a git tag is installed and stored as the commit it names"
+else
+  echo "FAIL a git tag is installed and stored as the commit it names"
+  FAIL=1
+fi
 
 # Task rail: 900 seconds by default, --rail-sec=N raises one template's allowance,
 # the clock starts at the wrapper's first entry, and the playbook gate is handed
