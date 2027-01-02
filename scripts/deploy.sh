@@ -128,17 +128,19 @@ SEMAPHORE_ADMIN_EMAIL"
 
   host="${DEPLOY_HOST:?DEPLOY_HOST missing from OpenBao}"
 
+  # compose/.env is optional: its site values may come from the environment.
+  compose=(docker --host "$host" compose
+    --project-name iac-platform
+    --project-directory "$REPO_ROOT/compose"
+    --env-file "$REPO_ROOT/compose/.env.example")
+  [ ! -f "$REPO_ROOT/compose/.env" ] || compose+=(--env-file "$REPO_ROOT/compose/.env")
+
   # Single-service restart: the same guards, host and project name as a full
   # deploy, but recreate only the named service. `up -d` alone leaves a hung
   # container whose config and image are unchanged untouched; --force-recreate
   # replaces it, --no-deps keeps its dependencies running, and --build rebuilds
   # a locally built service and is a no-op for image-only services.
   if [ -n "$restart_service" ]; then
-    compose=(docker --host "$host" compose
-      --project-name iac-platform
-      --project-directory "$REPO_ROOT/compose"
-      --env-file "$REPO_ROOT/compose/.env.example"
-      --env-file "$REPO_ROOT/compose/.env")
     if ! "${compose[@]}" config --services | grep -qxF -- "$restart_service"; then
       echo "Unknown service '$restart_service'; compose services:" >&2
       "${compose[@]}" config --services >&2
@@ -176,12 +178,7 @@ SEMAPHORE_ADMIN_EMAIL"
   # --build: semaphore is the only service built from a local Dockerfile
   # (compose/semaphore/Dockerfile); without this flag compose only builds it
   # the first time and a later Dockerfile edit would deploy stale image content.
-  docker --host "$host" compose \
-    --project-name iac-platform \
-    --project-directory "$REPO_ROOT/compose" \
-    --env-file "$REPO_ROOT/compose/.env.example" \
-    --env-file "$REPO_ROOT/compose/.env" \
-    up -d --remove-orphans --build
+  "${compose[@]}" up -d --remove-orphans --build
 
   # Idempotent post-deploy: promote the operator's OIDC-created Semaphore user
   # to admin once they've completed their first SSO login. The login is never

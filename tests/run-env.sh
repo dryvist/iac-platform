@@ -158,17 +158,6 @@ check "the restart path rebuilds a locally built service" 0 "" \
 check "the environment PUT takes its payload on stdin" 0 "" \
   grep -q 'printf .%s. "[$]payload" | docker --host "[$]host" exec -i semaphore curl' "$REPO_ROOT/scripts/deploy.sh"
 
-check "compose loads tracked defaults before local overrides" 0 "" \
-  awk '
-    /--env-file ".*\/compose\/\.env\.example"/ { example = NR }
-    /--env-file ".*\/compose\/\.env"/ {
-      if (example != NR - 1) exit 1
-      pairs++
-      example = 0
-    }
-    END { exit !(pairs == 2 && example == 0) }
-  ' "$REPO_ROOT/scripts/deploy.sh"
-
 # compose/.env holds site values only. A copy of the repo keeps the case away
 # from any real compose/.env in this checkout.
 fake_repo="$STUB_DIR/repo"
@@ -187,5 +176,21 @@ check "accepts site values in compose/.env" 1 "DEPLOY_HOST missing" \
   env -u DEPLOY_HOST "${prereqs[@]}" \
   OPENBAO_APPROLE_SEMAPHORE_ROLE_ID=plane-role OPENBAO_APPROLE_SEMAPHORE_SECRET_ID=plane-secret \
   bash "$fake_repo/scripts/deploy.sh" --inner
+
+# Compose loads the tracked defaults first, then the site file when there is one.
+cat >"$STUB_DIR/docker" <<'STUB'
+#!/usr/bin/env bash
+[[ $* != *"config --services" ]] || echo semaphore
+[[ $* != *" up -d "* ]] || printf '%s\n' "$@" | sed -n 's#^.*/compose/#env-file: #p' | paste -sd, -
+STUB
+chmod +x "$STUB_DIR/docker"
+for want in "env-file: .env.example,env-file: .env" "env-file: .env.example"; do
+  check "compose gets '$want'" 0 "$want
+Recreated" \
+    env DEPLOY_HOST=ssh://host.invalid "${prereqs[@]}" \
+    OPENBAO_APPROLE_SEMAPHORE_ROLE_ID=plane-role OPENBAO_APPROLE_SEMAPHORE_SECRET_ID=plane-secret \
+    bash "$fake_repo/scripts/deploy.sh" --inner semaphore
+  rm -f "$fake_repo/compose/.env"
+done
 
 exit "$FAIL"
