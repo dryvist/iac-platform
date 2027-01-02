@@ -192,7 +192,11 @@ cat >"$GALAXY_DIR/ansible-galaxy" <<'GALAXY'
 if [ "$1" = collection ]; then
   [ "${GALAXY_FAIL:-}" = 1 ] && exit 1
   [ -z "${GALAXY_HANG:-}" ] || sleep "$GALAXY_HANG"
-  while [ "$#" -gt 0 ]; do [ "$1" = -p ] && printf '%s\n' "$2" >"$GALAXY_LOG"; shift; done
+  while [ "$#" -gt 0 ]; do
+    [ "$1" = -p ] && printf '%s\n' "$2" >"$GALAXY_LOG"
+    [ "$1" = -r ] && cat "$2" >>"${GALAXY_REQ:-/dev/null}"
+    shift
+  done
 fi
 exit 0
 GALAXY
@@ -231,6 +235,49 @@ elif [ $(( $(date +%s) - install_start )) -lt 20 ] && [ ! -e "$PATH_LOG" ]; then
   echo "ok   a hung collection install is stopped by the task rail and runs nothing"
 else
   echo "FAIL a hung collection install is stopped by the task rail and runs nothing (took $(( $(date +%s) - install_start ))s)"
+  FAIL=1
+fi
+# A tag moves, so the store holds the commit it names, here of an annotated tag.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+git init -q "$STUB_DIR/col"
+col_commit="$(git -C "$STUB_DIR/col" commit-tree -m first "$(git -C "$STUB_DIR/col" mktree </dev/null)")"
+col_tag="$(printf 'object %s\ntype commit\ntag v1\ntagger t <t@example.invalid> 0 +0000\n\nv1\n' "$col_commit" | git -C "$STUB_DIR/col" mktag)"
+git -C "$STUB_DIR/col" update-ref refs/tags/v1 "$col_tag"
+# A ref whose name only ends in the asked one, sorting after it.
+git -C "$STUB_DIR/col" update-ref refs/tags/vendor/v1 "$(git -C "$STUB_DIR/col" commit-tree -m other "$(git -C "$STUB_DIR/col" mktree </dev/null)")"
+mkdir -p "$STUB_DIR/tagged"
+printf 'collections:\n  - name: %s\n    type: git\n    version: v1\n' "$STUB_DIR/col" >"$STUB_DIR/tagged/requirements.yml"
+(cd "$STUB_DIR/tagged" && env -u BAO_ADDR -u SEMAPHORE_RAIL_STARTED PATH="$GALAXY_DIR:$PATH" ANSIBLE_COLLECTIONS_PATH="$STUB_DIR/shared" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
+if grep -qr "version: $col_commit" "$STUB_DIR/shared-by-pins"; then
+  echo "ok   a git tag is installed and stored as the commit it names"
+else
+  echo "FAIL a git tag is installed and stored as the commit it names"
+  FAIL=1
+fi
+mkdir -p "$STUB_DIR/unknown"
+printf 'collections:\n  - name: %s\n    type: git\n    version: nope\n' "$STUB_DIR/col" >"$STUB_DIR/unknown/requirements.yml"
+(cd "$STUB_DIR/unknown" && env -u BAO_ADDR -u SEMAPHORE_RAIL_STARTED GALAXY_REQ="$STUB_DIR/unknown.log" PATH="$GALAXY_DIR:$PATH" ANSIBLE_COLLECTIONS_PATH="$STUB_DIR/shared" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
+if grep -q 'version: nope' "$STUB_DIR/unknown.log"; then
+  echo "ok   a ref that cannot be read keeps its name and goes to Galaxy"
+else
+  echo "FAIL a ref that cannot be read keeps its name and goes to Galaxy"
+  FAIL=1
+fi
+mkdir -p "$STUB_DIR/slow-git"
+cat >"$STUB_DIR/slow-git/git" <<'GIT'
+#!/usr/bin/env bash
+[ "$1" = ls-remote ] && exec sleep 30
+exec "$REAL_GIT" "$@"
+GIT
+chmod +x "$STUB_DIR/slow-git/git"
+install_start="$(date +%s)"
+(cd "$STUB_DIR/tagged" && env -u BAO_ADDR SEMAPHORE_RAIL_STARTED=$(( install_start - 1000 )) REAL_GIT="$(command -v git)" \
+  PATH="$STUB_DIR/slow-git:$GALAXY_DIR:$PATH" bash "$WRAPPER" "$STUB_DIR/env-runner.sh") >/dev/null 2>&1
+rc=$?
+if [ "$rc" -eq 124 ] && [ $(( $(date +%s) - install_start )) -lt 20 ]; then
+  echo "ok   a rail spent before a ref lookup stops the lookup and ends with 124"
+else
+  echo "FAIL a rail spent before a ref lookup stops the lookup and ends with 124 (rc=$rc, took $(( $(date +%s) - install_start ))s)"
   FAIL=1
 fi
 
