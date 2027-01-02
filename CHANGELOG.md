@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.6](https://github.com/dryvist/iac-platform/compare/v1.121.5...v1.121.6) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deploy:** run without a site env file ([#1158](https://github.com/dryvist/iac-platform/issues/1158)) ([d0ab555](https://github.com/dryvist/iac-platform/commit/d0ab555c6fd33c518d4a8a73083c267b81946347))
+
 ## [1.121.5](https://github.com/dryvist/iac-platform/compare/v1.121.4...v1.121.5) (2027-01-01)
 
 
