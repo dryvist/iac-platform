@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.8](https://github.com/dryvist/iac-platform/compare/v1.121.7...v1.121.8) (2027-01-02)
+
+
+### Performance
+
+* **semaphore:** store collections of a moving ref by their commit ([#1162](https://github.com/dryvist/iac-platform/issues/1162)) ([7e178c2](https://github.com/dryvist/iac-platform/commit/7e178c202345a04ca591b159cb78f5ba5951b764))
+
 ## [1.121.7](https://github.com/dryvist/iac-platform/compare/v1.121.6...v1.121.7) (2027-01-02)
 
 
