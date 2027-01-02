@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.9](https://github.com/dryvist/iac-platform/compare/v1.121.8...v1.121.9) (2027-01-02)
+
+
+### Bug Fixes
+
+* **semaphore:** take only the exact ref from ls-remote ([#1164](https://github.com/dryvist/iac-platform/issues/1164)) ([60fba85](https://github.com/dryvist/iac-platform/commit/60fba8559780889cc3b95cc0e28d8ac9aba73190))
+
 ## [1.121.8](https://github.com/dryvist/iac-platform/compare/v1.121.7...v1.121.8) (2027-01-02)
 
 
