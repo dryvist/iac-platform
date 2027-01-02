@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.7](https://github.com/dryvist/iac-platform/compare/v1.121.6...v1.121.7) (2027-01-02)
+
+
+### Bug Fixes
+
+* **semaphore:** give the server room for a large task report ([#1160](https://github.com/dryvist/iac-platform/issues/1160)) ([acf8ab7](https://github.com/dryvist/iac-platform/commit/acf8ab7b9584f55ee678f8bd68805cc3b4467c04))
+
 ## [1.121.6](https://github.com/dryvist/iac-platform/compare/v1.121.5...v1.121.6) (2027-01-02)
 
 
